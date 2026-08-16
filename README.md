@@ -13,12 +13,13 @@
 
 | 路径 | 职责 |
 |---|---|
-| `apps/web` | TypeScript Interface — 只发 Command / Query |
+| `apps/web` | TypeScript Interface — 只发 Command / Query；TP-00B 五页 mock 原型 |
 | `apps/api` | Python 应用层适配器 |
 | `packages/domain` | Python 确定性领域内核 |
+| `packages/contracts` | Command/Query TS 契约（字段对齐 DATABASE_SCHEMA） |
 | `packages/BOUNDARY.md` | 依赖方向与禁令（T-W1） |
 
-依赖只允许：`web → api → domain`。详见 [packages/BOUNDARY.md](packages/BOUNDARY.md)。
+依赖只允许：`web → contracts`；`web → api → domain`。详见 [packages/BOUNDARY.md](packages/BOUNDARY.md)。
 
 ## 本地检查（与 CI 对齐）
 
@@ -30,6 +31,11 @@ ruff check packages/domain apps/api
 pytest packages/domain
 pytest apps/api
 
-# Web
-cd apps/web && npm ci && npm run lint && npm test
+# TypeScript（根目录 workspaces）
+npm ci
+npm run lint
+npm test
+
+# 前端原型
+npm run dev:web
 ```

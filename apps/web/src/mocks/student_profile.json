@@ -1,0 +1,7 @@
+{
+  "student_id": "11111111-1111-4111-8111-111111111111",
+  "enabled_subjects": ["Mathematics"],
+  "target_exam": "shenzhen_zhongkao",
+  "stage": "junior_7_9",
+  "content_packs_enabled": ["sz_junior_math"]
+}

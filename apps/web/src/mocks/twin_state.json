@@ -1,0 +1,64 @@
+{
+  "twin_version": "twin:v0.1:2026-08-16T01:00:00Z",
+  "student_id": "11111111-1111-4111-8111-111111111111",
+  "goal_id": "44444444-4444-4444-8444-444444444401",
+  "drum_constraint_id": "cstr-forgetting-alg-quad-disc",
+  "taken_at": "2026-08-16T01:00:00Z",
+  "payload": {
+    "constraint": {
+      "constraint_id": "cstr-forgetting-alg-quad-disc",
+      "student_id": "11111111-1111-4111-8111-111111111111",
+      "goal_id": "44444444-4444-4444-8444-444444444401",
+      "type": "Forgetting",
+      "target_ref": "ALG-QUAD-L4-disc",
+      "impact": 0.82,
+      "urgency": 0.9,
+      "risk": 0.55,
+      "goal_dependency": 0.7,
+      "score": 0.91,
+      "is_drum": true,
+      "calculated_at": "2026-08-16T01:00:00Z",
+      "twin_version": "twin:v0.1:2026-08-16T01:00:00Z",
+      "algorithm_version": "constraint-score:v1"
+    },
+    "buffers": [
+      {
+        "buffer_type": "Forgetting",
+        "consumption_ratio": 0.72,
+        "color": "Red",
+        "planned_mastery": 0.75,
+        "actual_mastery": 0.48
+      },
+      {
+        "buffer_type": "Review",
+        "consumption_ratio": 0.4,
+        "color": "Yellow",
+        "planned_mastery": 0.7,
+        "actual_mastery": 0.58
+      },
+      {
+        "buffer_type": "Schedule",
+        "consumption_ratio": 0.2,
+        "color": "Green",
+        "planned_mastery": 0.65,
+        "actual_mastery": 0.62
+      },
+      {
+        "buffer_type": "Exam",
+        "consumption_ratio": 0.15,
+        "color": "Green",
+        "planned_mastery": 0.8,
+        "actual_mastery": 0.77
+      }
+    ],
+    "decision": {
+      "type": "Recall",
+      "knowledge_point_ids": ["ALG-QUAD-L4-disc"],
+      "estimated_minutes": 15,
+      "plan_item_id": "55555555-5555-4555-8555-555555555501",
+      "title": "先复习「判别式 Δ」",
+      "rationale": "遗忘缓冲偏红，系统把提取练习放在新课之前。"
+    }
+  },
+  "rebuilt_from_event_id": "33333333-3333-4333-8333-333333333310"
+}

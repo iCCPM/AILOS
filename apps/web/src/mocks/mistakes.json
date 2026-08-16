@@ -1,0 +1,41 @@
+[
+  {
+    "id": "22222222-2222-4222-8222-222222222201",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "source_attempt_id": "22222222-2222-4222-8222-222222222210",
+    "image_ref": null,
+    "ocr_text": "Δ = b² − 4ac，我写成了 b² + 4ac",
+    "error_type": "Knowledge",
+    "root_family": "FormulaMisremember",
+    "kp_ids": ["ALG-QUAD-L4-disc"],
+    "state": "Classified",
+    "pattern_id": null,
+    "last_event_id": "33333333-3333-4333-8333-333333333301"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222202",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "source_attempt_id": null,
+    "image_ref": "homework/photo-001.jpg",
+    "ocr_text": "求根时分子漏了负号",
+    "error_type": "Careless",
+    "root_family": null,
+    "kp_ids": ["ALG-QUAD-L4-formula"],
+    "state": "PracticeAssigned",
+    "pattern_id": null,
+    "last_event_id": "33333333-3333-4333-8333-333333333302"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222203",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "source_attempt_id": "22222222-2222-4222-8222-222222222211",
+    "image_ref": null,
+    "ocr_text": "已再评通过，闭环完成",
+    "error_type": "Calculation",
+    "root_family": "ArithmeticSlip",
+    "kp_ids": ["ALG-QUAD-L4-formula"],
+    "state": "Resolved",
+    "pattern_id": null,
+    "last_event_id": "33333333-3333-4333-8333-333333333303"
+  }
+]

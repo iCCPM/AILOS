@@ -1,0 +1,7 @@
+[
+  { "from_id": "ALG", "to_id": "ALG-QUAD", "type": "Contains" },
+  { "from_id": "ALG-QUAD", "to_id": "ALG-QUAD-L3-solve", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-disc", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-formula", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L4-disc", "to_id": "ALG-QUAD-L4-formula", "type": "Prerequisite" }
+]

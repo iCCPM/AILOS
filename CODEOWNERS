@@ -1,5 +1,6 @@
 # T-W1: Web 不得直接拥有领域内核变更权
 /packages/domain/ @ailos-maintainers
+/packages/contracts/ @ailos-maintainers
 /apps/api/ @ailos-maintainers
 /apps/web/ @ailos-maintainers
 

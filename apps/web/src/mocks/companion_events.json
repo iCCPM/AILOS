@@ -1,0 +1,56 @@
+[
+  {
+    "event_id": "33333333-3333-4333-8333-333333333401",
+    "event_type": "AIInteractionCreated",
+    "occurred_at": "2026-08-16T00:40:00Z",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "session_id": "66666666-6666-4666-8666-666666666601",
+    "task_id": null,
+    "producer_context": "AI.Companion",
+    "schema_version": "learning_event:v1",
+    "payload": {
+      "role": "companion",
+      "speaker": "ailos",
+      "text": "今天先不用赶进度。遗忘缓冲有点红，我们一起把「判别式」轻轻捡回来就好。"
+    },
+    "content_refs": null,
+    "causation_id": null,
+    "correlation_id": "77777777-7777-4777-8777-777777777701"
+  },
+  {
+    "event_id": "33333333-3333-4333-8333-333333333402",
+    "event_type": "AIInteractionCreated",
+    "occurred_at": "2026-08-16T00:41:00Z",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "session_id": "66666666-6666-4666-8666-666666666601",
+    "task_id": null,
+    "producer_context": "Interface.Web",
+    "schema_version": "learning_event:v1",
+    "payload": {
+      "role": "student",
+      "speaker": "student",
+      "text": "好，那我怕又记混公式怎么办？"
+    },
+    "content_refs": null,
+    "causation_id": null,
+    "correlation_id": "77777777-7777-4777-8777-777777777701"
+  },
+  {
+    "event_id": "33333333-3333-4333-8333-333333333403",
+    "event_type": "AIInteractionCreated",
+    "occurred_at": "2026-08-16T00:42:00Z",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "session_id": "66666666-6666-4666-8666-666666666601",
+    "task_id": null,
+    "producer_context": "AI.Companion",
+    "schema_version": "learning_event:v1",
+    "payload": {
+      "role": "companion",
+      "speaker": "ailos",
+      "text": "记混很常见。我们可以先只看 Δ 的符号，做两道轻轻的提取题，不做催促。"
+    },
+    "content_refs": null,
+    "causation_id": null,
+    "correlation_id": "77777777-7777-4777-8777-777777777701"
+  }
+]

@@ -1,0 +1,167 @@
+/**
+ * Schema entity types — column names must match docs/AILOS_DATABASE_SCHEMA.md verbatim.
+ * Authority: AILOS_DATABASE_SCHEMA.md
+ */
+
+/** §9 Student Profile（配置） */
+export interface StudentProfile {
+  student_id: string;
+  enabled_subjects: string[];
+  target_exam: string;
+  stage: string;
+  content_packs_enabled: string[];
+}
+
+/** §2 KnowledgePoint（L1–L4） */
+export interface KnowledgePoint {
+  id: string;
+  subject: string;
+  stage: string;
+  level: number;
+  parent_id: string | null;
+  name: string;
+  description: string;
+  grade: string;
+  difficulty: number;
+  importance: number;
+  estimated_learning_time_min: number;
+  exam_weight: number | null;
+  content_pack: string | null;
+  status: string;
+  bnup_ref: Record<string, unknown> | null;
+  curriculum_ref: string | null;
+}
+
+/** §2 knowledge_edge */
+export interface KnowledgeEdge {
+  from_id: string;
+  to_id: string;
+  type: string;
+}
+
+/** §7 Mistake */
+export interface Mistake {
+  id: string;
+  student_id: string;
+  source_attempt_id: string | null;
+  image_ref: string | null;
+  ocr_text: string | null;
+  error_type: string | null;
+  root_family: string | null;
+  kp_ids: string[] | null;
+  state: string;
+  pattern_id: string | null;
+  last_event_id: string;
+}
+
+/** §8 twin_state */
+export interface TwinState {
+  twin_version: string;
+  student_id: string;
+  goal_id: string | null;
+  drum_constraint_id: string | null;
+  taken_at: string;
+  payload: TwinPayload;
+  rebuilt_from_event_id: string;
+}
+
+/**
+ * twin_state.payload — schema marks this as jsonb「各层只读摘要」。
+ * Nested keys for Constraint / Buffer follow CONSTRAINT_MODEL / BUFFER_MODEL;
+ * they are not alternate mastery columns.
+ */
+export interface TwinPayload {
+  constraint: ConstraintInstanceSummary | null;
+  buffers: LearningBufferSummary[];
+  decision: NextActionDecision | null;
+}
+
+/** Derived ConstraintInstance fields (CONSTRAINT_MODEL §5); shown via twin payload. */
+export interface ConstraintInstanceSummary {
+  constraint_id: string;
+  student_id: string;
+  goal_id: string | null;
+  type: string;
+  target_ref: string;
+  impact: number;
+  urgency: number;
+  risk: number;
+  goal_dependency: number;
+  score: number;
+  is_drum: boolean;
+  calculated_at: string;
+  twin_version: string;
+  algorithm_version: string;
+}
+
+/** Buffer read-model keys aligned with LEARNING_BUFFER_MODEL. */
+export interface LearningBufferSummary {
+  buffer_type: string;
+  consumption_ratio: number;
+  color: string;
+  planned_mastery: number;
+  actual_mastery: number;
+}
+
+/** Decision Layer Next Action — LearningTask core fields from DOMAIN_MODEL §2.8. */
+export interface NextActionDecision {
+  type: string;
+  knowledge_point_ids: string[];
+  estimated_minutes: number;
+  plan_item_id: string | null;
+  title: string;
+  rationale: string;
+}
+
+/** §8 emotion_state */
+export interface EmotionState {
+  student_id: string;
+  confidence: number;
+  frustration: number;
+  anxiety: number;
+  boredom: number;
+  engagement: number;
+  source: string;
+  ai_proposal: Record<string, unknown> | null;
+  updated_at: string;
+  last_event_id: string;
+}
+
+/** §5 mastery_state (display aid for Twin / map; not completion rate). */
+export interface MasteryState {
+  student_id: string;
+  knowledge_point_id: string;
+  p_know: number;
+  p_init: number;
+  p_learn: number;
+  p_slip: number;
+  p_guess: number;
+  retrievability: number;
+  stability_days: number;
+  difficulty: number;
+  fsrs_due_at: string | null;
+  last_rating: number | null;
+  transfer_readiness: number;
+  confidence_of_estimate: number;
+  grain: string;
+  algorithm_bkt: string;
+  algorithm_fsrs: string;
+  updated_at: string;
+  last_event_id: string;
+}
+
+/** §1 learning_event envelope */
+export interface LearningEvent {
+  event_id: string;
+  event_type: string;
+  occurred_at: string;
+  student_id: string;
+  session_id: string | null;
+  task_id: string | null;
+  producer_context: string;
+  schema_version: string;
+  payload: Record<string, unknown>;
+  content_refs: Record<string, unknown> | null;
+  causation_id: string | null;
+  correlation_id: string | null;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ailos",
+  "private": true,
+  "workspaces": [
+    "packages/contracts",
+    "apps/web"
+  ],
+  "scripts": {
+    "lint": "npm run lint -w @ailos/contracts && npm run lint -w ailos-web",
+    "test": "npm run test -w @ailos/contracts && npm run test -w ailos-web",
+    "dev:web": "npm run dev -w ailos-web"
+  }
+}

@@ -53,5 +53,6 @@
 
 ## 3. 仓库现状
 
-单体仓库骨架（TP-01）：`apps/api`（Python）、`apps/web`（TypeScript）、`packages/domain`（Python）+ CI。  
+单体仓库骨架（TP-01）+ 前端契约与 Mock 原型（TP-00B）：  
+`apps/api`（Python）、`apps/web`（五页 mock）、`packages/domain`、`packages/contracts` + CI。  
 边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。

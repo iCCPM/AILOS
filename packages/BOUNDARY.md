@@ -9,10 +9,12 @@
 | `apps/web` | Interface | 发 Command / Query、渲染 DTO | 直接改 Domain 状态；依赖 `packages/domain` 内部实现 |
 | `apps/api` | Application | HTTP 适配、编排应用服务、调用 domain | 在 Web 层写掌握/情绪等内核 |
 | `packages/domain` | Domain 内核 | 聚合、不变量、确定性规则 | 依赖 Web；LLM 作为状态源；积分/徽章/签到 |
+| `packages/contracts` | Interface 契约 | Command/Query TS 类型；字段名对齐 DATABASE_SCHEMA | 领域写逻辑；游戏化字段 |
 
 ## 依赖方向
 
 ```text
+apps/web  →  packages/contracts
 apps/web  →  (HTTP Command/Query)  →  apps/api  →  packages/domain
 ```
 
