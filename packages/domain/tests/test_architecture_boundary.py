@@ -1,8 +1,13 @@
-"""T-W1 / TP-06: domain package must not depend on Interface (apps.web)."""
+"""T-W1 / TP-06: domain package must not depend on Interface (apps.web).
+
+TP-18 extends: AI package must not import domain write APIs (铁律 2).
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
+
+from ailos_domain.ai.architecture import scan_ai_forbidden_imports
 
 DOMAIN_SRC = Path(__file__).resolve().parents[1] / "src" / "ailos_domain"
 
@@ -33,3 +38,9 @@ def test_domain_sources_do_not_import_web_interface() -> None:
                     rel = path.relative_to(DOMAIN_SRC.parent)
                     violations.append(f"{rel}:{i}: {stripped}")
     assert violations == []
+
+
+def test_ai_package_must_not_import_domain_writers() -> None:
+    """T-P5 / TP-18: AI Orchestrator cannot call Mastery/Evidence/Goal writers."""
+    violations = scan_ai_forbidden_imports()
+    assert violations == [], f"AI→domain write imports forbidden: {violations}"
