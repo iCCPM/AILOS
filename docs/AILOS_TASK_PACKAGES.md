@@ -347,6 +347,20 @@
 - **AC：** 页面可添加/删除站点源并真实落 API（`mode: "api"`，API 不可达时本地草稿兜底）；进度数字与 `crawl_fetch_log`/`content_item` 聚合一致（有对账测试）；发现候选不确认不入注册表。
 - **Trace：** Content Engine（T-SS1）。
 
+### TP-27 采集运行化 `[P1 构建]`（owner 2026-08-16 裁决新增，TP-26 未纳入项收口）
+
+- **Objective：** 采集模块从"能力齐备"推到"日常自转"。
+- **Dep：** TP-26。
+- **交付物：**
+  1. 后台定时爬取：Windows 计划任务或 API 进程内 asyncio 调度环，到空闲窗自动调用既有 `run_once`；启停与最近一次运行状态在控制台可见。
+  2. 真实外网 search provider：家庭自用免 key 方案优先（如 DuckDuckGo/Bing HTML 端点），可插拔接口沿用 TP-26；CI 仍 stub。
+  3. 控制台 `crawl_policy` 编辑表单（Command 已有，接 UI）。
+  4. `crawl_fetch_log.content_item_id` ingest 后回填。
+  5. 控制台粘贴入库入口（接既有 `IngestContentPaste`）。
+- **预估：** ~8 文件，16h。
+- **AC：** 调度环在窗口外不发起抓取（对账测试）；真实 provider 输出结构与 stub 契约一致（契约测试）；policy 表单修改即生效于下一次 run_once；回填后日志可追溯到 Item。
+- **Trace：** Content Engine（T-SS1）。
+
 ---
 
 ## 汇总
@@ -358,5 +372,5 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–26 | 见上 | ~144h |
-| 合计粗估 | | ~514h（一人，不含内容生产） |
+| TP-21–27 | 见上 | ~160h |
+| 合计粗估 | | ~530h（一人，不含内容生产） |
