@@ -58,7 +58,13 @@ class TutorRuntime:
         self.companion = CompanionService(orch=self.orch)
 
     def companion_chat_query(self, student_id: UUID | None = None) -> dict[str, Any]:
-        """CompanionChatQuery shape — packages/contracts queries.ts."""
+        """CompanionChatQuery shape — packages/contracts queries.ts.
+
+        Each Companion interaction expands to two chat lines when possible:
+        student (from ``prompt.text``) then redmancy (from model raw_output).
+        """
+        from ailos_domain.tutor.models import assistant_visible_text
+
         sid = student_id or STUDENT_A_ID
         student = get_settings_runtime().resolve_student(sid)
         interactions: list[dict[str, Any]] = []
@@ -67,25 +73,47 @@ class TutorRuntime:
                 continue
             record = event.to_record()
             payload = dict(record.get("payload") or {})
-            raw = payload.get("raw_output") or payload.get("ai_raw") or {}
-            text = ""
-            if isinstance(raw, dict):
-                for key in ("message", "explanation", "text"):
-                    val = raw.get(key)
-                    if isinstance(val, str) and val.strip():
-                        text = val.strip()
-                        break
-            elif isinstance(raw, str):
-                text = raw
             role = str(payload.get("role") or "Companion")
-            speaker = "student" if role.lower() == "student" else "redmancy"
-            record["payload"] = {
-                **payload,
-                "role": role,
-                "speaker": speaker,
-                "text": text or str(payload.get("text") or ""),
-            }
-            interactions.append(record)
+            if role != "Companion":
+                continue
+
+            prompt = payload.get("prompt")
+            user_text = ""
+            if isinstance(prompt, dict):
+                raw_user = prompt.get("text")
+                if isinstance(raw_user, str) and raw_user.strip():
+                    user_text = raw_user.strip()
+            if user_text:
+                interactions.append(
+                    {
+                        **record,
+                        "event_id": f"{record['event_id']}:student",
+                        "payload": {
+                            "role": "student",
+                            "speaker": "student",
+                            "text": user_text,
+                            "interaction_id": payload.get("interaction_id"),
+                        },
+                    }
+                )
+
+            raw = payload.get("raw_output")
+            if raw is None:
+                raw = payload.get("ai_raw")
+            asst_text = assistant_visible_text(raw)
+            if asst_text:
+                interactions.append(
+                    {
+                        **record,
+                        "event_id": f"{record['event_id']}:assistant",
+                        "payload": {
+                            "role": "Companion",
+                            "speaker": "redmancy",
+                            "text": asst_text,
+                            "interaction_id": payload.get("interaction_id"),
+                        },
+                    }
+                )
         return {
             "student_profile": student.to_profile_dict(),
             "interactions": interactions,

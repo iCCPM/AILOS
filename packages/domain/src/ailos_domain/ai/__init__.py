@@ -56,9 +56,13 @@ from ailos_domain.ai.model_routes import (
     mask_api_key,
 )
 from ailos_domain.ai.openai_compatible import (
+    KNOWN_CHAT_COMPLETION_PROVIDERS,
     PROVIDER_OPENAI_COMPATIBLE,
     OpenAICompatibleClient,
+    is_stub_provider,
+    normalize_provider,
     sanitize_secret,
+    uses_openai_compatible_wire,
 )
 from ailos_domain.ai.ports import (
     CapabilityAwareStubRouter,
@@ -97,7 +101,9 @@ __all__ = [
     "EVENT_AI_PROPOSAL_COMMITTED",
     "EVENT_AI_PROPOSAL_REJECTED",
     "FORBIDDEN_IMPORT_SNIPPETS",
+    "KNOWN_CHAT_COMPLETION_PROVIDERS",
     "OCR_CONFIDENCE_THRESHOLD",
+    "PROVIDER_OPENAI_COMPATIBLE",
     "REQUIRED_AUDIT_KEYS",
     "ROLES",
     "VALIDATOR_VERSION",
@@ -124,7 +130,6 @@ __all__ = [
     "ProviderError",
     "ProposalRegistry",
     "ProposalStatus",
-    "PROVIDER_OPENAI_COMPATIBLE",
     "RoleCapabilityRequiredError",
     "ApiKeyStore",
     "CapabilityAwareStubRouter",
@@ -141,8 +146,11 @@ __all__ = [
     "SttTool",
     "default_model_profiles",
     "default_model_routes",
+    "is_stub_provider",
     "mask_api_key",
+    "normalize_provider",
     "sanitize_secret",
+    "uses_openai_compatible_wire",
     "UnknownCapabilityError",
     "UnknownRoleError",
     "ValidationResult",

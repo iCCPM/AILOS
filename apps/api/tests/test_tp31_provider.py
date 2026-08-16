@@ -39,7 +39,7 @@ def test_ci_test_connection_remains_stub_mode() -> None:
     assert payload["ok"] is True
 
 
-def test_upsert_openai_compatible_route_masks_key() -> None:
+def test_upsert_deepseek_route_masks_key() -> None:
     client = _client()
     secret = "sk-tp31-SECRET-do-not-leak-9999"
     upd = client.post(
@@ -48,7 +48,7 @@ def test_upsert_openai_compatible_route_masks_key() -> None:
             "command_type": "UpdateModelRoute",
             "role": "Companion",
             "capability": None,
-            "provider": "openai_compatible",
+            "provider": "deepseek",
             "model_id": "deepseek-chat",
             "endpoint": "https://api.deepseek.com",
             "api_key": secret,
@@ -56,7 +56,7 @@ def test_upsert_openai_compatible_route_masks_key() -> None:
     )
     assert upd.status_code == 200
     body = upd.json()
-    assert body["payload"]["provider"] == "openai_compatible"
+    assert body["payload"]["provider"] == "deepseek"
     assert body["payload"]["endpoint"] == "https://api.deepseek.com"
     assert secret not in json.dumps(body)
     assert body["payload"]["api_key_masked"] is not None
@@ -76,15 +76,14 @@ def test_upsert_openai_compatible_route_masks_key() -> None:
     assert secret not in json.dumps(probe.json())
 
 
-def test_runtime_openai_compatible_probe_is_live_not_fake_ok(
+def test_runtime_vendor_probe_is_live_not_fake_ok(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Without force_stub, openai_compatible connection test must dial (or fail for real)."""
+    """Without force_stub, vendor provider connection test must dial (or fail for real)."""
     from ailos_domain.ai import (
         ConfigurableModelRouter,
         ModelRouteStore,
         OpenAICompatibleClient,
-        PROVIDER_OPENAI_COMPATIBLE,
     )
     import httpx
 
@@ -98,8 +97,8 @@ def test_runtime_openai_compatible_probe_is_live_not_fake_ok(
     store.upsert(
         role="Companion",
         capability=None,
-        provider=PROVIDER_OPENAI_COMPATIBLE,
-        model_id="deepseek-chat",
+        provider="kimi",
+        model_id="moonshot-v1",
         endpoint="https://llm.mock.test",
         api_key="sk-runtime-probe-key-xxxxx",
     )
@@ -116,5 +115,6 @@ def test_runtime_openai_compatible_probe_is_live_not_fake_ok(
     assert result["mode"] == "live"
     assert result["ok"] is False
     assert result["error_category"] == "auth"
+    assert result["provider"] == "kimi"
     assert result["detail"] != "connection_test_stub_ok"
     assert calls, "expected a real probe request"

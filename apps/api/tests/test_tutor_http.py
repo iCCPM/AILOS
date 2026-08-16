@@ -52,6 +52,37 @@ def test_send_companion_message_returns_reply_without_mastery() -> None:
     assert body["payload"]["text"]
 
 
+def test_companion_chat_query_includes_student_and_assistant_turns() -> None:
+    """Refresh must show both student prompt.text and model reply."""
+    client = _client()
+    student = "11111111-1111-4111-8111-111111111111"
+    sent = client.post(
+        "/commands",
+        json={
+            "command_type": "SendCompanionMessage",
+            "student_id": student,
+            "text": "我叫小明",
+        },
+    )
+    assert sent.status_code == 200
+    assert sent.json()["status"] == "ok"
+
+    q = client.get("/queries/companion-chat", params={"student_id": student})
+    assert q.status_code == 200
+    lines = q.json()["interactions"]
+    speakers = [str(ev["payload"].get("speaker")) for ev in lines]
+    texts = [str(ev["payload"].get("text") or "") for ev in lines]
+    assert "student" in speakers
+    assert "redmancy" in speakers
+    assert any("小明" in t for t in texts)
+    # Student line precedes its assistant reply for the same turn.
+    first_student = next(i for i, s in enumerate(speakers) if s == "student")
+    first_asst = next(
+        i for i, s in enumerate(speakers) if s == "redmancy" and i > first_student
+    )
+    assert first_asst > first_student
+
+
 def test_request_teaching_mastery_not_touched() -> None:
     client = _client()
     res = client.post(

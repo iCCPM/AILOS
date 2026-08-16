@@ -608,6 +608,7 @@ body {
   min-height: 280px;
   max-height: 52vh;
   overflow: auto;
+  scroll-behavior: smooth;
 }
 
 .bubble {
@@ -692,7 +693,7 @@ body {
   }
 }
 
-/* Goal portrait â€” single-hue green ramp (PRODUCT_MODEL Â§7b). Never red for mastery. */
+/* Goal portrait ? single-hue green ramp (PRODUCT_MODEL §7b). Never red for mastery. */
 :root {
   --bloom-none: #d5ddd8;
   --bloom-recall: #c5e4d6;
@@ -1011,7 +1012,7 @@ body {
   margin-bottom: 0.45rem;
 }
 
-/* TP-26 Content ²É¼¯¿ØÖÆÌ¨ */
+/* TP-26 Content ???????? */
 .crawl-console h2 {
   margin: 0 0 0.75rem;
   font-family: var(--font-serif);

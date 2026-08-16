@@ -41,6 +41,8 @@ describe("TP-28/32 settings center", () => {
     expect(page).toContain("UpsertModelProfile");
     expect(page).toContain("DeleteModelProfile");
     expect(page).toContain("TestModelProfile");
+    expect(page).toContain("ListProviderModels");
+    expect(page).toContain("获取模型列表");
     expect(page).toContain("保存档案");
     expect(page).toContain("连接测试");
   });
@@ -85,6 +87,8 @@ describe("TP-28/32 settings center", () => {
     const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
     expect(page).toContain("未真实拨测");
     expect(page).toContain("成功（真实拨测）");
-    expect(page).toContain("openai_compatible");
+    expect(page).toContain("deepseek");
+    expect(page).toContain("kimi");
+    expect(page).toContain("opencode");
   });
 });

@@ -59,6 +59,26 @@ def _mock_transport(
     return httpx.MockTransport(handler)
 
 
+def test_prompt_to_messages_includes_history_turns() -> None:
+    from ailos_domain.ai.openai_compatible import prompt_to_messages
+
+    msgs = prompt_to_messages(
+        {
+            "text": "我叫什么？",
+            "history": [
+                {"role": "user", "content": "我叫小明"},
+                {"role": "assistant", "content": "你好小明"},
+            ],
+        },
+        role="Companion",
+        capability=None,
+    )
+    assert msgs[0]["role"] == "system"
+    assert msgs[1] == {"role": "user", "content": "我叫小明"}
+    assert msgs[2] == {"role": "assistant", "content": "你好小明"}
+    assert msgs[3] == {"role": "user", "content": "我叫什么？"}
+
+
 def test_chat_completions_url_join() -> None:
     assert chat_completions_url("https://api.example.com") == (
         "https://api.example.com/v1/chat/completions"
@@ -69,6 +89,49 @@ def test_chat_completions_url_join() -> None:
     assert chat_completions_url("https://api.example.com/v1/chat/completions") == (
         "https://api.example.com/v1/chat/completions"
     )
+
+
+def test_models_list_url_join() -> None:
+    from ailos_domain.ai.openai_compatible import models_list_url
+
+    assert models_list_url("https://api.example.com") == "https://api.example.com/v1/models"
+    assert models_list_url("https://api.example.com/v1") == "https://api.example.com/v1/models"
+    assert models_list_url("https://api.example.com/v1/models") == (
+        "https://api.example.com/v1/models"
+    )
+    # Docs often paste the full chat completions URL — must still resolve /models.
+    assert models_list_url("https://opencode.ai/zen/go/v1/chat/completions") == (
+        "https://opencode.ai/zen/go/v1/models"
+    )
+    assert models_list_url("https://opencode.ai/zen/go/v1/responses") == (
+        "https://opencode.ai/zen/go/v1/models"
+    )
+
+
+def test_list_models_returns_sorted_ids() -> None:
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        assert request.method == "GET"
+        assert str(request.url).endswith("/v1/models")
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"id": "deepseek-reasoner"},
+                    {"id": "deepseek-chat"},
+                    {"id": "deepseek-chat"},
+                ]
+            },
+        )
+
+    client = OpenAICompatibleClient(transport=httpx.MockTransport(handler))
+    listed = client.list_models(endpoint=MOCK_HOST, api_key=SECRET)
+    assert listed["ok"] is True
+    assert listed["model_ids"] == ["deepseek-chat", "deepseek-reasoner"]
+    assert calls and SECRET in calls[0].headers.get("Authorization", "")
+    assert SECRET not in json.dumps(listed)
 
 
 def test_connection_live_auth_failure_is_not_fake_ok() -> None:
@@ -275,19 +338,55 @@ def test_rate_limit_and_format_categories() -> None:
     assert efmt.value.category == "format"
 
 
-def test_unsupported_provider_raises_not_stub() -> None:
+def test_vendor_provider_dials_openai_compatible_wire() -> None:
+    """AC: provider is product id (deepseek/kimi/…); wire is chat completions."""
+    calls: list[httpx.Request] = []
+    client = OpenAICompatibleClient(
+        transport=_mock_transport(
+            status=200,
+            payload=_chat_ok_payload({"message": "ok"}),
+            calls=calls,
+        )
+    )
+    for vendor in ("deepseek", "kimi", "OpenCode Go", "openai_compatible"):
+        calls.clear()
+        store = ModelRouteStore()
+        store.upsert(
+            role=AIRole.COMPANION.value,
+            capability=None,
+            provider=vendor,
+            model_id="chat-model",
+            endpoint=MOCK_HOST,
+            api_key=SECRET,
+        )
+        router = ConfigurableModelRouter(store=store, force_stub=False, live=client)
+        out = router.complete(
+            role=AIRole.COMPANION.value, capability=None, prompt={"message": "x"}
+        )
+        assert isinstance(out, dict)
+        assert calls, f"expected dial for provider={vendor!r}"
+        profile = store.resolve_profile(AIRole.COMPANION.value, None)
+        assert profile.provider == vendor.strip().lower().replace(" ", "_").replace(
+            "-", "_"
+        )
+
+
+def test_stub_provider_never_dials() -> None:
+    calls: list[httpx.Request] = []
+    client = OpenAICompatibleClient(
+        transport=_mock_transport(status=200, payload=_chat_ok_payload("x"), calls=calls)
+    )
     store = ModelRouteStore()
     store.upsert(
         role=AIRole.COMPANION.value,
         capability=None,
-        provider="anthropic_raw",
-        model_id="claude",
+        provider="stub",
+        model_id="stub-model:v1",
         endpoint=MOCK_HOST,
         api_key=SECRET,
     )
-    router = ConfigurableModelRouter(store=store, force_stub=False)
-    with pytest.raises(ProviderError) as ei:
-        router.complete(
-            role=AIRole.COMPANION.value, capability=None, prompt={"message": "x"}
-        )
-    assert ei.value.category == "config"
+    router = ConfigurableModelRouter(store=store, force_stub=False, live=client)
+    router.complete(
+        role=AIRole.COMPANION.value, capability=None, prompt={"message": "x"}
+    )
+    assert calls == []

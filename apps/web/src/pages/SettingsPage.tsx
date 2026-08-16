@@ -95,7 +95,7 @@ function formatProbeStatus(payload: {
   if (mode === "stub") {
     return (
       `连接测试：未真实拨测（当前为 stub 模式）· ${String(payload?.detail ?? fallback)}。` +
-      `要将真实大模型生效，请在「大模型」页把 provider 设为 openai_compatible 并填写 endpoint / api_key。`
+      `要将真实大模型生效，请在「大模型」页把 provider 设为 deepseek / kimi / opencode 等实际厂商，并填写 endpoint / api_key。`
     );
   }
   const parts = [
@@ -125,6 +125,8 @@ export function SettingsPage() {
     endpoint: "",
     api_key: "",
   });
+  const [modelOptions, setModelOptions] = useState<string[]>([]);
+  const [listingModels, setListingModels] = useState(false);
 
   const [routeChoices, setRouteChoices] = useState<Record<string, string>>({});
   const [addCapability, setAddCapability] = useState<string>(CAPABILITY_DOMAINS[0]);
@@ -243,17 +245,91 @@ export function SettingsPage() {
       endpoint: profile.endpoint ?? "",
       api_key: "",
     });
+    setModelOptions(profile.model_id ? [profile.model_id] : []);
   }
 
   function startNewProfile() {
     setSelectedProfileId(null);
+    setModelOptions([]);
     setProfileDraft({
       display_name: "新模型",
-      provider: "openai_compatible",
-      model_id: "deepseek-chat",
+      provider: "deepseek",
+      model_id: "",
       endpoint: "https://api.deepseek.com",
       api_key: "",
     });
+  }
+
+  async function fetchModelIds(opts?: { silent?: boolean }) {
+    const endpoint = profileDraft.endpoint.trim();
+    if (!endpoint) {
+      if (!opts?.silent) note("profile-models", "请先填写 endpoint", true);
+      return;
+    }
+    if (profileDraft.provider.trim().toLowerCase() === "stub") {
+      setModelOptions(["stub-model:v1"]);
+      setProfileDraft((d) => ({
+        ...d,
+        model_id: d.model_id || "stub-model:v1",
+      }));
+      if (!opts?.silent) note("profile-models", "stub 模式：已填入 stub-model:v1");
+      return;
+    }
+    setListingModels(true);
+    try {
+      const res = await postCommand({
+        command_type: "ListProviderModels",
+        endpoint,
+        api_key: profileDraft.api_key || null,
+        profile_id: selectedProfileId,
+        provider: profileDraft.provider,
+      });
+      const payload = res.payload as
+        | {
+            ok?: boolean;
+            mode?: string;
+            model_ids?: string[];
+            detail?: string;
+          }
+        | undefined;
+      const ids = payload?.model_ids ?? [];
+      if (res.status === "error" || payload?.ok === false) {
+        note(
+          "profile-models",
+          `获取模型列表失败：${String(payload?.detail ?? res.detail)}`,
+          true,
+        );
+        return;
+      }
+      if (payload?.mode === "stub") {
+        note(
+          "profile-models",
+          ids.length
+            ? `CI/stub：${ids.join(", ")}`
+            : "当前为 stub/CI 模式，未真实拉取模型列表（运行时填 endpoint + key 后可拉取）",
+        );
+        if (ids.length) setModelOptions(ids);
+        return;
+      }
+      setModelOptions(ids);
+      if (ids.length === 0) {
+        note("profile-models", "厂商返回空列表，请手动输入 model_id", true);
+        return;
+      }
+      setProfileDraft((d) => ({
+        ...d,
+        model_id: ids.includes(d.model_id) ? d.model_id : ids[0],
+      }));
+      note("profile-models", `已获取 ${ids.length} 个模型，请从下拉选择`);
+    } catch (e) {
+      note(
+        "profile-models",
+        `获取模型列表失败：${e instanceof Error ? e.message : String(e)}`,
+        true,
+      );
+    } finally {
+      setListingModels(false);
+    }
   }
 
   async function saveProfile() {
@@ -472,8 +548,9 @@ export function SettingsPage() {
             <section className="panel soft">
               <h2>大模型</h2>
               <p className="muted">
-                配置可复用的模型档案（provider / endpoint / model / key）。
-                AI 路由页通过下拉选用，无需重复填写密钥。
+                配置可复用的模型档案。provider 填实际厂商（deepseek / kimi /
+                opencode 等）；填写 endpoint 与 api_key 后会自动拉取模型列表供下拉选择；
+                线路走 OpenAI 兼容 Chat Completions。
               </p>
               <ul className="crawl-windows">
                 {data.model_profiles.map((p) => (
@@ -510,23 +587,25 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  provider
+                  provider（实际厂商，非协议名）
                   <input
                     value={profileDraft.provider}
                     onChange={(e) =>
                       setProfileDraft({ ...profileDraft, provider: e.target.value })
                     }
-                    placeholder="stub | openai_compatible"
+                    placeholder="stub | deepseek | kimi | opencode"
+                    list="ailos-provider-suggestions"
                   />
-                </label>
-                <label>
-                  model_id
-                  <input
-                    value={profileDraft.model_id}
-                    onChange={(e) =>
-                      setProfileDraft({ ...profileDraft, model_id: e.target.value })
-                    }
-                  />
+                  <datalist id="ailos-provider-suggestions">
+                    <option value="stub" />
+                    <option value="deepseek" />
+                    <option value="kimi" />
+                    <option value="moonshot" />
+                    <option value="opencode" />
+                    <option value="opencode_go" />
+                    <option value="openai" />
+                    <option value="qwen" />
+                  </datalist>
                 </label>
                 <label>
                   endpoint
@@ -535,7 +614,12 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setProfileDraft({ ...profileDraft, endpoint: e.target.value })
                     }
-                    placeholder="https://api.deepseek.com"
+                    onBlur={() => {
+                      if (profileDraft.endpoint.trim()) {
+                        void fetchModelIds({ silent: false });
+                      }
+                    }}
+                    placeholder="https://opencode.ai/zen/go/v1 或完整 …/chat/completions"
                   />
                 </label>
                 <label>
@@ -546,9 +630,82 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setProfileDraft({ ...profileDraft, api_key: e.target.value })
                     }
-                    placeholder="不修改请留空"
+                    onBlur={() => {
+                      if (
+                        profileDraft.endpoint.trim() &&
+                        (profileDraft.api_key.trim() || selectedProfileId)
+                      ) {
+                        void fetchModelIds({ silent: false });
+                      }
+                    }}
+                    placeholder="不修改请留空（已保存档案可复用）"
                   />
                 </label>
+                <label>
+                  model_id
+                  {modelOptions.length > 0 ? (
+                    <select
+                      value={profileDraft.model_id}
+                      onChange={(e) =>
+                        setProfileDraft({
+                          ...profileDraft,
+                          model_id: e.target.value,
+                        })
+                      }
+                    >
+                      <option value="" disabled>
+                        — 选择模型 —
+                      </option>
+                      {(modelOptions.includes(profileDraft.model_id) ||
+                      !profileDraft.model_id
+                        ? modelOptions
+                        : [profileDraft.model_id, ...modelOptions]
+                      ).map((id) => (
+                        <option key={id} value={id}>
+                          {id}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      value={profileDraft.model_id}
+                      onChange={(e) =>
+                        setProfileDraft({ ...profileDraft, model_id: e.target.value })
+                      }
+                      placeholder="填写 endpoint + key 后自动拉取，或手动输入"
+                    />
+                  )}
+                </label>
+                {modelOptions.length > 0 ? (
+                  <label>
+                    或手动输入 model_id
+                    <input
+                      value={
+                        modelOptions.includes(profileDraft.model_id)
+                          ? ""
+                          : profileDraft.model_id
+                      }
+                      onChange={(e) =>
+                        setProfileDraft({
+                          ...profileDraft,
+                          model_id: e.target.value,
+                        })
+                      }
+                      placeholder="列表没有时在此填写"
+                    />
+                  </label>
+                ) : null}
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={listingModels}
+                    onClick={() => void fetchModelIds()}
+                  >
+                    {listingModels ? "获取中…" : "获取模型列表"}
+                  </button>
+                </div>
+                <Feedback near="profile-models" />
                 <div className="btn-row">
                   <button
                     type="button"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -10,6 +11,78 @@ from uuid import UUID
 from ailos_domain.ai.models import AIProposal, ContentDraftPlaceholder
 from ailos_domain.content.models import QuestionProjection
 from ailos_domain.events.envelope import EventEnvelope
+
+_VISIBLE_KEYS = ("message", "explanation", "text", "content", "reply")
+
+
+def _unwrap_json_message_layers(text: str) -> str:
+    """Peel ``{"message": "..."}`` layers when models double-encode JSON as text."""
+    current = text.strip()
+    for _ in range(4):
+        if not current or current[0] not in "{[":
+            return current
+        try:
+            loaded = json.loads(current)
+        except json.JSONDecodeError:
+            return current
+        if not isinstance(loaded, Mapping):
+            return current
+        extracted: str | None = None
+        for key in _VISIBLE_KEYS:
+            val = loaded.get(key)
+            if isinstance(val, str) and val.strip():
+                extracted = val.strip()
+                break
+        if extracted is None:
+            replies = loaded.get("replies")
+            if isinstance(replies, list) and replies:
+                first = replies[0]
+                if isinstance(first, Mapping):
+                    for key in _VISIBLE_KEYS:
+                        val = first.get(key)
+                        if isinstance(val, str) and val.strip():
+                            extracted = val.strip()
+                            break
+                elif isinstance(first, str) and first.strip():
+                    extracted = first.strip()
+        if extracted is None or extracted == current:
+            return current
+        current = extracted
+    return current
+
+
+def teaching_message_from_payload(payload: Mapping[str, Any] | None) -> str:
+    if not payload:
+        return ""
+    for key in _VISIBLE_KEYS:
+        val = payload.get(key)
+        if isinstance(val, str) and val.strip():
+            return _unwrap_json_message_layers(val.strip())
+    replies = payload.get("replies")
+    if isinstance(replies, list) and replies:
+        first = replies[0]
+        if isinstance(first, Mapping):
+            for key in _VISIBLE_KEYS:
+                val = first.get(key)
+                if isinstance(val, str) and val.strip():
+                    return _unwrap_json_message_layers(val.strip())
+        elif isinstance(first, str) and first.strip():
+            return _unwrap_json_message_layers(first.strip())
+    return ""
+
+
+def assistant_visible_text(raw: Mapping[str, Any] | str | None) -> str:
+    """Normalize stored ``raw_output`` / AI payload into chat-visible prose."""
+    if raw is None:
+        return ""
+    if isinstance(raw, Mapping):
+        return teaching_message_from_payload(raw)
+    if not isinstance(raw, str):
+        return ""
+    text = raw.strip()
+    if not text:
+        return ""
+    return _unwrap_json_message_layers(text)
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,13 +167,3 @@ class CompanionReply:
             "reason": self.reason,
             "mastery_touched": False,
         }
-
-
-def teaching_message_from_payload(payload: Mapping[str, Any] | None) -> str:
-    if not payload:
-        return ""
-    for key in ("message", "explanation", "text"):
-        val = payload.get(key)
-        if isinstance(val, str) and val.strip():
-            return val.strip()
-    return ""

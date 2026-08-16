@@ -5,6 +5,7 @@ Examiner reads Content Engine ``ItemSelector`` / published QuestionProjection.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 
 import pytest
@@ -240,6 +241,57 @@ def test_companion_reply_no_mastery() -> None:
     assert "MasteryUpdated" not in {
         e.event_type for e in orch.store.list_all()
     }
+
+
+def test_companion_passes_prior_turns_as_history() -> None:
+    """AC: second companion turn includes prior user/assistant in prompt.history."""
+    _, _, companion, orch = _services()
+    first = companion.reply(
+        student_id=STUDENT_A_ID,
+        text="我叫小明",
+        occurred_at=_T0,
+    )
+    assert first.rejected is False
+
+    second = companion.reply(
+        student_id=STUDENT_A_ID,
+        text="我叫什么名字？",
+        occurred_at=_T0,
+    )
+    assert second.rejected is False
+
+    # Latest Companion interaction prompt must carry history from the first turn.
+    created = [
+        e
+        for e in orch.store.list_for_student(STUDENT_A_ID)
+        if e.event_type == "AIInteractionCreated"
+    ]
+    assert len(created) >= 2
+    latest_prompt = created[-1].payload.get("prompt") or {}
+    history = latest_prompt.get("history")
+    assert isinstance(history, list)
+    assert any(
+        isinstance(t, dict)
+        and t.get("role") == "user"
+        and "小明" in str(t.get("content") or "")
+        for t in history
+    )
+    assert any(
+        isinstance(t, dict) and t.get("role") == "assistant" for t in history
+    )
+
+
+def test_assistant_visible_text_unwraps_json_message_layers() -> None:
+    """Models sometimes emit / double-encode {"message": "..."} as the visible text."""
+    from ailos_domain.tutor.models import assistant_visible_text, teaching_message_from_payload
+
+    prose = "记住求根公式的关键是：x = [-b ± √(b² - 4ac)] / (2a)。"
+    as_json = json.dumps({"message": prose}, ensure_ascii=False)
+    assert assistant_visible_text(as_json) == prose
+    assert teaching_message_from_payload({"message": as_json}) == prose
+    double = json.dumps({"message": as_json}, ensure_ascii=False)
+    assert assistant_visible_text(double) == prose
+    assert assistant_visible_text({"message": prose}) == prose
 
 
 def test_architecture_ai_and_tutor_forbid_domain_writers() -> None:

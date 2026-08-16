@@ -1,6 +1,8 @@
 """OpenAI-compatible chat completions client (TP-31).
 
-Works with DeepSeek / Moonshot / Qwen and any ``/v1/chat/completions`` endpoint.
+Wire protocol for vendor providers (DeepSeek / Kimi / OpenCode / Qwen / …)
+that expose ``/v1/chat/completions``. The settings ``provider`` field stores
+the product identity; this module only implements the shared HTTP shape.
 Uses httpx only (no vendor SDK). API keys enter Authorization only — never logs,
 audit hashes, or exception detail strings.
 """
@@ -20,6 +22,45 @@ from ailos_domain.ai.errors import ProviderError
 
 PROVIDER_OPENAI_COMPATIBLE = "openai_compatible"
 
+# Product/vendor ids that speak OpenAI-compatible chat completions.
+# ``openai_compatible`` remains a generic alias; prefer real names in settings
+# (deepseek / kimi / opencode / …). Unknown non-stub ids also dial the same wire.
+KNOWN_CHAT_COMPLETION_PROVIDERS = frozenset(
+    {
+        "openai_compatible",
+        "openai",
+        "deepseek",
+        "kimi",
+        "moonshot",
+        "opencode",
+        "opencode_go",
+        "qwen",
+        "dashscope",
+        "siliconflow",
+        "ollama",
+        "lmstudio",
+    }
+)
+
+
+def normalize_provider(provider: str) -> str:
+    """Lowercase + underscore vendor id (e.g. ``OpenCode Go`` → ``opencode_go``)."""
+    return str(provider).strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def is_stub_provider(provider: str) -> bool:
+    return normalize_provider(provider) in {"", "stub"}
+
+
+def uses_openai_compatible_wire(provider: str) -> bool:
+    """Whether ``provider`` dials via OpenAI-compatible ``/v1/chat/completions``.
+
+    ``provider`` is the product identity (deepseek / kimi / opencode / …).
+    Wire protocol is shared; ``endpoint`` + ``model_id`` select the service.
+    """
+    return not is_stub_provider(provider)
+
+
 
 def sanitize_secret(text: str, secret: str | None) -> str:
     """Strip raw API key from any user-facing / logged string."""
@@ -28,14 +69,40 @@ def sanitize_secret(text: str, secret: str | None) -> str:
     return text.replace(secret, "[REDACTED]")
 
 
+def normalize_openai_base(endpoint: str) -> str:
+    """Strip trailing API path so base / chat / models URLs share one root.
+
+    Accepts either a root (``https://host`` / ``…/v1``) or a full path such as
+    ``…/v1/chat/completions`` or ``…/v1/responses`` (common paste from docs).
+    """
+    base = endpoint.strip().rstrip("/")
+    for suffix in (
+        "/chat/completions",
+        "/completions",
+        "/responses",
+        "/messages",
+        "/models",
+    ):
+        if base.endswith(suffix):
+            base = base[: -len(suffix)].rstrip("/")
+            break
+    return base
+
+
 def chat_completions_url(endpoint: str) -> str:
     """Join base endpoint with ``/v1/chat/completions`` when not already present."""
-    base = endpoint.strip().rstrip("/")
-    if base.endswith("/chat/completions"):
-        return base
+    base = normalize_openai_base(endpoint)
     if base.endswith("/v1"):
         return f"{base}/chat/completions"
     return urljoin(base + "/", "v1/chat/completions")
+
+
+def models_list_url(endpoint: str) -> str:
+    """Join base endpoint with ``/v1/models`` when not already present."""
+    base = normalize_openai_base(endpoint)
+    if base.endswith("/v1"):
+        return f"{base}/models"
+    return urljoin(base + "/", "v1/models")
 
 
 def prompt_to_messages(
@@ -44,26 +111,57 @@ def prompt_to_messages(
     role: str,
     capability: str | None,
 ) -> list[dict[str, str]]:
-    """Map domain prompt → OpenAI chat messages; ask for JSON object reply."""
-    cap_note = f" capability={capability}" if capability else " (dialogue)"
-    system = (
-        f"You are the AILOS {role} persona{cap_note}. "
-        "Reply with a single JSON object only — no markdown fences."
-    )
+    """Map domain prompt → OpenAI chat messages; ask for JSON object reply.
+
+    Optional ``prompt["history"]`` is a list of ``{role, content}`` turns
+    (user/assistant) prepended before the current user message (Companion memory).
+    """
+    if capability:
+        cap_note = f" capability={capability}"
+        shape = (
+            "Reply with a single JSON object only — no markdown fences. "
+            "Include the fields required for this capability."
+        )
+    else:
+        cap_note = " (dialogue)"
+        shape = (
+            "Reply with a single JSON object only — no markdown fences. "
+            'Required shape: {"message": "<your reply in the student\'s language>"}. '
+            "Do not wrap the reply in replies[] or other nested arrays. "
+            "Use prior turns in this chat for continuity when present."
+        )
+    system = f"You are the AILOS {role} persona{cap_note}. {shape}"
     if "text" in prompt and prompt["text"] is not None:
         user = str(prompt["text"])
     elif "message" in prompt and prompt["message"] is not None:
         user = str(prompt["message"])
     else:
-        user = json.dumps(dict(prompt), ensure_ascii=False)
-    return [
-        {"role": "system", "content": system},
-        {"role": "user", "content": user},
-    ]
+        # Avoid dumping history twice into the user blob.
+        slim = {k: v for k, v in dict(prompt).items() if k != "history"}
+        user = json.dumps(slim, ensure_ascii=False)
+
+    messages: list[dict[str, str]] = [{"role": "system", "content": system}]
+    history = prompt.get("history")
+    if isinstance(history, list):
+        for turn in history:
+            if not isinstance(turn, Mapping):
+                continue
+            turn_role = str(turn.get("role") or "").strip().lower()
+            content = turn.get("content")
+            if turn_role not in {"user", "assistant"}:
+                continue
+            if not isinstance(content, str) or not content.strip():
+                continue
+            messages.append({"role": turn_role, "content": content.strip()})
+    messages.append({"role": "user", "content": user})
+    return messages
 
 
 def parse_chat_content(content: str) -> Mapping[str, Any] | str:
-    """Parse assistant content into Mapping when JSON object; else raw string."""
+    """Parse assistant content into Mapping when JSON object; else raw string.
+
+    Fence-stripped plain text is returned as-is; dialogue path coerces to message.
+    """
     text = content.strip()
     if text.startswith("```"):
         # Drop optional ```json fence.
@@ -73,13 +171,69 @@ def parse_chat_content(content: str) -> Mapping[str, Any] | str:
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
         text = "\n".join(lines).strip()
+    if not text:
+        return ""
     try:
         loaded = json.loads(text)
     except json.JSONDecodeError:
-        return content
+        return text
     if isinstance(loaded, dict):
         return loaded
-    return content
+    return text
+
+
+def coerce_dialogue_output(raw: Mapping[str, Any] | str) -> dict[str, Any]:
+    """Normalize live dialogue output to a dict with a visible message field."""
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return {"message": "（这一下没生成文字，请再发一句。）"}
+        # Double-encoded JSON object: "{\"message\":\"...\"}" → unwrap once.
+        if text[0] in "{[":
+            try:
+                loaded = json.loads(text)
+            except json.JSONDecodeError:
+                return {"message": text}
+            if isinstance(loaded, Mapping):
+                return coerce_dialogue_output(dict(loaded))
+            if isinstance(loaded, str) and loaded.strip():
+                return coerce_dialogue_output(loaded.strip())
+            return {"message": text}
+        return {"message": text}
+    if isinstance(raw, Mapping):
+        data = dict(raw)
+        for key in ("message", "explanation", "text", "content", "reply"):
+            val = data.get(key)
+            if isinstance(val, str) and val.strip():
+                inner = val.strip()
+                # Nested JSON-as-string in message field.
+                if inner[0] in "{[":
+                    try:
+                        nested = json.loads(inner)
+                    except json.JSONDecodeError:
+                        return data
+                    if isinstance(nested, Mapping):
+                        return coerce_dialogue_output(dict(nested))
+                    if isinstance(nested, str) and nested.strip():
+                        data[key] = nested.strip()
+                        return data
+                return data
+        replies = data.get("replies")
+        if isinstance(replies, list) and replies:
+            first = replies[0]
+            if isinstance(first, Mapping):
+                for key in ("message", "text", "content"):
+                    val = first.get(key)
+                    if isinstance(val, str) and val.strip():
+                        return data
+            elif isinstance(first, str) and first.strip():
+                return {"message": first.strip()}
+        if data:
+            return data
+        return {
+            "message": "（这一下没生成文字，请再发一句。）",
+        }
+    return {"message": "（这一下没生成文字，请再发一句。）"}
 
 
 @dataclass
@@ -122,7 +276,10 @@ class OpenAICompatibleClient:
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
         raw = self._post_json(url, api_key=api_key, body=body)
-        return self._extract_content(raw, api_key=api_key)
+        out = self._extract_content(raw, api_key=api_key)
+        if capability is None:
+            return coerce_dialogue_output(out)
+        return out
 
     def probe(
         self,
@@ -148,6 +305,65 @@ class OpenAICompatibleClient:
             "http_status": status,
             "latency_ms": latency_ms,
             "detail": "connection_test_live_ok",
+        }
+
+    def _get_json_with_status(
+        self, url: str, *, api_key: str | None
+    ) -> tuple[Mapping[str, Any], int]:
+        headers = {"Accept": "application/json"}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        try:
+            response = self._http().get(url, headers=headers)
+        except httpx.TimeoutException as exc:
+            raise ProviderError(
+                "provider network timeout",
+                category="network",
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            ) from exc
+        except httpx.TransportError as exc:
+            raise ProviderError(
+                sanitize_secret(f"provider network error: {exc}", api_key),
+                category="network",
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            ) from exc
+        return self._parse_json_response(response, api_key=api_key)
+
+    def list_models(
+        self, *, endpoint: str, api_key: str | None = None
+    ) -> dict[str, Any]:
+        """GET ``/v1/models`` — returns sorted model ids (Settings dropdown).
+
+        Some providers (e.g. OpenCode Go) expose the catalog without auth;
+        pass ``api_key`` when the vendor requires it.
+        """
+        url = models_list_url(endpoint)
+        started = time.perf_counter()
+        raw, status = self._get_json_with_status(url, api_key=api_key)
+        latency_ms = int((time.perf_counter() - started) * 1000)
+        data = raw.get("data")
+        if not isinstance(data, list):
+            raise ProviderError(
+                "provider models response missing data[]",
+                category="format",
+                http_status=status,
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            )
+        ids: list[str] = []
+        for item in data:
+            if isinstance(item, Mapping) and isinstance(item.get("id"), str):
+                mid = str(item["id"]).strip()
+                if mid:
+                    ids.append(mid)
+            elif isinstance(item, str) and item.strip():
+                ids.append(item.strip())
+        unique = sorted(set(ids))
+        return {
+            "ok": True,
+            "model_ids": unique,
+            "http_status": status,
+            "latency_ms": latency_ms,
+            "detail": f"listed {len(unique)} models",
         }
 
     def _post_json(
@@ -177,7 +393,11 @@ class OpenAICompatibleClient:
                 category="network",
                 provider=PROVIDER_OPENAI_COMPATIBLE,
             ) from exc
+        return self._parse_json_response(response, api_key=api_key)
 
+    def _parse_json_response(
+        self, response: httpx.Response, *, api_key: str
+    ) -> tuple[Mapping[str, Any], int]:
         status = response.status_code
         text = sanitize_secret(response.text, api_key)
         if status in {401, 403}:
@@ -244,6 +464,19 @@ class OpenAICompatibleClient:
                 provider=PROVIDER_OPENAI_COMPATIBLE,
             )
         content = message.get("content")
+        # Some providers return content as a list of parts or null when empty.
+        if isinstance(content, list):
+            parts: list[str] = []
+            for part in content:
+                if isinstance(part, str):
+                    parts.append(part)
+                elif isinstance(part, Mapping):
+                    text_part = part.get("text")
+                    if isinstance(text_part, str):
+                        parts.append(text_part)
+            content = "".join(parts)
+        if content is None:
+            content = ""
         if not isinstance(content, str):
             raise ProviderError(
                 "provider content must be a string",

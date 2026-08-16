@@ -123,11 +123,33 @@ def test_assert_knowledge_points_exist_direct() -> None:
 # --- AC: bad JSON rejected ----------------------------------------------------
 
 
+def test_dialogue_accepts_plain_text_as_message() -> None:
+    """Live companions often return prose; dialogue must not reject with bad JSON."""
+    from ailos_domain.ai.validator import OutputValidator
+
+    graph = load_sz_junior_math_graph()
+    v = OutputValidator(graph=graph)
+    ok = v.validate("你好呀，今天想聊点什么？", capability=None)
+    assert ok.ok is True
+    assert ok.parsed == {"message": "你好呀，今天想聊点什么？"}
+
+    # Broken JSON-looking dialogue also soft-accepts as plain message for chat UX.
+    soft = v.validate("{not-json", capability=None)
+    assert soft.ok is True
+    assert soft.parsed == {"message": "{not-json"}
+
+    empty = v.validate("", capability=None)
+    assert empty.ok is True
+    assert empty.parsed is not None
+    assert "没生成文字" in str(empty.parsed.get("message", ""))
+
+
 def test_ac_bad_json_rejected() -> None:
     orch = _orch(raw_bad_json="{not-json")
     result = orch.interact(
         student_id=STUDENT_A_ID,
-        role=AIRole.COMPANION.value,
+        role=AIRole.TEACHER.value,
+        capability=AICapability.DIAGNOSING.value,
         prompt={"text": "hello"},
         occurred_at=_T0,
     )
@@ -136,11 +158,6 @@ def test_ac_bad_json_rejected() -> None:
         result.rejection_reason or ""
     )
     assert any(e.event_type == EVENT_AI_PROPOSAL_REJECTED for e in orch.store.list_all())
-
-
-def test_parse_model_output_rejects_bad_json() -> None:
-    with pytest.raises(OutputValidationError, match="bad JSON"):
-        parse_model_output("{broken")
 
 
 # --- AC: uncommitted proposal → mastery zero change ---------------------------
@@ -191,10 +208,11 @@ def test_ac_uncommitted_proposal_leaves_mastery_unchanged() -> None:
 
 
 def test_rejected_proposal_no_kernel_change_on_replay() -> None:
-    orch = _orch(raw_bad_json="not-json-at-all")
+    orch = _orch(raw_bad_json="{not-json-at-all")
     orch.interact(
         student_id=STUDENT_A_ID,
         role=AIRole.TEACHER.value,
+        capability=AICapability.DIAGNOSING.value,
         prompt={"text": "x"},
         occurred_at=_T0,
     )

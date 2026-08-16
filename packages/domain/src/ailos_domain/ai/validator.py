@@ -137,9 +137,22 @@ def _validate_ocr(obj: Mapping[str, Any]) -> bool:
 
 
 def _validate_dialogue(obj: Mapping[str, Any]) -> None:
-    """Dialogue-only (no capability): require a message field."""
-    if "message" not in obj and "explanation" not in obj:
-        raise OutputValidationError("dialogue output requires message or explanation")
+    """Dialogue-only (no capability): require a user-visible message field."""
+    if any(
+        isinstance(obj.get(k), str) and str(obj.get(k)).strip()
+        for k in ("message", "explanation", "text")
+    ):
+        return
+    # Common live-model nest: {"replies":[{"text":"..."}]}
+    replies = obj.get("replies")
+    if isinstance(replies, list) and replies:
+        first = replies[0]
+        if isinstance(first, Mapping):
+            for k in ("text", "message", "content"):
+                val = first.get(k)
+                if isinstance(val, str) and val.strip():
+                    return
+    raise OutputValidationError("dialogue output requires message or explanation")
 
 
 _CAPABILITY_VALIDATORS = {
@@ -166,7 +179,16 @@ class OutputValidator:
         try:
             parsed = parse_model_output(raw)
         except OutputValidationError as exc:
-            return ValidationResult(ok=False, parsed=None, reason=str(exc))
+            # Dialogue: live models often return plain text / empty instead of JSON.
+            if capability is None:
+                plain = _dialogue_plain_text_fallback(raw)
+                if plain is not None:
+                    parsed = {"message": plain}
+                else:
+                    # Empty content still surfaces a soft reply instead of bad JSON.
+                    parsed = {"message": "（这一下没生成文字，请再发一句。）"}
+            else:
+                return ValidationResult(ok=False, parsed=None, reason=str(exc))
 
         try:
             dispute = False
@@ -183,3 +205,11 @@ class OutputValidator:
             return ValidationResult(ok=False, parsed=parsed, reason=str(exc))
 
         return ValidationResult(ok=True, parsed=parsed, reason=None, dispute=dispute)
+
+
+def _dialogue_plain_text_fallback(raw: Mapping[str, Any] | str) -> str | None:
+    """Return plain assistant text when dialogue output is not JSON."""
+    if isinstance(raw, str):
+        text = raw.strip()
+        return text or None
+    return None

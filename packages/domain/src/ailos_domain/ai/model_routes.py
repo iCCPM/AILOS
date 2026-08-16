@@ -18,9 +18,11 @@ from uuid import uuid4
 
 from ailos_domain.ai.errors import ProviderError
 from ailos_domain.ai.openai_compatible import (
-    PROVIDER_OPENAI_COMPATIBLE,
     OpenAICompatibleClient,
+    is_stub_provider,
+    normalize_provider,
     sanitize_secret,
+    uses_openai_compatible_wire,
 )
 from ailos_domain.ai.ports import CapabilityAwareStubRouter
 from ailos_domain.ai.registry import AICapability, AIRole
@@ -226,7 +228,7 @@ class ModelRouteStore:
         entry = ModelProfileEntry(
             profile_id=pid,
             display_name=display_name,
-            provider=provider,
+            provider=normalize_provider(provider) or DEFAULT_PROVIDER,
             model_id=model_id,
             endpoint=endpoint,
             api_key_ref=ref,
@@ -345,7 +347,8 @@ class ConfigurableModelRouter:
     """ModelRouter that reads ModelRouteStore profiles on every ``complete``.
 
     Default / CI (``force_stub=True``): never opens a network socket.
-    Live: ``provider=openai_compatible`` + ``force_stub=False`` → real call.
+    Live: non-stub ``provider`` (deepseek / kimi / opencode / …) +
+    ``force_stub=False`` → OpenAI-compatible chat completions dial.
     Failures raise ``ProviderError`` — never silently fall back to stub.
     """
 
@@ -370,11 +373,11 @@ class ConfigurableModelRouter:
     ) -> Mapping[str, Any] | str:
         profile = self.store.resolve_profile(role, capability)
         self._last_model_id = profile.model_id
-        if self.force_stub or profile.provider == DEFAULT_PROVIDER:
+        if self.force_stub or is_stub_provider(profile.provider):
             self.stub.model_id = profile.model_id
             return self.stub.complete(role=role, capability=capability, prompt=prompt)
 
-        if profile.provider != PROVIDER_OPENAI_COMPATIBLE:
+        if not uses_openai_compatible_wire(profile.provider):
             raise ProviderError(
                 f"unsupported provider {profile.provider!r}",
                 category="config",
@@ -384,15 +387,15 @@ class ConfigurableModelRouter:
         secret = self.store.keys.get(profile.api_key_ref)
         if not profile.endpoint or not str(profile.endpoint).strip():
             raise ProviderError(
-                "openai_compatible route requires endpoint",
+                f"{profile.provider} profile requires endpoint",
                 category="config",
-                provider=PROVIDER_OPENAI_COMPATIBLE,
+                provider=profile.provider,
             )
         if not secret:
             raise ProviderError(
-                "openai_compatible route requires api key",
+                f"{profile.provider} profile requires api key",
                 category="config",
-                provider=PROVIDER_OPENAI_COMPATIBLE,
+                provider=profile.provider,
             )
         try:
             return self.live.complete(
@@ -409,7 +412,7 @@ class ConfigurableModelRouter:
             raise ProviderError(
                 sanitize_secret(f"provider call failed: {exc}", secret),
                 category="network",
-                provider=PROVIDER_OPENAI_COMPATIBLE,
+                provider=profile.provider,
             ) from exc
 
     def test_connection(
@@ -439,7 +442,7 @@ class ConfigurableModelRouter:
             "endpoint": profile.endpoint,
             "api_key_masked": masked,
         }
-        if self.force_stub or profile.provider == DEFAULT_PROVIDER:
+        if self.force_stub or is_stub_provider(profile.provider):
             return {
                 **base,
                 "ok": True,
@@ -447,7 +450,7 @@ class ConfigurableModelRouter:
                 "detail": "connection_test_stub_ok",
             }
 
-        if profile.provider != PROVIDER_OPENAI_COMPATIBLE:
+        if not uses_openai_compatible_wire(profile.provider):
             return {
                 **base,
                 "ok": False,
@@ -463,7 +466,7 @@ class ConfigurableModelRouter:
                 "ok": False,
                 "mode": "live",
                 "error_category": "config",
-                "detail": "openai_compatible route requires endpoint",
+                "detail": f"{profile.provider} profile requires endpoint",
             }
         if not secret:
             return {
@@ -471,7 +474,7 @@ class ConfigurableModelRouter:
                 "ok": False,
                 "mode": "live",
                 "error_category": "config",
-                "detail": "openai_compatible route requires api key",
+                "detail": f"{profile.provider} profile requires api key",
             }
         try:
             probe = self.live.probe(

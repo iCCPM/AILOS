@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   CompanionChatQuery,
   PageDataSource,
@@ -23,12 +23,38 @@ type ChatLine = {
   at: string;
 };
 
+function visibleChatText(raw: unknown): string {
+  if (typeof raw !== "string") return String(raw ?? "");
+  let current = raw.trim();
+  for (let i = 0; i < 4; i += 1) {
+    if (!current || (current[0] !== "{" && current[0] !== "[")) return current;
+    try {
+      const loaded = JSON.parse(current) as unknown;
+      if (loaded && typeof loaded === "object" && !Array.isArray(loaded)) {
+        const obj = loaded as Record<string, unknown>;
+        const nested =
+          obj.message ?? obj.explanation ?? obj.text ?? obj.content ?? obj.reply;
+        if (typeof nested === "string" && nested.trim()) {
+          current = nested.trim();
+          continue;
+        }
+      }
+      return current;
+    } catch {
+      return current;
+    }
+  }
+  return current;
+}
+
 function linesFromQuery(data: CompanionChatQuery): ChatLine[] {
   return data.interactions.map((ev) => ({
     id: ev.event_id,
     speaker: String(ev.payload.speaker ?? ev.payload.role ?? "unknown"),
-    text: String(
-      ev.payload.text ?? ev.payload.message ?? ev.payload.explanation ?? "",
+    text: visibleChatText(
+      String(
+        ev.payload.text ?? ev.payload.message ?? ev.payload.explanation ?? "",
+      ),
     ),
     at: ev.occurred_at,
   }));
@@ -41,6 +67,13 @@ export function CompanionPage() {
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [apiLive, setApiLive] = useState(false);
+  const chatRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = chatRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [lines]);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,8 +135,10 @@ export function CompanionPage() {
 
     try {
       const result = await postCommand(command);
-      const replyText = String(
-        (result.payload as { text?: string } | undefined)?.text ?? "我在呢。",
+      const replyText = visibleChatText(
+        String(
+          (result.payload as { text?: string } | undefined)?.text ?? "我在呢。",
+        ),
       );
       setLines((prev) => [
         ...prev,
@@ -142,7 +177,9 @@ export function CompanionPage() {
         {
           id: `teach-${prev.length + 1}`,
           speaker: "redmancy",
-          text: String(payload.message ?? "讲解已生成（不升掌握）。"),
+          text: visibleChatText(
+            String(payload.message ?? "讲解已生成（不升掌握）。"),
+          ),
           at: new Date().toISOString(),
         },
       ]);
@@ -203,7 +240,7 @@ export function CompanionPage() {
       <h1>和 Redmancy 聊聊</h1>
       <p className="lead">卡住了、累了、或者只是想说一句，都可以。</p>
 
-      <div className="chat panel">
+      <div className="chat panel" ref={chatRef}>
         {lines.map((line) => (
           <div
             key={line.id}
