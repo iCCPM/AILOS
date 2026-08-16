@@ -10,7 +10,7 @@ const source: PageDataSource = {
 
 const stateHint: Record<string, string> = {
   Classified: "已分类，等待变式练习",
-  PracticeAssigned: "变式已安排，尚未再评",
+  VariantScheduled: "变式已安排，尚未再评",
   Resolved: "再评通过，闭环完成",
 };
 
@@ -50,7 +50,7 @@ export function MistakesPage() {
               <p>{m.ocr_text ?? "（无 OCR 文本）"}</p>
               <p className="muted">
                 {stateHint[m.state] ?? m.state}
-                {m.kp_ids?.length ? ` · ${m.kp_ids.join("、")}` : " · 未绑知识点"}
+                {m.kp_ids?.length ? ` · ${m.kp_ids.join("、")}` : " · 未绑 L4 技能单元"}
               </p>
             </button>
           </li>

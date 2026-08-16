@@ -32,7 +32,7 @@ export function TwinPage() {
           {drum?.is_drum ? (
             <>
               <h2>{drum.type}</h2>
-              <p>目标节点：{drum.target_ref}</p>
+              <p>目标技能单元：{drum.target_ref}</p>
               <dl className="meta-grid">
                 <div>
                   <dt>score</dt>
@@ -79,7 +79,7 @@ export function TwinPage() {
         </div>
 
         <div className="panel soft">
-          <h2>L4 掌握快照</h2>
+          <h2>L4 技能单元掌握快照</h2>
           <ul className="edge-list">
             {data.mastery_states.map((m) => (
               <li key={m.knowledge_point_id}>

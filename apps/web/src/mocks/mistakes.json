@@ -21,7 +21,7 @@
     "error_type": "Careless",
     "root_family": null,
     "kp_ids": ["ALG-QUAD-L4-formula"],
-    "state": "PracticeAssigned",
+    "state": "VariantScheduled",
     "pattern_id": null,
     "last_event_id": "33333333-3333-4333-8333-333333333302"
   },

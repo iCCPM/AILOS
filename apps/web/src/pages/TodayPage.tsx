@@ -45,7 +45,7 @@ export function TodayPage() {
                 <dd>{action.estimated_minutes} 分钟</dd>
               </div>
               <div>
-                <dt>知识点</dt>
+                <dt>技能单元</dt>
                 <dd>{action.knowledge_point_ids.join("、")}</dd>
               </div>
             </dl>

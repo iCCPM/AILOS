@@ -10,8 +10,8 @@ const source: PageDataSource = {
 const levelLabel: Record<number, string> = {
   1: "L1 领域",
   2: "L2 主题",
-  3: "L3 能力块",
-  4: "L4 知识点",
+  3: "L3 课时",
+  4: "L4 技能单元",
 };
 
 export function KnowledgeMapPage() {
@@ -24,7 +24,9 @@ export function KnowledgeMapPage() {
     <section className="page">
       <SourceBadge source={source} />
       <h1>知识地图</h1>
-      <p className="lead">按 L1–L4 看见结构；掌握看证据，不是完成打卡。</p>
+      <p className="lead">
+        按 L1 领域 → L2 主题 → L3 课时 → L4 技能单元看见结构；掌握挂 L4，不是完成打卡。
+      </p>
 
       <div className="map-grid">
         {[1, 2, 3, 4].map((level) => (
@@ -46,7 +48,7 @@ export function KnowledgeMapPage() {
                             {mastery.retrievability.toFixed(2)} · {mastery.grain}
                           </span>
                         ) : (
-                          <span className="chip quiet">尚无 L4 掌握行</span>
+                          <span className="chip quiet">尚无 L4 技能单元掌握行</span>
                         )}
                       </button>
                     </li>
