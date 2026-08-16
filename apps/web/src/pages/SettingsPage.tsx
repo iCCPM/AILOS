@@ -17,7 +17,13 @@ import type {
   UpsertModelProfileCommand,
 } from "@ailos/contracts";
 import { postCommand, queryAppSettings } from "../api/client";
-import { aiCapabilityLabel, aiRoleLabel } from "../labels";
+import {
+  aiCapabilityLabel,
+  aiRoleLabel,
+  fetcherModeLabel,
+  settingsBoolLabel,
+  settingsFieldLabel,
+} from "../labels";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
 
@@ -94,14 +100,15 @@ function formatProbeStatus(payload: {
   const ok = payload?.ok;
   if (mode === "stub") {
     return (
-      `连接测试：未真实拨测（当前为 stub 模式）· ${String(payload?.detail ?? fallback)}。` +
-      `要将真实大模型生效，请在「大模型」页把 provider 设为 deepseek / kimi / opencode 等实际厂商，并填写 endpoint / api_key。`
+      `连接测试：未真实拨测（当前为桩模式 stub）· ${String(payload?.detail ?? fallback)}。` +
+      `要将真实大模型生效，请在「大模型」页把${settingsFieldLabel("provider")}设为 deepseek / kimi / opencode 等实际厂商，` +
+      `并填写${settingsFieldLabel("endpoint")}与${settingsFieldLabel("api_key")}。`
     );
   }
   const parts = [
     ok === false ? "失败" : "成功（真实拨测）",
-    mode ? `mode=${mode}` : null,
-    payload?.error_category ? `category=${payload.error_category}` : null,
+    mode ? `模式=${mode}` : null,
+    payload?.error_category ? `类别=${payload.error_category}` : null,
     payload?.http_status != null ? `HTTP ${payload.http_status}` : null,
     payload?.latency_ms != null ? `${payload.latency_ms}ms` : null,
     String(payload?.detail ?? fallback),
@@ -263,7 +270,9 @@ export function SettingsPage() {
   async function fetchModelIds(opts?: { silent?: boolean }) {
     const endpoint = profileDraft.endpoint.trim();
     if (!endpoint) {
-      if (!opts?.silent) note("profile-models", "请先填写 endpoint", true);
+      if (!opts?.silent) {
+        note("profile-models", `请先填写${settingsFieldLabel("endpoint")}`, true);
+      }
       return;
     }
     if (profileDraft.provider.trim().toLowerCase() === "stub") {
@@ -272,7 +281,9 @@ export function SettingsPage() {
         ...d,
         model_id: d.model_id || "stub-model:v1",
       }));
-      if (!opts?.silent) note("profile-models", "stub 模式：已填入 stub-model:v1");
+      if (!opts?.silent) {
+        note("profile-models", "桩模式（stub）：已填入 stub-model:v1");
+      }
       return;
     }
     setListingModels(true);
@@ -305,15 +316,19 @@ export function SettingsPage() {
         note(
           "profile-models",
           ids.length
-            ? `CI/stub：${ids.join(", ")}`
-            : "当前为 stub/CI 模式，未真实拉取模型列表（运行时填 endpoint + key 后可拉取）",
+            ? `CI/桩模式：${ids.join(", ")}`
+            : `当前为桩/CI 模式，未真实拉取模型列表（运行时填${settingsFieldLabel("endpoint")}与密钥后可拉取）`,
         );
         if (ids.length) setModelOptions(ids);
         return;
       }
       setModelOptions(ids);
       if (ids.length === 0) {
-        note("profile-models", "厂商返回空列表，请手动输入 model_id", true);
+        note(
+          "profile-models",
+          `厂商返回空列表，请手动输入${settingsFieldLabel("model_id")}`,
+          true,
+        );
         return;
       }
       setProfileDraft((d) => ({
@@ -476,7 +491,7 @@ export function SettingsPage() {
       weekly_budget_minutes: Number(studentDraft.weekly_budget_minutes),
     };
     await postCommand(body);
-    note("student-save", "学生档案已更新（启用配置仅经 student_profile）");
+    note("student-save", "学生档案已更新（启用配置仅经学生档案 student_profile）");
     await reload();
   }
 
@@ -548,9 +563,10 @@ export function SettingsPage() {
             <section className="panel soft">
               <h2>大模型</h2>
               <p className="muted">
-                配置可复用的模型档案。provider 填实际厂商（deepseek / kimi /
-                opencode 等）；填写 endpoint 与 api_key 后会自动拉取模型列表供下拉选择；
-                线路走 OpenAI 兼容 Chat Completions。
+                配置可复用的模型档案。{settingsFieldLabel("provider")}填实际厂商（deepseek /
+                kimi / opencode 等）；填写{settingsFieldLabel("endpoint")}与
+                {settingsFieldLabel("api_key")}
+                后会自动拉取模型列表供下拉选择；线路走 OpenAI 兼容 Chat Completions。
               </p>
               <ul className="crawl-windows">
                 {data.model_profiles.map((p) => (
@@ -561,7 +577,7 @@ export function SettingsPage() {
                       onClick={() => pickProfile(p)}
                     >
                       {p.display_name} — {p.provider}/{p.model_id}
-                      {p.api_key_masked ? ` · key ${p.api_key_masked}` : ""}
+                      {p.api_key_masked ? ` · 密钥 ${p.api_key_masked}` : ""}
                     </button>
                   </li>
                 ))}
@@ -578,7 +594,7 @@ export function SettingsPage() {
                     : "新建档案（保存后生成 id）"}
                 </p>
                 <label>
-                  显示名
+                  {settingsFieldLabel("display_name")}
                   <input
                     value={profileDraft.display_name}
                     onChange={(e) =>
@@ -587,7 +603,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  provider（实际厂商，非协议名）
+                  {settingsFieldLabel("provider")}（实际厂商，非协议名）
                   <input
                     value={profileDraft.provider}
                     onChange={(e) =>
@@ -608,7 +624,7 @@ export function SettingsPage() {
                   </datalist>
                 </label>
                 <label>
-                  endpoint
+                  {settingsFieldLabel("endpoint")}
                   <input
                     value={profileDraft.endpoint}
                     onChange={(e) =>
@@ -623,7 +639,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  api_key（本地存储，回显脱敏）
+                  {settingsFieldLabel("api_key")}（本地存储，回显脱敏）
                   <input
                     type="password"
                     value={profileDraft.api_key}
@@ -642,7 +658,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  model_id
+                  {settingsFieldLabel("model_id")}
                   {modelOptions.length > 0 ? (
                     <select
                       value={profileDraft.model_id}
@@ -672,13 +688,13 @@ export function SettingsPage() {
                       onChange={(e) =>
                         setProfileDraft({ ...profileDraft, model_id: e.target.value })
                       }
-                      placeholder="填写 endpoint + key 后自动拉取，或手动输入"
+                      placeholder={`填写${settingsFieldLabel("endpoint")}与密钥后自动拉取，或手动输入`}
                     />
                   )}
                 </label>
                 {modelOptions.length > 0 ? (
                   <label>
-                    或手动输入 model_id
+                    或手动输入{settingsFieldLabel("model_id")}
                     <input
                       value={
                         modelOptions.includes(profileDraft.model_id)
@@ -844,11 +860,11 @@ export function SettingsPage() {
             <section className="panel soft">
               <h2>采集策略</h2>
               <p className="muted">
-                crawl_policy + 空闲窗 + fetcher 模式 — 唯一编辑入口（控制台只读）。
+                采集策略（crawl_policy）+ 空闲窗 + 抓取模式 — 唯一编辑入口（控制台只读）。
               </p>
               <div className="settings-form">
                 <label>
-                  max_concurrent
+                  {settingsFieldLabel("max_concurrent")}
                   <input
                     type="number"
                     value={crawlDraft.max_concurrent}
@@ -861,7 +877,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  request_interval_seconds
+                  {settingsFieldLabel("request_interval_seconds")}
                   <input
                     type="number"
                     value={crawlDraft.request_interval_seconds}
@@ -874,7 +890,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  max_urls_per_run
+                  {settingsFieldLabel("max_urls_per_run")}
                   <input
                     type="number"
                     value={crawlDraft.max_urls_per_run}
@@ -887,7 +903,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  enabled
+                  {settingsFieldLabel("enabled")}
                   <select
                     value={crawlDraft.enabled ? "true" : "false"}
                     onChange={(e) =>
@@ -897,12 +913,12 @@ export function SettingsPage() {
                       })
                     }
                   >
-                    <option value="true">true</option>
-                    <option value="false">false</option>
+                    <option value="true">{settingsBoolLabel(true)}</option>
+                    <option value="false">{settingsBoolLabel(false)}</option>
                   </select>
                 </label>
                 <label>
-                  idle start
+                  {settingsFieldLabel("idle_start")}
                   <input
                     value={crawlDraft.idle_start}
                     onChange={(e) =>
@@ -911,7 +927,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  idle end
+                  {settingsFieldLabel("idle_end")}
                   <input
                     value={crawlDraft.idle_end}
                     onChange={(e) =>
@@ -920,7 +936,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  idle label
+                  {settingsFieldLabel("idle_label")}
                   <input
                     value={crawlDraft.idle_label}
                     onChange={(e) =>
@@ -929,7 +945,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  fetcher_mode
+                  {settingsFieldLabel("fetcher_mode")}
                   <select
                     value={crawlDraft.fetcher_mode}
                     onChange={(e) =>
@@ -939,8 +955,8 @@ export function SettingsPage() {
                       })
                     }
                   >
-                    <option value="stub">stub</option>
-                    <option value="httpx">httpx</option>
+                    <option value="stub">{fetcherModeLabel("stub")}</option>
+                    <option value="httpx">{fetcherModeLabel("httpx")}</option>
                   </select>
                 </label>
                 <button
@@ -959,12 +975,13 @@ export function SettingsPage() {
             <section className="panel soft">
               <h2>学生档案</h2>
               <p className="muted">
-                enabled_subjects / target_exam / 时间预算 — 启用只经 student_profile
-                （Amendment 002 A1）。
+                {settingsFieldLabel("enabled_subjects")} /
+                {settingsFieldLabel("target_exam")} / 时间预算 — 启用只经学生档案（Amendment
+                002 A1）。
               </p>
               <div className="settings-form">
                 <label>
-                  enabled_subjects（逗号分隔）
+                  {settingsFieldLabel("enabled_subjects")}（逗号分隔，存英文枚举）
                   <input
                     value={studentDraft.enabled_subjects}
                     onChange={(e) =>
@@ -973,10 +990,11 @@ export function SettingsPage() {
                         enabled_subjects: e.target.value,
                       })
                     }
+                    placeholder="Mathematics"
                   />
                 </label>
                 <label>
-                  target_exam
+                  {settingsFieldLabel("target_exam")}
                   <input
                     value={studentDraft.target_exam}
                     onChange={(e) =>
@@ -985,19 +1003,21 @@ export function SettingsPage() {
                         target_exam: e.target.value,
                       })
                     }
+                    placeholder="shenzhen_zhongkao"
                   />
                 </label>
                 <label>
-                  stage
+                  {settingsFieldLabel("stage")}
                   <input
                     value={studentDraft.stage}
                     onChange={(e) =>
                       setStudentDraft({ ...studentDraft, stage: e.target.value })
                     }
+                    placeholder="junior_7_9"
                   />
                 </label>
                 <label>
-                  content_packs_enabled
+                  {settingsFieldLabel("content_packs_enabled")}
                   <input
                     value={studentDraft.content_packs_enabled}
                     onChange={(e) =>
@@ -1006,10 +1026,11 @@ export function SettingsPage() {
                         content_packs_enabled: e.target.value,
                       })
                     }
+                    placeholder="sz_junior_math"
                   />
                 </label>
                 <label>
-                  weekly_budget_minutes
+                  {settingsFieldLabel("weekly_budget_minutes")}
                   <input
                     type="number"
                     value={studentDraft.weekly_budget_minutes}
@@ -1041,7 +1062,7 @@ export function SettingsPage() {
               </p>
               <div className="settings-form">
                 <label>
-                  exam_priority_hours
+                  {settingsFieldLabel("exam_priority_hours")}
                   <input
                     type="number"
                     value={planningDraft.exam_priority_hours}
@@ -1054,7 +1075,7 @@ export function SettingsPage() {
                   />
                 </label>
                 <label>
-                  homework_due_hours
+                  {settingsFieldLabel("homework_due_hours")}
                   <input
                     type="number"
                     value={planningDraft.homework_due_hours}

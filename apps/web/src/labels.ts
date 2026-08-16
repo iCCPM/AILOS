@@ -143,3 +143,79 @@ export function aiCapabilityLabel(capability: string | null | undefined): string
   if (capability == null || !String(capability).trim()) return "对话";
   return AI_CAPABILITY_ZH[capability] ?? capability;
 }
+
+/**
+ * Settings center field labels (TP-35).
+ * Technical IDs stay in data/API; UI uses 「中文」 or 「中文（english）」.
+ */
+export const SETTINGS_FIELD_ZH: Record<string, string> = {
+  display_name: "显示名",
+  provider: "厂商（provider）",
+  model_id: "模型 ID（model_id）",
+  endpoint: "接口地址（endpoint）",
+  api_key: "API 密钥（api_key）",
+  max_concurrent: "最大并发（max_concurrent）",
+  request_interval_seconds: "请求间隔秒数（request_interval_seconds）",
+  max_urls_per_run: "每轮最大 URL 数（max_urls_per_run）",
+  enabled: "是否启用（enabled）",
+  idle_start: "空闲开始（idle start）",
+  idle_end: "空闲结束（idle end）",
+  idle_label: "空闲窗标签（idle label）",
+  fetcher_mode: "抓取模式（fetcher_mode）",
+  enabled_subjects: "启用学科（enabled_subjects）",
+  target_exam: "目标考试（target_exam）",
+  stage: "学段（stage）",
+  content_packs_enabled: "启用内容包（content_packs_enabled）",
+  weekly_budget_minutes: "每周预算分钟（weekly_budget_minutes）",
+  exam_priority_hours: "考试优先窗口小时（exam_priority_hours）",
+  homework_due_hours: "作业到期窗口小时（homework_due_hours）",
+};
+
+/** Fetcher mode enum — storage stays stub/httpx. */
+export const FETCHER_MODE_ZH: Record<string, string> = {
+  stub: "桩模式（stub）",
+  httpx: "HTTP 抓取（httpx）",
+};
+
+/** Boolean option display for settings selects. */
+export const SETTINGS_BOOL_ZH: Record<string, string> = {
+  true: "启用",
+  false: "停用",
+};
+
+export const STAGE_ZH: Record<string, string> = {
+  junior_7_9: "初中七至九年级",
+  senior_10_12: "高中十至十二年级",
+};
+
+export const CONTENT_PACK_ZH: Record<string, string> = {
+  sz_junior_math: "深圳初中数学",
+};
+
+export function settingsFieldLabel(key: string): string {
+  return SETTINGS_FIELD_ZH[key] ?? key;
+}
+
+export function fetcherModeLabel(mode: string): string {
+  return FETCHER_MODE_ZH[mode] ?? mode;
+}
+
+export function settingsBoolLabel(value: boolean): string {
+  return SETTINGS_BOOL_ZH[value ? "true" : "false"] ?? String(value);
+}
+
+export function subjectLabel(code: string): string {
+  return SUBJECT_ZH[code] ?? code;
+}
+
+export function examLabel(code: string): string {
+  return EXAM_ZH[code] ?? code;
+}
+
+export function stageLabel(code: string): string {
+  return STAGE_ZH[code] ?? code;
+}
+
+export function contentPackLabel(code: string): string {
+  return CONTENT_PACK_ZH[code] ?? code;
+}

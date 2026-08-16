@@ -91,4 +91,71 @@ describe("TP-28/32 settings center", () => {
     expect(page).toContain("kimi");
     expect(page).toContain("opencode");
   });
+
+  it("TP-35: settings panels use Chinese labels (no bare English field labels)", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    const labels = readFileSync(join(webRoot, "src/labels.ts"), "utf8");
+
+    expect(labels).toContain("SETTINGS_FIELD_ZH");
+    expect(labels).toContain('provider: "厂商（provider）"');
+    expect(labels).toContain('model_id: "模型 ID（model_id）"');
+    expect(labels).toContain('endpoint: "接口地址（endpoint）"');
+    expect(labels).toContain('api_key: "API 密钥（api_key）"');
+    expect(labels).toContain('max_concurrent: "最大并发（max_concurrent）"');
+    expect(labels).toContain(
+      'request_interval_seconds: "请求间隔秒数（request_interval_seconds）"',
+    );
+    expect(labels).toContain('max_urls_per_run: "每轮最大 URL 数（max_urls_per_run）"');
+    expect(labels).toContain('enabled_subjects: "启用学科（enabled_subjects）"');
+    expect(labels).toContain('target_exam: "目标考试（target_exam）"');
+    expect(labels).toContain(
+      'weekly_budget_minutes: "每周预算分钟（weekly_budget_minutes）"',
+    );
+    expect(labels).toContain(
+      'exam_priority_hours: "考试优先窗口小时（exam_priority_hours）"',
+    );
+    expect(labels).toContain(
+      'homework_due_hours: "作业到期窗口小时（homework_due_hours）"',
+    );
+    expect(labels).toContain('fetcher_mode: "抓取模式（fetcher_mode）"');
+    expect(labels).toContain('stub: "桩模式（stub）"');
+    expect(labels).toContain('httpx: "HTTP 抓取（httpx）"');
+    expect(page).toContain("settingsFieldLabel");
+    expect(page).toContain("fetcherModeLabel");
+    expect(page).toContain("settingsBoolLabel");
+    expect(page).toContain('from "../labels"');
+
+    const bareLabelKeys = [
+      "provider",
+      "model_id",
+      "endpoint",
+      "api_key",
+      "max_concurrent",
+      "request_interval_seconds",
+      "max_urls_per_run",
+      "enabled_subjects",
+      "target_exam",
+      "weekly_budget_minutes",
+      "exam_priority_hours",
+      "homework_due_hours",
+      "fetcher_mode",
+      "enabled",
+      "stage",
+      "content_packs_enabled",
+      "idle start",
+      "idle end",
+      "idle label",
+    ];
+    for (const key of bareLabelKeys) {
+      // Bare English must not be the sole label text child.
+      expect(page).not.toMatch(
+        new RegExp(`<label>\\s*\\n\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\n`),
+      );
+      expect(page).not.toMatch(
+        new RegExp(
+          `<label>\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(?:（|\\n|<)`,
+        ),
+      );
+    }
+  });
 });
