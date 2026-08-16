@@ -235,8 +235,8 @@ def test_activate_requires_domain_ids() -> None:
         svc.activate(goal.goal_id, student=student)
 
 
-def test_activate_requires_time_policy_ref_placeholder() -> None:
-    """TP-12 TimeProfile not implemented — only non-empty time_policy_ref gate."""
+def test_activate_requires_time_policy_ref() -> None:
+    """Draft→Active requires time_policy_ref naming a TimeProfile.time_policy_id."""
     student = load_student_a()
     svc = _service()
     goal = _draft_goal(svc, student, time_policy_ref=None)

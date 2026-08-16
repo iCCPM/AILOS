@@ -69,7 +69,9 @@ def assert_subjects_enabled(
 def assert_activation_gates(goal: LearningGoal) -> None:
     """Draft→Active entry triad (STATE_MACHINES §1).
 
-    TimeProfile is TP-12 — this TP only requires ``time_policy_ref`` non-empty placeholder.
+    ``time_policy_ref`` must be non-empty and names a Student TimeProfile
+    (``TimeProfile.time_policy_id``). Existence is checked by callers that hold
+    the Student aggregate; this gate only enforces the ref is declared.
     """
     if not success_criteria_present(goal.success_criteria):
         raise GoalActivationGateError("success_criteria required for Active")
@@ -78,7 +80,7 @@ def assert_activation_gates(goal: LearningGoal) -> None:
     ref = goal.time_policy_ref
     if ref is None or not str(ref).strip():
         raise GoalActivationGateError(
-            "time_policy_ref required for Active (TimeProfile placeholder; TP-12)"
+            "time_policy_ref required for Active (must reference TimeProfile.time_policy_id)"
         )
 
 

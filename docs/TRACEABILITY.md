@@ -31,7 +31,7 @@ Product Constitution
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`）黄金作答序列 + 不可变 Snapshot；TP-10：`mastery-blend:v1` 展示 scalar（OD-MASTERY-BLEND）写入 Snapshot 元数据；L2 上卷为读模型均值；连续值与证据数同屏 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
-| T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
+| T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | **TP-12：** TimeProfile（周历/例外/碎片槽/遵守占位）为 Student 值对象，`time_policy_id`≡`goal.time_policy_ref`；禁止硬编码作息；OR-Tools CP-SAT 仅时间窗装载与冲突检测（输入含声明学校占用硬约束，接口稳定供 TP-23）；目标函数最小化 Drum 完成时间→红缓冲暴露；禁区执法：不选知识点、不完成最大化、不非链填空隙；重叠/容量不足 → Infeasible（禁止静默截断）；无 PlanGenerated（属 TP-13） |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型 |

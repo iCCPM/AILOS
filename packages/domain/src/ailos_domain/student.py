@@ -37,6 +37,10 @@ class StudentProfile:
         )
 
 
+class UnknownTimePolicyError(ValueError):
+    """Raised when goal.time_policy_ref does not resolve to a Student TimeProfile."""
+
+
 @dataclass(slots=True)
 class Student:
     """Learning aggregate root. Account ≠ Student."""
@@ -47,6 +51,8 @@ class Student:
     status: StudentStatus = StudentStatus.REGISTERED
     # Explicit empty mastery on register — "注册不写掌握".
     mastery_records: tuple[Any, ...] = field(default_factory=tuple)
+    # DOMAIN_MODEL §4 — TimeProfile VOs; goal.time_policy_ref → time_policy_id.
+    time_profiles: tuple[Any, ...] = field(default_factory=tuple)
 
     @property
     def enabled_subjects(self) -> frozenset[str]:
@@ -88,6 +94,35 @@ class Student:
             "stage": self.profile.stage,
             "content_packs_enabled": sorted(self.profile.content_packs_enabled),
         }
+
+    def attach_time_profile(self, profile: Any) -> None:
+        """Attach / replace a TimeProfile keyed by time_policy_id (== time_policy_ref)."""
+        from ailos_domain.time.profile import TimeProfile
+
+        if not isinstance(profile, TimeProfile):
+            raise TypeError("profile must be a TimeProfile value object")
+        if profile.student_id != self.student_id:
+            raise ValueError("TimeProfile.student_id must match Student.student_id")
+        others = tuple(
+            p
+            for p in self.time_profiles
+            if getattr(p, "time_policy_id", None) != profile.time_policy_id
+        )
+        self.time_profiles = others + (profile,)
+
+    def get_time_profile(self, time_policy_ref: str) -> Any | None:
+        for profile in self.time_profiles:
+            if getattr(profile, "time_policy_ref", None) == time_policy_ref:
+                return profile
+        return None
+
+    def require_time_profile(self, time_policy_ref: str) -> Any:
+        profile = self.get_time_profile(time_policy_ref)
+        if profile is None:
+            raise UnknownTimePolicyError(
+                f"unknown time_policy_ref {time_policy_ref!r}"
+            )
+        return profile
 
 
 @dataclass(frozen=True, slots=True)

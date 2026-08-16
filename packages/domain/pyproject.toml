@@ -11,6 +11,9 @@ requires-python = ">=3.11"
 dependencies = [
   # Approved: DETERMINISTIC_AI_BOUNDARY §1.1 + PRODUCT_MODEL (must reuse py-fsrs).
   "fsrs>=6.0,<7",
+  # Approved: DETERMINISTIC_AI_BOUNDARY §1.1 — OR-Tools（仅排程，不选知识点）; CCPM §5.
+  # Pin minor line to keep CP-SAT behaviour reproducible across CI agents.
+  "ortools>=9.15,<9.16",
 ]
 
 [project.optional-dependencies]

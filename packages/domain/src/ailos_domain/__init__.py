@@ -31,6 +31,7 @@ from ailos_domain.student import (
     StudentProfile,
     StudentStatus,
     SubjectNotEnabledError,
+    UnknownTimePolicyError,
     register_student,
 )
 from ailos_domain.subjects import (
@@ -61,6 +62,7 @@ __all__ = [
     "StudentStatus",
     "Subject",
     "SubjectNotEnabledError",
+    "UnknownTimePolicyError",
     "TargetExam",
     "dispatchable_nodes",
     "load_multi_subject_catalog",
