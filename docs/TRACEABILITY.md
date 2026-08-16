@@ -22,7 +22,7 @@ Product Constitution
 |---|---|---|---|---|---|
 | T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | TP-00C：目标画像覆盖式展示；无 Goal 时 Next Action = 设定目标；**TP-11：** LearningGoal/Objective 状态机（Draft→Active→{Paused,AtRisk}→Active、→Achieved、→Abandoned；非法迁移抛错）；Draft→Active 三件套（success_criteria + domain_ids + time_policy_ref 占位）；`subject_target_profiles.subject` ∈ `enabled_subjects`（A 可建数学 / B 空启用拒绝创建，无硬编码学科禁令）；Achieved 仅总结性 Evidence + Mastery 阈值（+ 配置 Transfer），**任务全完成≠Achieved**（§8 反向验收）；事件名严格 EVENT_MODEL §1 Goal 目录 |
 | T-P2 | Knowledge First | Task/Question/Mistake 必须绑定已发布 KnowledgePoint | Knowledge, Learning | R-KG-01 | 无绑定对象无法 Assigned |
-| T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TP-09：TaskCompleted 无 Evidence 时 BKT/`p_know` 与 Snapshot 不变（`on_task_completed` 显式 no-op）；仅 committed Evidence 可步进 |
+| T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TP-09：TaskCompleted 无 Evidence 时 BKT/`p_know` 与 Snapshot 不变（`on_task_completed` 显式 no-op）；仅 committed Evidence 可步进；**TP-14：** LearningTask 状态机（Planned→Available→InProgress→Completed；Available/InProgress→Skipped需确认 / Expired）；Completed 不复活（再练=新 Task）；`complete` 仅产出 `PendingEvidenceProposal` 入口、对接 `on_task_completed` no-op；任意 TaskCompleted 序列属性测试 mastery 零变化；Session 开合发 StudySessionStarted/Ended，时长 TimeOnTask 权重 0 进不了 BKT/FSRS；TaskSkipped 仅调 TP-11 `mark_at_risk` |
 | T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | TP-07：Proposed→Committed 状态机；权重表 `evidence-weights:v1` 确定性（TimeOnTask=0）；无 commit 时 Mastery/mastery_competency 门禁拒绝；事件仅经 TP-03 append-only store |
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
@@ -67,3 +67,4 @@ Product Constitution
 | T-P1 / T-SCP1 | TP-11 | Goal 状态机；`enabled_subjects` 门禁；Achieved 需证据；`mark_at_risk` 接口 |
 | T-T1 | TP-12 | TimeProfile + OR-Tools 窗装载；DeclaredSchoolOccupancy 夹具；禁区执法 |
 | T-CCPM1 / T-P7 / T-BUF1 / T-SCH1 | TP-13 | 关键链 + 四缓冲 + Plan（Recall 优先、考试 48h）；排程只调 TP-12；事件 PlanGenerated/PlanAdapted |
+| T-P3 | TP-14 | LearningTask/Session 状态机；Completed 不写 Mastery；Skip 需确认；Session 时长不驱动 FSRS/BKT；事件严格 EVENT_MODEL Task/Session 目录 |
