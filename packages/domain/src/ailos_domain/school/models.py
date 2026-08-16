@@ -16,6 +16,8 @@ from ailos_domain.time.occupancy import DeclaredSchoolOccupancy, OccupancySource
 
 # Default exam duration when mapping ExamSchedule.at → occupancy window.
 DEFAULT_EXAM_DURATION = timedelta(hours=2)
+# Homework occupancy: a short block ending at due_at (deadline = end).
+DEFAULT_HOMEWORK_SLOT = timedelta(hours=1)
 
 
 class HomeworkStatus(StrEnum):
@@ -120,6 +122,21 @@ class HomeworkItem:
             "status": self.status.value,
         }
 
+    def to_occupancy(
+        self, *, duration: timedelta = DEFAULT_HOMEWORK_SLOT
+    ) -> DeclaredSchoolOccupancy:
+        """Map to TP-12 DeclaredSchoolOccupancy (source=HOMEWORK); end == due_at."""
+        start = self.due_at - duration
+        if start >= self.due_at:
+            start = self.due_at - timedelta(minutes=1)
+        return DeclaredSchoolOccupancy(
+            occupancy_id=f"homework:{self.homework_id}",
+            start=start,
+            end=self.due_at,
+            source=OccupancySource.HOMEWORK,
+            label=f"作业 {self.subject}",
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "id": str(self.homework_id),
@@ -172,6 +189,24 @@ class SchoolRegistry:
         self, student_id: UUID
     ) -> tuple[DeclaredSchoolOccupancy, ...]:
         return tuple(e.to_occupancy() for e in self.exams_for(student_id))
+
+    def homework_occupancies(
+        self, student_id: UUID
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        """Open/overdue homework only (DONE excluded) → HOMEWORK occupancy."""
+        return tuple(
+            h.to_occupancy()
+            for h in self.homework_for(student_id)
+            if h.status != HomeworkStatus.DONE
+        )
+
+    def school_occupancies(
+        self, student_id: UUID
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        """Exam + homework occupancies for Planning school_priority (single feed)."""
+        return self.exam_occupancies(student_id) + self.homework_occupancies(
+            student_id
+        )
 
 
 def new_exam_id() -> UUID:

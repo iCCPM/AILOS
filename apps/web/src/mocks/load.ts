@@ -115,8 +115,10 @@ export function loadSchoolContext(): SchoolContextQuery {
     planning_priority: {
       exam_within_48h: false,
       nearest_exam_id: null,
+      homework_due_or_imminent: false,
+      nearest_homework_id: null,
       suppress_unrelated_new_lessons: false,
-      priority_rank_note: "no_exam_48h",
+      priority_rank_note: "no_exam_48h_no_homework_due",
     },
     class_schedule_sync: {
       status: "architecture_placeholder",

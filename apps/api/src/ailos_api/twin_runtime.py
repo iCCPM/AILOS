@@ -39,6 +39,7 @@ from ailos_domain.planning.next_action import (
     project_next_action_decision,
 )
 from ailos_domain.time.profile import DeclaredWindow, total_available_minutes
+from ailos_domain.time.occupancy import OccupancySource
 
 from ailos_api.emotion_runtime import get_emotion_service
 from ailos_api.knowledge import (
@@ -123,9 +124,9 @@ class TwinRuntime:
         windows = self._windows()
         weekly = total_available_minutes(windows)
         school_rt = get_school_runtime()
-        exam_occupancies = school_rt.exam_occupancies(student.student_id)
+        school_occupancies = school_rt.school_occupancies(student.student_id)
         school_decision = evaluate_school_priority(
-            exam_occupancies, now=self._as_of
+            school_occupancies, now=self._as_of
         )
         # Force Forgetting buffer Red (consumption > 2/3) — AC 红缓冲不推无关新课
         buffers = allocate_buffers(
@@ -133,7 +134,11 @@ class TwinRuntime:
             forgetting_due_minutes=30,
             planned_mastery={"forgetting": 0.75},
             actual_mastery={"forgetting": 0.48},
-            exam_occupancies=exam_occupancies,
+            exam_occupancies=tuple(
+                o
+                for o in school_occupancies
+                if o.source == OccupancySource.EXAM_SCHEDULE
+            ),
             now=self._as_of,
         )
         due = list_due_cards(self._due_fsrs(), now=self._as_of)

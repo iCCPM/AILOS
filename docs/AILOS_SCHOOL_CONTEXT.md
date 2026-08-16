@@ -42,6 +42,8 @@ TeachingProgress 只影响「学校约束」与内容对齐，**不写 Mastery**
 
 冲突时：系统 New 任务让路；写入 `SchoolConstraint`（Time / Exam 类约束的来源=`school`）。
 
+实现接通：`packages/domain/.../planning/school_priority.py` 单内核（TP-13 考试 48h + **TP-29 作业到期/将到期**）；数据源为 TP-23 `exam_schedule` / `homework_item` → `DeclaredSchoolOccupancy`。
+
 OR-Tools 输入必须包含：课表占用槽、作业截止、考试日前 Exam Buffer。
 
 ---
@@ -70,6 +72,6 @@ Phase 1：一名学生；日历手录考试日 + 作业拍照；课表可先用�
 
 ## 6. 测试
 
-- 考试日前 48h，Next Action 不得优先无关系统新课。
-- 作业到期与系统任务冲突 → 作业胜。
+- 考试日前 48h，Next Action 不得优先无关系统新课。（已接通：TP-13 内核 + TP-23 真实考试日程接线）
+- 作业到期与系统任务冲突 → 作业胜。（**已接通：TP-29** — `school_priority` 单内核消费 `HomeworkItem`→`HOMEWORK` occupancy；到期/24h 内将到期压制 ChainLearn，Next Action 优先校内作业）
 - TeachingProgress 变化不产生 MasteryUpdated。

@@ -124,6 +124,34 @@ def test_upload_and_capture_mistake_photo_runs_ocr(tmp_path: Path) -> None:
     assert any(m["image_ref"] == image_ref for m in book["mistakes"])
 
 
+def test_capture_homework_due_sets_school_priority(tmp_path: Path) -> None:
+    """TP-29: real homework_item due → planning_priority.homework_due_or_imminent."""
+    client = _client(tmp_path)
+    # SchoolRuntime as_of = 2026-08-16T12:00Z — due within horizon.
+    due = "2026-08-16T18:00:00Z"
+    res = client.post(
+        "/commands",
+        json={
+            "command_type": "CaptureHomework",
+            "student_id": "11111111-1111-4111-8111-111111111111",
+            "photo_refs": ["img-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+            "due_at": due,
+            "subject": "Mathematics",
+        },
+    )
+    assert res.status_code == 200
+    school = client.get(
+        "/queries/school-context",
+        params={"student_id": "11111111-1111-4111-8111-111111111111"},
+    ).json()
+    pri = school["planning_priority"]
+    assert pri["homework_due_or_imminent"] is True
+    assert pri["suppress_unrelated_new_lessons"] is True
+    assert pri["nearest_homework_id"]
+    assert pri["nearest_homework_id"].startswith("homework:")
+    assert "2.homework" in pri["priority_rank_note"]
+
+
 def test_capture_homework_command(tmp_path: Path) -> None:
     client = _client(tmp_path)
     due = (datetime.now(UTC) + timedelta(days=1)).isoformat().replace("+00:00", "Z")

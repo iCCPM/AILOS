@@ -55,8 +55,10 @@ class SchoolRuntime:
                 "planning_priority": {
                     "exam_within_48h": False,
                     "nearest_exam_id": None,
+                    "homework_due_or_imminent": False,
+                    "nearest_homework_id": None,
                     "suppress_unrelated_new_lessons": False,
-                    "priority_rank_note": "no_exam_48h",
+                    "priority_rank_note": "no_exam_48h_no_homework_due",
                 },
                 "class_schedule_sync": self.service.class_schedule_placeholder().to_dict(),
             }
@@ -67,6 +69,18 @@ class SchoolRuntime:
     ) -> tuple[DeclaredSchoolOccupancy, ...]:
         sid = student_id or STUDENT_A_ID
         return self.service.exam_occupancies(sid)
+
+    def homework_occupancies(
+        self, student_id: UUID | None = None
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        sid = student_id or STUDENT_A_ID
+        return self.service.homework_occupancies(sid)
+
+    def school_occupancies(
+        self, student_id: UUID | None = None
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        sid = student_id or STUDENT_A_ID
+        return self.service.school_occupancies(sid)
 
     def schedule_exam(
         self,

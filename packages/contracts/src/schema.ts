@@ -341,6 +341,9 @@ export interface ClassScheduleSyncPlaceholder {
 export interface SchoolPrioritySummary {
   exam_within_48h: boolean;
   nearest_exam_id: string | null;
+  /** TP-29: due or within HOMEWORK_DUE_HORIZON. */
+  homework_due_or_imminent: boolean;
+  nearest_homework_id: string | null;
   suppress_unrelated_new_lessons: boolean;
   priority_rank_note: string;
 }

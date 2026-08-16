@@ -1,7 +1,14 @@
-"""School priority — SCHOOL_CONTEXT §3/§6; uses TP-12 DeclaredSchoolOccupancy fixtures.
+"""School priority — SCHOOL_CONTEXT §3/§6 single kernel (TP-13/23/29).
 
-TP-23 will plug real ExamSchedule; interface stays DeclaredSchoolOccupancy.
-Within 48h of an exam, Next Action must not prioritize unrelated system new lessons.
+Priority order (single口径; comments must match code):
+  1. exam_48h  2. homework  3. forgetting_red  4. drum  5. chain
+
+Occupancy interface stays DeclaredSchoolOccupancy:
+  - EXAM_SCHEDULE from ExamSchedule.to_occupancy() (TP-23)
+  - HOMEWORK from HomeworkItem.to_occupancy() (TP-29)
+
+Within 48h of an exam, or when homework is due/imminent, unrelated system
+ChainLearn (new lessons) must yield.
 """
 
 from __future__ import annotations
@@ -13,6 +20,10 @@ from datetime import datetime, timedelta
 from ailos_domain.time.occupancy import DeclaredSchoolOccupancy, OccupancySource
 
 EXAM_PRIORITY_HORIZON = timedelta(hours=48)
+# 「将到期」窗口：due_at ∈ (now, now+24h]；due_at ≤ now 视为已到期（同样压制）。
+HOMEWORK_DUE_HORIZON = timedelta(hours=24)
+
+PRIORITY_RANK_NOTE = "1.exam_48h 2.homework 3.forgetting_red 4.drum 5.chain"
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +32,8 @@ class SchoolPriorityDecision:
 
     exam_within_48h: bool
     nearest_exam: DeclaredSchoolOccupancy | None
+    homework_due_or_imminent: bool
+    nearest_homework: DeclaredSchoolOccupancy | None
     suppress_unrelated_new_lessons: bool
     priority_rank_note: str
 
@@ -29,6 +42,10 @@ class SchoolPriorityDecision:
             "exam_within_48h": self.exam_within_48h,
             "nearest_exam_id": (
                 self.nearest_exam.occupancy_id if self.nearest_exam else None
+            ),
+            "homework_due_or_imminent": self.homework_due_or_imminent,
+            "nearest_homework_id": (
+                self.nearest_homework.occupancy_id if self.nearest_homework else None
             ),
             "suppress_unrelated_new_lessons": self.suppress_unrelated_new_lessons,
             "priority_rank_note": self.priority_rank_note,
@@ -50,6 +67,25 @@ def exams_within_horizon(
     return tuple(sorted(found, key=lambda o: o.start))
 
 
+def homework_due_or_imminent(
+    occupancy: Sequence[DeclaredSchoolOccupancy],
+    *,
+    now: datetime,
+    horizon: timedelta = HOMEWORK_DUE_HORIZON,
+) -> tuple[DeclaredSchoolOccupancy, ...]:
+    """Open homework whose deadline (occupancy.end == due_at) is due or within horizon.
+
+    Includes overdue (end <= now) and imminent (now < end <= now+horizon).
+    """
+    limit = now + horizon
+    found = [
+        o
+        for o in occupancy
+        if o.source == OccupancySource.HOMEWORK and o.end <= limit
+    ]
+    return tuple(sorted(found, key=lambda o: o.end))
+
+
 def evaluate_school_priority(
     occupancy: Sequence[DeclaredSchoolOccupancy],
     *,
@@ -57,20 +93,30 @@ def evaluate_school_priority(
 ) -> SchoolPriorityDecision:
     """SCHOOL_CONTEXT §3: exam 48h > homework > forgetting red > Drum > chain.
 
-    For TP-13: when exam ∈ 48h, suppress unrelated system ChainLearn (new lessons).
+    Suppress unrelated system ChainLearn when exam ∈ 48h **or** homework is
+    due/imminent (TP-13 exam + TP-29 homework).
     """
     exams = exams_within_horizon(occupancy, now=now)
-    nearest = exams[0] if exams else None
-    within = nearest is not None
+    nearest_exam = exams[0] if exams else None
+    exam_within = nearest_exam is not None
+
+    homework = homework_due_or_imminent(occupancy, now=now)
+    nearest_hw = homework[0] if homework else None
+    hw_due = nearest_hw is not None
+
+    suppress = exam_within or hw_due
+    if exam_within or hw_due:
+        note = PRIORITY_RANK_NOTE
+    else:
+        note = "no_exam_48h_no_homework_due"
+
     return SchoolPriorityDecision(
-        exam_within_48h=within,
-        nearest_exam=nearest,
-        suppress_unrelated_new_lessons=within,
-        priority_rank_note=(
-            "1.exam_48h 2.homework 3.forgetting_red 4.drum 5.chain"
-            if within
-            else "no_exam_48h"
-        ),
+        exam_within_48h=exam_within,
+        nearest_exam=nearest_exam,
+        homework_due_or_imminent=hw_due,
+        nearest_homework=nearest_hw,
+        suppress_unrelated_new_lessons=suppress,
+        priority_rank_note=note,
     )
 
 
@@ -80,7 +126,10 @@ def allows_system_new_lesson(
     knowledge_point_id: str,
     exam_related_kp_ids: frozenset[str] | set[str] = frozenset(),
 ) -> bool:
-    """Unrelated system new lesson blocked inside exam 48h window."""
+    """Unrelated system new lesson blocked when exam 48h or homework due/imminent."""
     if not decision.suppress_unrelated_new_lessons:
         return True
-    return knowledge_point_id in exam_related_kp_ids
+    # Exam-related KPs may still proceed under exam window; homework alone blocks all New.
+    if decision.exam_within_48h:
+        return knowledge_point_id in exam_related_kp_ids
+    return False

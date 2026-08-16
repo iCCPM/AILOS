@@ -73,19 +73,30 @@ def project_next_action_decision(
     if item is not None:
         kind = item.kind.value
         kps = list(item.knowledge_point_ids)
-        title_prefix = _KIND_TITLE_ZH.get(kind, "下一步")
-        kp_label = kps[0] if kps else "当前重点"
-        rationale = item.label or (
-            f"Drum={drum.type.value}" if drum and drum.is_drum else "按 CCPM 计划执行"
+        is_school_hw = str(item.item_id).startswith("homework:") or item.label == (
+            "校内作业（优先）"
         )
+        if is_school_hw:
+            title = "先完成校内作业"
+            rationale = item.label or "学校作业优先于系统新课"
+            task_type = "Homework"
+        else:
+            title_prefix = _KIND_TITLE_ZH.get(kind, "下一步")
+            kp_label = kps[0] if kps else "当前重点"
+            title = f"{title_prefix}「{kp_label}」" if kps else title_prefix
+            rationale = item.label or (
+                f"Drum={drum.type.value}" if drum and drum.is_drum else "按 CCPM 计划执行"
+            )
+            task_type = _KIND_TO_TASK_TYPE.get(kind, kind)
         if any_red_buffer(buffers) and kind != ScheduleItemKind.CHAIN_LEARN.value:
-            rationale = f"红缓冲优先回看，不推无关新课。{rationale}"
+            if not is_school_hw:
+                rationale = f"红缓冲优先回看，不推无关新课。{rationale}"
         return {
-            "type": _KIND_TO_TASK_TYPE.get(kind, kind),
+            "type": task_type,
             "knowledge_point_ids": kps,
             "estimated_minutes": int(item.duration_minutes),
             "plan_item_id": item.item_id,
-            "title": f"{title_prefix}「{kp_label}」" if kps else title_prefix,
+            "title": title,
             "rationale": rationale,
         }
 

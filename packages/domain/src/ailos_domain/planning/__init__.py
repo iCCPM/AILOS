@@ -49,9 +49,12 @@ from ailos_domain.planning.recall import (
 )
 from ailos_domain.planning.school_priority import (
     EXAM_PRIORITY_HORIZON,
+    HOMEWORK_DUE_HORIZON,
+    PRIORITY_RANK_NOTE,
     SchoolPriorityDecision,
     allows_system_new_lesson,
     evaluate_school_priority,
+    homework_due_or_imminent,
 )
 from ailos_domain.planning.service import (
     EVENT_CRITICAL_CHAIN_BUILT,
@@ -80,6 +83,8 @@ __all__ = [
     "EVENT_PLAN_ADAPTED",
     "EVENT_PLAN_GENERATED",
     "EXAM_PRIORITY_HORIZON",
+    "HOMEWORK_DUE_HORIZON",
+    "PRIORITY_RANK_NOTE",
     "PLAN_EVENT_TYPES",
     "PLAN_ITEM_KINDS",
     "QUAD_CHAIN_MIN_PATH",
@@ -118,6 +123,7 @@ __all__ = [
     "evaluate_school_priority",
     "exam_within_48h_occupancy",
     "generous_evening_windows",
+    "homework_due_or_imminent",
     "list_due_cards",
     "list_due_from_mastery_fields",
     "recall_suppresses_new_lessons",

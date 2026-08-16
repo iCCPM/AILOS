@@ -38,10 +38,10 @@ def build_plan_items(
     load_reduction: LoadReductionPolicy | None = None,
     hard_l4_ids: frozenset[str] | set[str] = frozenset(),
 ) -> tuple[PlanItem, ...]:
-    """Build items: Recall first, then chain (if allowed), then buffer protect / exam reassess.
+    """Build items: school homework (rank 2), Recall, chain (if allowed), buffers.
 
-    When due queue non-empty (T-P7) or exam 48h (SCHOOL §3), ChainLearn is suppressed
-    unless KP is exam-related.
+    When due queue non-empty (T-P7) or exam 48h / homework due (SCHOOL §3),
+    ChainLearn is suppressed unless KP is exam-related (exam window only).
 
     TP-24 Emotion load reduction (anxiety/frustration ≥ 0.7): shorten sessions,
     prefer Rest, ban hard L4 ChainLearn — without changing school/recall priority.
@@ -54,6 +54,22 @@ def build_plan_items(
     session_scale = float(lr.session_scale) if lr and lr.active else 1.0
     ban_hard = bool(lr and lr.active and lr.ban_hard_l4_chain_learn)
     hard = frozenset(hard_l4_ids)
+
+    # 0) School homework — SCHOOL_CONTEXT §3 rank 2 (before forgetting Recall).
+    if school and school.homework_due_or_imminent:
+        hw = school.nearest_homework
+        hw_id = hw.occupancy_id if hw else "school:homework"
+        items.append(
+            PlanItem(
+                item_id=hw_id,
+                kind=ScheduleItemKind.BUFFER_PROTECT,
+                duration_minutes=scale_minutes(30, session_scale),
+                knowledge_point_ids=(),
+                buffer_kind=None,
+                suppresses_new_lesson=True,
+                label="校内作业（优先）",
+            )
+        )
 
     # 1) Due Recall — buffer action (Review/Forgetting); priority unchanged under LR.
     for i, card in enumerate(due_cards):

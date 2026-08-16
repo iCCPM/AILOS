@@ -158,12 +158,22 @@ class SchoolService:
     ) -> tuple[DeclaredSchoolOccupancy, ...]:
         return self.registry.exam_occupancies(student_id)
 
+    def homework_occupancies(
+        self, student_id: UUID
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        return self.registry.homework_occupancies(student_id)
+
+    def school_occupancies(
+        self, student_id: UUID
+    ) -> tuple[DeclaredSchoolOccupancy, ...]:
+        return self.registry.school_occupancies(student_id)
+
     def evaluate_priority(
         self, student_id: UUID, *, now: datetime | None = None
     ) -> SchoolPriorityDecision:
         clock = now or datetime.now(UTC)
         return evaluate_school_priority(
-            self.exam_occupancies(student_id), now=clock
+            self.school_occupancies(student_id), now=clock
         )
 
     def class_schedule_placeholder(self) -> ClassScheduleSyncPlaceholder:
