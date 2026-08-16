@@ -43,14 +43,15 @@ from ailos_domain.ai.orchestrator import (
     require_role_declared,
 )
 from ailos_domain.ai.ports import (
+    CapabilityAwareStubRouter,
     ModelRouter,
     OcrTool,
     PolicyEngine,
+    SttTool,
     StubModelRouter,
     StubOcrTool,
     StubPolicy,
     StubSttTool,
-    SttTool,
 )
 from ailos_domain.ai.registry import (
     CAPABILITIES,
@@ -104,6 +105,7 @@ __all__ = [
     "ProposalRegistry",
     "ProposalStatus",
     "RoleCapabilityRequiredError",
+    "CapabilityAwareStubRouter",
     "StubModelRouter",
     "StubOcrTool",
     "StubPolicy",

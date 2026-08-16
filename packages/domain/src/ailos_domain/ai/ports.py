@@ -5,8 +5,9 @@ TP-18 ships deterministic stubs only; no real LLM / OCR / STT in CI.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Mapping, Protocol
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any, Protocol
 
 
 class ModelRouter(Protocol):
@@ -83,6 +84,30 @@ class StubModelRouter:
             "knowledge_point_ids": [],
             "hypotheses": [],
         }
+
+
+@dataclass
+class CapabilityAwareStubRouter:
+    """Stub that picks canned output by capability (or ``dialogue`` when capability is None)."""
+
+    model_id: str = "stub-model:v1"
+    responses: Mapping[str, Mapping[str, Any] | str] = field(default_factory=dict)
+    fallback: Mapping[str, Any] | str | None = None
+
+    def complete(
+        self,
+        *,
+        role: str,
+        capability: str | None,
+        prompt: Mapping[str, Any],
+    ) -> Mapping[str, Any] | str:
+        del role, prompt
+        key = capability if capability else "dialogue"
+        if key in self.responses:
+            return self.responses[key]
+        if self.fallback is not None:
+            return self.fallback
+        return {"message": "stub dialogue", "knowledge_point_ids": []}
 
 
 @dataclass

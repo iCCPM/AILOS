@@ -54,7 +54,7 @@
 | 知识地图 | TP-11、TP-20、TP-24（图谱 TP-04 / mastery TP-10 领域已落地，待真实 API；anxiety 弱化待情绪） |
 | 错题本 | TP-17、TP-22 |
 | Twin 面板 | TP-10、TP-16、TP-24；目标画像另标 TP-05、TP-10、TP-11、TP-20 |
-| 陪伴对话 | TP-18、TP-19 |
+| 陪伴对话 | （TP-18/TP-19 已接线 HTTP；pending 清空） |
 
 **`pending_tps` / 待对接语义（权威）：**
 

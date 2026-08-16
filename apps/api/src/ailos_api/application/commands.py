@@ -1,13 +1,15 @@
-"""Command dispatch — accept Interface envelopes; no domain writes in TP-06.
+"""Command dispatch — Interface envelopes → tutor handlers (TP-19) or deferred.
 
 Known ``command_type`` values align with ``packages/contracts`` commands.ts.
-Handlers intentionally do not mutate Mastery / Evidence / Goal / Plan.
+Teacher / Examiner / Companion never write Mastery / Evidence.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any
+from uuid import UUID
 
 # Contract command_type literals (packages/contracts/src/commands.ts).
 KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
@@ -15,6 +17,9 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "StartNextAction",
         "OpenMistake",
         "SendCompanionMessage",
+        "RequestTeaching",
+        "RequestImageTeaching",
+        "RequestExamItem",
     }
 )
 
@@ -22,7 +27,18 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "StartNextAction": frozenset({"command_type", "student_id", "plan_item_id"}),
     "OpenMistake": frozenset({"command_type", "student_id", "mistake_id"}),
     "SendCompanionMessage": frozenset({"command_type", "student_id", "text"}),
+    "RequestTeaching": frozenset(
+        {"command_type", "student_id", "topic", "knowledge_point_ids"}
+    ),
+    "RequestImageTeaching": frozenset(
+        {"command_type", "student_id", "image_ref"}
+    ),
+    "RequestExamItem": frozenset(
+        {"command_type", "student_id", "knowledge_point_ids"}
+    ),
 }
+
+_DEFERRED = frozenset({"StartNextAction", "OpenMistake"})
 
 
 class CommandRejected(ValueError):
@@ -35,26 +51,26 @@ class CommandNotImplementedError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class CommandResult:
-    """Application acknowledgement — never a domain write receipt in TP-06."""
+    """Application acknowledgement — may include tutor payload; never Mastery."""
 
     status: str
     command_type: str
     detail: str
+    payload: Mapping[str, Any] | None = None
 
-    def to_dict(self) -> dict[str, str]:
-        return {
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
             "status": self.status,
             "command_type": self.command_type,
             "detail": self.detail,
         }
+        if self.payload is not None:
+            out["payload"] = dict(self.payload)
+        return out
 
 
 def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
-    """Validate Command envelope then refuse business side-effects.
-
-    Returns ``rejected`` path via exceptions; successful validation yields
-    ``not_implemented`` so Interface can prove the bus exists without writes.
-    """
+    """Validate Command envelope; route TP-19 tutor commands; defer the rest."""
     if not isinstance(payload, Mapping):
         raise CommandRejected("command payload must be a mapping")
     command_type = payload.get("command_type")
@@ -66,8 +82,85 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
     missing = sorted(f for f in required if f not in payload)
     if missing:
         raise CommandRejected(f"missing fields for {command_type}: {missing}")
-    # TP-06 boundary only — no Mastery / Evidence / Plan mutation.
-    raise CommandNotImplementedError(
-        f"{command_type} accepted at application boundary; "
-        "business handler deferred to a later TP"
-    )
+
+    if command_type in _DEFERRED:
+        raise CommandNotImplementedError(
+            f"{command_type} accepted at application boundary; "
+            "business handler deferred to a later TP"
+        )
+
+    from ailos_api.tutor_runtime import get_tutor_runtime
+
+    runtime = get_tutor_runtime()
+    student_id = UUID(str(payload["student_id"]))
+
+    if command_type == "SendCompanionMessage":
+        reply = runtime.companion.reply(
+            student_id=student_id,
+            text=str(payload["text"]),
+        )
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="companion_reply",
+            payload=reply.to_dict(),
+        )
+
+    if command_type == "RequestTeaching":
+        kps = payload["knowledge_point_ids"]
+        if not isinstance(kps, list):
+            raise CommandRejected("knowledge_point_ids must be a list")
+        taught = runtime.teacher.teach_text(
+            student_id=student_id,
+            knowledge_point_ids=[str(k) for k in kps],
+            topic=str(payload["topic"]),
+            twin_summary=(
+                dict(payload["twin_summary"])
+                if isinstance(payload.get("twin_summary"), Mapping)
+                else None
+            ),
+        )
+        return CommandResult(
+            status="ok" if not taught.rejected else "rejected",
+            command_type=command_type,
+            detail="teach_text",
+            payload=taught.to_dict(),
+        )
+
+    if command_type == "RequestImageTeaching":
+        kps_raw = payload.get("knowledge_point_ids") or []
+        if kps_raw and not isinstance(kps_raw, list):
+            raise CommandRejected("knowledge_point_ids must be a list")
+        taught = runtime.teacher.teach_from_image(
+            student_id=student_id,
+            image_ref=str(payload["image_ref"]),
+            knowledge_point_ids=[str(k) for k in kps_raw] if kps_raw else None,
+        )
+        return CommandResult(
+            status="ok" if not taught.rejected else "rejected",
+            command_type=command_type,
+            detail="teach_from_image",
+            payload=taught.to_dict(),
+        )
+
+    if command_type == "RequestExamItem":
+        kps = payload["knowledge_point_ids"]
+        if not isinstance(kps, list):
+            raise CommandRejected("knowledge_point_ids must be a list")
+        competency = str(payload.get("competency") or "apply")
+        exam = runtime.examiner.select_or_draft(
+            student_id=student_id,
+            knowledge_point_ids=[str(k) for k in kps],
+            competency=competency,
+            difficulty=(
+                str(payload["difficulty"]) if payload.get("difficulty") else None
+            ),
+        )
+        return CommandResult(
+            status="ok" if not exam.rejected else "rejected",
+            command_type=command_type,
+            detail=exam.source,
+            payload=exam.to_dict(),
+        )
+
+    raise CommandNotImplementedError(f"unhandled command_type {command_type!r}")

@@ -36,8 +36,8 @@ def test_dispatch_rejects_missing_fields() -> None:
         dispatch_command({"command_type": "OpenMistake", "student_id": "x"})
 
 
-def test_known_commands_stop_at_boundary_without_domain_write() -> None:
-    """AC guard: TP-06 must not implement later-TP Command side-effects."""
+def test_known_deferred_commands_stop_at_boundary_without_domain_write() -> None:
+    """StartNextAction / OpenMistake remain deferred (later TPs)."""
     with pytest.raises(CommandNotImplementedError, match="deferred"):
         dispatch_command(
             {
@@ -49,8 +49,24 @@ def test_known_commands_stop_at_boundary_without_domain_write() -> None:
     with pytest.raises(CommandNotImplementedError, match="deferred"):
         dispatch_command(
             {
-                "command_type": "SendCompanionMessage",
+                "command_type": "OpenMistake",
                 "student_id": "11111111-1111-4111-8111-111111111111",
-                "text": "hello",
+                "mistake_id": "m1",
             }
         )
+
+
+def test_send_companion_message_handled_by_tp19() -> None:
+    from ailos_api.tutor_runtime import reset_tutor_runtime
+
+    reset_tutor_runtime()
+    result = dispatch_command(
+        {
+            "command_type": "SendCompanionMessage",
+            "student_id": "11111111-1111-4111-8111-111111111111",
+            "text": "hello",
+        }
+    )
+    assert result.status == "ok"
+    assert result.payload is not None
+    assert result.payload["mastery_touched"] is False

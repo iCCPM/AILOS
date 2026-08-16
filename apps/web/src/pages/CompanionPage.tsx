@@ -1,11 +1,19 @@
-import { useMemo, useState, type FormEvent } from "react";
-import type { PageDataSource, SendCompanionMessageCommand } from "@ailos/contracts";
+import { useEffect, useState, type FormEvent } from "react";
+import type {
+  CompanionChatQuery,
+  PageDataSource,
+  RequestExamItemCommand,
+  RequestTeachingCommand,
+  SendCompanionMessageCommand,
+} from "@ailos/contracts";
 import { SourceBadge } from "../components/SourceBadge";
 import { loadCompanionChat } from "../mocks/load";
+import { postCommand, queryCompanionChat } from "../api/client";
 
+/** TP-18/TP-19 domain landed + HTTP slice wired; no pending tutor TPs. */
 const source: PageDataSource = {
-  mode: "mock",
-  pending_tps: ["TP-18", "TP-19"],
+  mode: "api",
+  pending_tps: [],
 };
 
 type ChatLine = {
@@ -15,30 +23,55 @@ type ChatLine = {
   at: string;
 };
 
+function linesFromQuery(data: CompanionChatQuery): ChatLine[] {
+  return data.interactions.map((ev) => ({
+    id: ev.event_id,
+    speaker: String(ev.payload.speaker ?? ev.payload.role ?? "unknown"),
+    text: String(
+      ev.payload.text ?? ev.payload.message ?? ev.payload.explanation ?? "",
+    ),
+    at: ev.occurred_at,
+  }));
+}
+
 export function CompanionPage() {
-  const data = loadCompanionChat();
-  const initial = useMemo<ChatLine[]>(
-    () =>
-      data.interactions.map((ev) => ({
-        id: ev.event_id,
-        speaker: String(ev.payload.speaker ?? "unknown"),
-        text: String(ev.payload.text ?? ""),
-        at: ev.occurred_at,
-      })),
-    [data.interactions],
-  );
-  const [lines, setLines] = useState(initial);
+  const fallback = loadCompanionChat();
+  const [studentId, setStudentId] = useState(fallback.student_profile.student_id);
+  const [lines, setLines] = useState<ChatLine[]>(() => linesFromQuery(fallback));
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [apiLive, setApiLive] = useState(false);
 
-  function onSubmit(event: FormEvent) {
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await queryCompanionChat(fallback.student_profile.student_id);
+        if (cancelled) return;
+        setStudentId(data.student_profile.student_id);
+        const next = linesFromQuery(data);
+        if (next.length > 0) setLines(next);
+        setApiLive(true);
+        setNotice(null);
+      } catch {
+        if (cancelled) return;
+        setApiLive(false);
+        setNotice("后端暂不可用，先用本地草稿对话；启动 apps/api 后刷新即可接线。");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fallback.student_profile.student_id]);
+
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const text = draft.trim();
     if (!text) return;
 
     const command: SendCompanionMessageCommand = {
       command_type: "SendCompanionMessage",
-      student_id: data.student_profile.student_id,
+      student_id: studentId,
       text,
     };
 
@@ -50,16 +83,118 @@ export function CompanionPage() {
         text,
         at: new Date().toISOString(),
       },
-      {
-        id: `local-reply-${prev.length + 1}`,
-        speaker: "redmancy",
-        text: "我听到了。你要是愿意，我们也可以先从今天那一小步里最轻松的部分开始。",
-        at: new Date().toISOString(),
-      },
     ]);
     setDraft("");
-    setNotice(null);
-    void command;
+
+    if (!apiLive) {
+      setLines((prev) => [
+        ...prev,
+        {
+          id: `local-reply-${prev.length + 1}`,
+          speaker: "redmancy",
+          text: "我听到了。你要是愿意，我们也可以先从今天那一小步里最轻松的部分开始。",
+          at: new Date().toISOString(),
+        },
+      ]);
+      void command;
+      return;
+    }
+
+    try {
+      const result = await postCommand(command);
+      const replyText = String(
+        (result.payload as { text?: string } | undefined)?.text ?? "我在呢。",
+      );
+      setLines((prev) => [
+        ...prev,
+        {
+          id: `api-reply-${prev.length + 1}`,
+          speaker: "redmancy",
+          text: replyText,
+          at: new Date().toISOString(),
+        },
+      ]);
+      setNotice(null);
+    } catch (err) {
+      setNotice(`发送失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onTeach() {
+    const command: RequestTeachingCommand = {
+      command_type: "RequestTeaching",
+      student_id: studentId,
+      topic: "求根公式符号别记反",
+      knowledge_point_ids: ["ALG-QUAD-L4-formula"],
+    };
+    if (!apiLive) {
+      setNotice("教学讲解需要 API；请先启动 apps/api。");
+      return;
+    }
+    try {
+      const result = await postCommand(command);
+      const payload = result.payload as {
+        message?: string;
+        mastery_touched?: boolean;
+      };
+      setLines((prev) => [
+        ...prev,
+        {
+          id: `teach-${prev.length + 1}`,
+          speaker: "redmancy",
+          text: String(payload.message ?? "讲解已生成（不升掌握）。"),
+          at: new Date().toISOString(),
+        },
+      ]);
+      if (payload.mastery_touched) {
+        setNotice("异常：讲解不应触达掌握度");
+      } else {
+        setNotice("讲解完成（不升掌握）。");
+      }
+    } catch (err) {
+      setNotice(`讲解失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onExamItem() {
+    const command: RequestExamItemCommand = {
+      command_type: "RequestExamItem",
+      student_id: studentId,
+      knowledge_point_ids: ["ALG-QUAD-L4-formula"],
+      competency: "apply",
+    };
+    if (!apiLive) {
+      setNotice("出题需要 API；请先启动 apps/api。");
+      return;
+    }
+    try {
+      const result = await postCommand(command);
+      const payload = result.payload as {
+        source?: string;
+        question?: { stem?: string };
+        draft?: { content_body?: string };
+      };
+      const text =
+        payload.source === "bank"
+          ? `题库题：${payload.question?.stem ?? ""}`
+          : `出题草案（未入库）：${payload.draft?.content_body ?? ""}`;
+      setLines((prev) => [
+        ...prev,
+        {
+          id: `exam-${prev.length + 1}`,
+          speaker: "redmancy",
+          text,
+          at: new Date().toISOString(),
+        },
+      ]);
+      setNotice(
+        payload.source === "bank"
+          ? "已从 published 题库选题。"
+          : "无题库命中，已停放出题草案（不做自动入库）。",
+      );
+    } catch (err) {
+      setNotice(`出题失败：${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   return (
@@ -80,7 +215,16 @@ export function CompanionPage() {
         ))}
       </div>
 
-      <form className="composer" onSubmit={onSubmit}>
+      <div className="composer-actions" style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
+        <button type="button" className="btn ghost" onClick={() => void onTeach()}>
+          讲解一下
+        </button>
+        <button type="button" className="btn ghost" onClick={() => void onExamItem()}>
+          来一道题
+        </button>
+      </div>
+
+      <form className="composer" onSubmit={(e) => void onSubmit(e)}>
         <label className="sr-only" htmlFor="companion-draft">
           输入消息
         </label>

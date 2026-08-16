@@ -66,6 +66,6 @@ export interface CompanionChatQuery {
 
 /** Data-source annotation required on every page. */
 export interface PageDataSource {
-  mode: "mock";
+  mode: "mock" | "api";
   pending_tps: string[];
 }
