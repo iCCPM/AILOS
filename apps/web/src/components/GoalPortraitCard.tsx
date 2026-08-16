@@ -11,8 +11,8 @@ import { BloomLegend } from "./BloomLegend";
 import { SourceBadge } from "./SourceBadge";
 
 const portraitSource: PageDataSource = {
-  mode: "mock",
-  pending_tps: ["TP-11", "TP-20"],
+  mode: "api",
+  pending_tps: [],
 };
 
 const DEFAULT_OPEN_L1 = "ALG";

@@ -62,7 +62,7 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     ),
 }
 
-_DEFERRED = frozenset({"StartNextAction", "OpenMistake"})
+_DEFERRED = frozenset({"OpenMistake"})
 _CONTENT_COMMANDS = frozenset(
     {
         "AddSiteSource",
@@ -137,6 +137,9 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
             "business handler deferred to a later TP"
         )
 
+    if command_type == "StartNextAction":
+        return _dispatch_start_next_action(payload)
+
     if command_type in _CONTENT_COMMANDS:
         return _dispatch_content(command_type, payload)
 
@@ -147,6 +150,24 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
         return _dispatch_emotion(command_type, payload)
 
     raise CommandNotImplementedError(f"unhandled command_type {command_type!r}")
+
+
+def _dispatch_start_next_action(payload: Mapping[str, Any]) -> CommandResult:
+    """TP-20: acknowledge StartNextAction against CCPM Next Action projection."""
+    from ailos_api.twin_runtime import get_twin_runtime
+
+    student_id = UUID(str(payload["student_id"]))
+    raw_item = payload.get("plan_item_id")
+    plan_item_id = None if raw_item in (None, "") else str(raw_item)
+    started = get_twin_runtime().start_next_action(
+        student_id=student_id, plan_item_id=plan_item_id
+    )
+    return CommandResult(
+        status="ok",
+        command_type="StartNextAction",
+        detail="next_action_started",
+        payload=started,
+    )
 
 
 def _dispatch_emotion(

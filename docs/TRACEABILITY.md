@@ -33,7 +33,7 @@ Product Constitution
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | **TP-12：** TimeProfile + OR-Tools 窗装载；**TP-13：** 仅经 `load_windows_with_ortools` 排程并发 `PlanGenerated`/`PlanAdapted`；不可行 → AtRisk / ElevateTime，禁止静默丢缓冲 |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | **TP-17：** Mistake 状态机（Detected→OcrDone→Classified→VariantScheduled→Reassessed→Resolved；Reassessed→Recurring→VariantScheduled；Classified→Disputed→Classified；Resolved→Recurring/`MistakeReopened`）；非法迁移抛错；`error_type` 8 值唯一权威 + 5 根因族可覆写记审计；Careless 未绑 L4 拒绝；Classified 必须已发布 KP（T-P2）；Resolved 门禁 (a) VariantCorrect hint=0 (b) 到期 SpacedCorrect/FSRS Good|Easy (c) 无同 root_family 未关 Recurring；**仅收藏≠Resolved**；**未再评不得 Resolved**（铁律 7）；复测 due 来自 TP-08 FSRS（禁隔天固定）；到期前再刷不计 (b)；Recurring→概念 ChainLearn/Reassess 计划项；连续≥2→Waste.RepeatError；事件严格 MistakeCreated/Classified/Resolved/Reopened；OCR 全链路属 TP-22 |
-| T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
+| T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励；**TP-20：** Twin/今日/地图真实 API 无 points/badge/checkin/mastery_percent；红缓冲不推无关新课；作答→emotion 规则自动对账 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型 |
 | T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-06：应用层 QueryGateway + Command 边界；`apps/web` 架构测试禁止 import domain；违规 import 可使测试真实失败；Web 仍可 `mode:mock`（HTTP 接线无独立 TP，见 TASK_PACKAGES TP-00B 说明） |
 | T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | **TP-16：** `constraint-score:v1` 纯函数 Score=Impact×Urgency×Risk×GoalDependency；Drum=argmax（平局 Exam>Time>Forgetting>Knowledge>Skill>Attention>Motivation）；`is_drum` 至多一条；无 Active Goal → Goal Constraint（缺失目标）/ Next Action=设定目标、无学科 Drum；Forgetting Drum 禁链上 New；Time Drum Elevate 闭集；Exam 不造 KP；Attention 可休息；Waste.LowValue 仅接口标记；无 LLM 入路径；黄金 Twin → 固定 Forgetting Drum；§8 四条测试 |
@@ -42,7 +42,7 @@ Product Constitution
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
 | T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用；**TP-21 Content Engine：** 九步流水线顺序固定（Ingestion→OCR→Parsing→Normalization→Knowledge Tagging→Deduplication→Difficulty Estimation→Quality Review→Selection）；缺 Tagging 或 Review 失败不得 Selection；`published` 必须挂 L2，缺 L4 须显式 `incomplete_tag`；指纹=题干规范化哈希，重复指纹不得两条 published；采集调度仅空闲窗 + 可配置 `crawl_policy`（默认保守，无 robots/ToS/白名单前置）；站点源可增删；CI 仅 stub/录制夹具离线；Generating 仅 ParkContentDraft 禁止自动入库；**TP-26 采集控制台：** `ContentProgressQuery` 对账 `content_item`/`crawl_fetch_log`；`DiscoverSiteSources` 候选不确认不入注册表；运行时 httpx fetcher（CI StubFetcher）；采集页 `mode:"api"` |
 | T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B 空科目不能激活 Goal；TP-04：启用过滤——Physics 等节点可存，不可对学生 A/B 派发（只看 `enabled_subjects` / packs，无硬编码学科禁令） |
-| T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | **TP-24：** `emotion-rule:v1` 五维 + 日历衰减（向 0.5）；行为规则写入发 `EmotionStateUpdated`；AI `EmotionProposal` 仅 `hybrid_commit` 且必须挂 `behavior_event_ids`，**无行为事件时提案不落库**（五维不变、无 EmotionStateUpdated）；`anxiety`/`frustration`≥0.7 → Planning 降载（缩短会话、Rest、禁高难 L4 ChainLearn，不改学校/Recall 优先级语义）；深度情感计算仅 `DeepAffectPort` 占位；无积分/徽章补偿；架构测试禁 AI 包 import EmotionService |
+| T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | **TP-24：** `emotion-rule:v1` 五维 + 日历衰减（向 0.5）；行为规则写入发 `EmotionStateUpdated`；AI `EmotionProposal` 仅 `hybrid_commit` 且必须挂 `behavior_event_ids`，**无行为事件时提案不落库**（五维不变、无 EmotionStateUpdated）；`anxiety`/`frustration`≥0.7 → Planning 降载（缩短会话、Rest、禁高难 L4 ChainLearn，不改学校/Recall 优先级语义）；深度情感计算仅 `DeepAffectPort` 占位；无积分/徽章补偿；架构测试禁 AI 包 import EmotionService；**TP-20：** 作答/错题/会话上游自动 `ApplyEmotionBehavior`（对账测试），无 AI 直接写路径 |
 | T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | **TP-13：** `DeclaredSchoolOccupancy`(EXAM_SCHEDULE) 48h 夹具压制无关系统 `ChainLearn`；实体接通属 TP-23 |
 | T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
 
@@ -76,3 +76,4 @@ Product Constitution
 | T-SS1 / Content Engine | TP-21 | 统一流水线 + 指纹去重 + QA 门 + 空闲窗调度 + 站点源注册表 + crawl_policy；Internet `[P1 构建]`（Amendment 003） |
 | T-SS1 / Content Engine | TP-26 | 采集控制台：进度聚合 Query + 站点发现（确认前不入注册表）+ 运行时 httpx fetcher + 前端控制台 |
 | T-EMO1 | TP-24 | EmotionState 五维 + 衰减；无行为证据 AI 提案不落库；anxiety 超阈 Planning 降载；深度情感仅架构占位 |
+| T-GM1 / T-EMO1 | TP-20 | Twin/今日/地图 mock→API；摘除 TP-16/TP-11 pending；CCPM Next Action；红缓冲不推无关新课；作答/错题/会话→emotion 规则自动对账；无积分徽章签到 |

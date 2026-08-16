@@ -1,9 +1,10 @@
-"""Minimal FastAPI app — Companion / Teacher / Examiner / Content / Emotion HTTP.
+"""Minimal FastAPI app — Companion / Teacher / Examiner / Content / Emotion / Twin HTTP.
 
 Wiring decision (TASK_PACKAGES TP-00B §接线裁决): first page-consuming write TP
 ships FastAPI routes + companion mock→API replacement.
 TP-21/26: Content sources + progress + discovery (采集控制台).
 TP-24: EmotionState query + behavior/hybrid commands (Twin / map anxiety).
+TP-20: Twin panel / Today / Knowledge map queries + StartNextAction (CCPM Next Action).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from ailos_api.application.commands import CommandRejected, dispatch_command
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
 from ailos_api.emotion_runtime import get_emotion_service, reset_emotion_service
 from ailos_api.tutor_runtime import get_tutor_runtime, reset_tutor_runtime
+from ailos_api.twin_runtime import get_twin_runtime, reset_twin_runtime
 
 
 def create_app() -> FastAPI:
@@ -72,6 +74,24 @@ def create_app() -> FastAPI:
         state = svc.get_or_init(sid)
         return {"emotion_state": state.to_dict()}
 
+    @app.get("/queries/twin-panel")
+    def twin_panel(student_id: str | None = None) -> dict[str, Any]:
+        """TwinPanelQuery — Drum / buffers / emotion / mastery / goal portrait."""
+        sid = UUID(student_id) if student_id else STUDENT_A_ID
+        return get_twin_runtime().twin_panel_query(sid)
+
+    @app.get("/queries/today-view")
+    def today_view(student_id: str | None = None) -> dict[str, Any]:
+        """TodayViewQuery — Next Action from CCPM + twin / emotion / today extras."""
+        sid = UUID(student_id) if student_id else STUDENT_A_ID
+        return get_twin_runtime().today_view_query(sid)
+
+    @app.get("/queries/knowledge-map")
+    def knowledge_map(student_id: str | None = None) -> dict[str, Any]:
+        """KnowledgeMapQuery — graph + mastery + goal portrait (contracts fields)."""
+        sid = UUID(student_id) if student_id else STUDENT_A_ID
+        return get_twin_runtime().knowledge_map_full_query(sid)
+
     @app.post("/commands")
     def post_command(payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -96,6 +116,12 @@ def create_app() -> FastAPI:
     def reset_emotion() -> dict[str, str]:
         """Test-only reset of in-memory emotion service."""
         reset_emotion_service()
+        return {"status": "ok"}
+
+    @app.post("/test/reset-twin")
+    def reset_twin() -> dict[str, str]:
+        """Test-only reset of in-memory twin runtime."""
+        reset_twin_runtime()
         return {"status": "ok"}
 
     return app

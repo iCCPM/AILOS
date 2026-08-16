@@ -12,6 +12,11 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from ailos_domain.emotion.behavior_bridge import (
+    apply_behavior_from_upstream,
+    signals_from_mistake_created,
+)
+from ailos_domain.emotion.service import EmotionService
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import InMemoryEventStore
 from ailos_domain.evidence.models import Evidence
@@ -81,6 +86,7 @@ class MistakeService:
     graph: KnowledgeGraph
     evidence: EvidencePipeline | None = None
     registry: MistakeRegistry = field(default_factory=MistakeRegistry)
+    emotion_service: EmotionService | None = None
     producer_context: str = "mistake"
     # In-memory FSRS cards for mastery-verification schedules
     _fsrs_cards: dict[tuple[UUID, str, str], FsrsMemoryState] = field(
@@ -130,6 +136,13 @@ class MistakeService:
             },
         )
         self.registry.put(mistake)
+        # TP-20: 错题创建 → emotion-rule 自动写入
+        apply_behavior_from_upstream(
+            self.emotion_service,
+            student.student_id,
+            signals=signals_from_mistake_created(),
+            behavior_event_ids=[eid],
+        )
         return mistake
 
     def bookmark(self, mistake_id: UUID, *, student: Student) -> Mistake:

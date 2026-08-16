@@ -1,6 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import type { PageDataSource, StartNextActionCommand } from "@ailos/contracts";
+import type {
+  PageDataSource,
+  StartNextActionCommand,
+  TodayViewQuery,
+} from "@ailos/contracts";
+import { postCommand, queryTodayView } from "../api/client";
 import { SourceBadge } from "../components/SourceBadge";
 import {
   constraintLabel,
@@ -11,17 +16,18 @@ import {
 } from "../labels";
 import { loadTodayView } from "../mocks/load";
 
+/** TP-20: CCPM Next Action + Twin/emotion HTTP; API down → local mock draft. */
 const source: PageDataSource = {
-  mode: "mock",
-  pending_tps: ["TP-20"],
+  mode: "api",
+  pending_tps: [],
 };
 
 const QUOTE_HIDDEN_KEY = "redmancy.daily_quote_hidden";
 
 export function TodayPage() {
-  const data = loadTodayView();
-  const action = data.next_action;
-  const extras = data.today_extras;
+  const fallback = loadTodayView();
+  const [data, setData] = useState<TodayViewQuery>(fallback);
+  const [apiLive, setApiLive] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [quoteHidden, setQuoteHidden] = useState(() => {
     try {
@@ -31,6 +37,29 @@ export function TodayPage() {
     }
   });
 
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const live = await queryTodayView(fallback.student_profile.student_id);
+        if (cancelled) return;
+        setData(live);
+        setApiLive(true);
+        setNotice(null);
+      } catch {
+        if (cancelled) return;
+        setApiLive(false);
+        setNotice("后端暂不可用，先用本地草稿今日视图；启动 apps/api 后刷新即可接线。");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fallback.student_profile.student_id]);
+
+  const action = data.next_action;
+  const extras = data.today_extras;
+
   const quote = useMemo(() => {
     const list = extras.daily_quotes;
     if (!list.length) return null;
@@ -38,14 +67,23 @@ export function TodayPage() {
     return list[day % list.length];
   }, [extras.daily_quotes]);
 
-  function onStart() {
+  async function onStart() {
     const command: StartNextActionCommand = {
       command_type: "StartNextAction",
       student_id: data.student_profile.student_id,
       plan_item_id: action?.plan_item_id ?? null,
     };
-    setNotice(`已记下「开始这一步」（原型）。`);
-    void command;
+    if (!apiLive) {
+      setNotice("已记下「开始这一步」（本地草稿）。");
+      void command;
+      return;
+    }
+    try {
+      await postCommand(command);
+      setNotice("已开始这一步。");
+    } catch {
+      setNotice("开始这一步暂时失败，请稍后重试。");
+    }
   }
 
   function hideQuote() {
@@ -122,7 +160,7 @@ export function TodayPage() {
               </div>
             </dl>
             <div className="actions">
-              <button type="button" className="btn primary" onClick={onStart}>
+              <button type="button" className="btn primary" onClick={() => void onStart()}>
                 开始这一步
               </button>
               <Link className="btn ghost" to="/companion">

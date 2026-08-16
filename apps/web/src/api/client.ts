@@ -6,7 +6,10 @@ import type {
   ContentProgressQuery,
   ContentSourcesQuery,
   EmotionStateQuery,
+  KnowledgeMapQuery,
   SiteDiscoveryQuery,
+  TodayViewQuery,
+  TwinPanelQuery,
 } from "@ailos/contracts";
 
 const API_BASE =
@@ -28,6 +31,30 @@ export async function queryEmotionState(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`emotion-state ${res.status}`);
   return res.json() as Promise<EmotionStateQuery>;
+}
+
+export async function queryTwinPanel(studentId: string) {
+  const url = new URL("/queries/twin-panel", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`twin-panel ${res.status}`);
+  return res.json() as Promise<TwinPanelQuery>;
+}
+
+export async function queryTodayView(studentId: string) {
+  const url = new URL("/queries/today-view", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`today-view ${res.status}`);
+  return res.json() as Promise<TodayViewQuery>;
+}
+
+export async function queryKnowledgeMap(studentId: string) {
+  const url = new URL("/queries/knowledge-map", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`knowledge-map ${res.status}`);
+  return res.json() as Promise<KnowledgeMapQuery>;
 }
 
 export async function queryContentSources() {

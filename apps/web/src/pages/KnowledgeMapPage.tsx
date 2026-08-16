@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   BLOOM_TONE_LABEL_ZH,
   COVERAGE_TONE_LABEL_ZH,
-  type EmotionState,
   type KnowledgeMapQuery,
   type KnowledgePoint,
   type PageDataSource,
@@ -10,7 +9,7 @@ import {
 import { BloomLegend } from "../components/BloomLegend";
 import { EgoGraphPanel } from "../components/EgoGraphPanel";
 import { SourceBadge } from "../components/SourceBadge";
-import { queryEmotionState } from "../api/client";
+import { queryKnowledgeMap } from "../api/client";
 import { loadKnowledgeMap } from "../mocks/load";
 import {
   buildEgoGraph,
@@ -25,10 +24,10 @@ import {
   masteryFor,
 } from "./knowledgeMapHelpers";
 
-/** TP-24 emotion landed (anxiety soften via emotion API); map still awaits TP-11/TP-20. */
+/** TP-20: knowledge map HTTP; API down → local mock draft. pending TP-16/TP-11 removed. */
 const source: PageDataSource = {
-  mode: "mock",
-  pending_tps: ["TP-11", "TP-20"],
+  mode: "api",
+  pending_tps: [],
 };
 
 const levelLabel: Record<number, string> = {
@@ -50,32 +49,28 @@ const EDGE_ZH: Record<string, string> = {
 };
 
 export function KnowledgeMapPage() {
-  const base = loadKnowledgeMap();
-  const [data, setData] = useState<KnowledgeMapQuery>(base);
+  const fallback = loadKnowledgeMap();
+  const [data, setData] = useState<KnowledgeMapQuery>(fallback);
+  const [notice, setNotice] = useState<string | null>(null);
   const points = data.knowledge_points;
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
-        const live = await queryEmotionState(base.student_profile.student_id);
+        const live = await queryKnowledgeMap(fallback.student_profile.student_id);
         if (cancelled) return;
-        const emotion = live.emotion_state as EmotionState;
-        setData((prev) => ({
-          ...prev,
-          goal_portrait: {
-            ...prev.goal_portrait,
-            anxiety_softened: emotion.anxiety > prev.goal_portrait.anxiety_threshold,
-          },
-        }));
+        setData(live);
+        setNotice(null);
       } catch {
-        /* keep mock anxiety_softened when API down */
+        if (cancelled) return;
+        setNotice("后端暂不可用，先用本地草稿知识地图；启动 apps/api 后刷新即可接线。");
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [base.student_profile.student_id]);
+  }, [fallback.student_profile.student_id]);
   const softened = data.goal_portrait.anxiety_softened;
 
   const l1Nodes = useMemo(
@@ -164,6 +159,7 @@ export function KnowledgeMapPage() {
   return (
     <section className={`page${softened ? " map-softened" : ""}`}>
       <SourceBadge source={source} />
+      {notice ? <p className="notice">{notice}</p> : null}
       <p className="muted tight wiring-note">
         图谱数据 TP-04、mastery 数据 TP-10 领域模型已落地，待真实 API 接线；anxiety
         弱化已接 TP-24 情绪 API（后端不可用时回落 mock）。

@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from typing import Any, Mapping, Sequence
 from uuid import UUID, uuid4
 
+from ailos_domain.emotion.behavior_bridge import (
+    apply_behavior_from_upstream,
+    signals_from_session_end,
+    signals_from_task_completed,
+)
+from ailos_domain.emotion.service import EmotionService
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import InMemoryEventStore
 from ailos_domain.goal.service import GoalService
@@ -67,6 +73,7 @@ class LearningService:
     tasks: TaskRegistry = field(default_factory=TaskRegistry)
     sessions: SessionRegistry = field(default_factory=SessionRegistry)
     goal_service: GoalService | None = None
+    emotion_service: EmotionService | None = None
     producer_context: str = "learning"
 
     # --- Task commands --------------------------------------------------------
@@ -195,6 +202,13 @@ class LearningService:
             source_event_id=updated.last_event_id,
         )
         after_mastery = on_task_completed(mastery_state) if mastery_state is not None else None
+        # TP-20: 会话/任务完成 → emotion-rule 自动写入
+        apply_behavior_from_upstream(
+            self.emotion_service,
+            student.student_id,
+            signals=signals_from_task_completed(updated.task_type),
+            behavior_event_ids=[updated.last_event_id],
+        )
         return updated, proposal, after_mastery
 
     def skip(
@@ -431,6 +445,13 @@ class LearningService:
             "student_id": str(student.student_id),
             "must_not_drive_mastery": True,
         }
+        # TP-20: 短会话 → boredom 规则自动写入
+        apply_behavior_from_upstream(
+            self.emotion_service,
+            student.student_id,
+            signals=signals_from_session_end(duration),
+            behavior_event_ids=[eid],
+        )
         return closed, time_on_task_proposal
 
     # --- internals ------------------------------------------------------------

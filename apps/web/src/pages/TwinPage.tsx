@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import type { EmotionState, PageDataSource, TwinPanelQuery } from "@ailos/contracts";
+import type { PageDataSource, TwinPanelQuery } from "@ailos/contracts";
 import { GoalPortraitCard } from "../components/GoalPortraitCard";
 import { SourceBadge } from "../components/SourceBadge";
 import { BUFFER_ZH, constraintLabel, kpLabel } from "../labels";
 import { loadTwinPanel } from "../mocks/load";
-import { queryEmotionState } from "../api/client";
+import { queryTwinPanel } from "../api/client";
 
-/** TP-24 emotion domain + HTTP landed; Twin still awaits TP-16 drum API. */
+/** TP-20: Twin panel HTTP (Drum/证据/情绪); API down → local mock draft. */
 const source: PageDataSource = {
-  mode: "mock",
-  pending_tps: ["TP-16"],
+  mode: "api",
+  pending_tps: [],
 };
 
 const emotionDims = [
@@ -21,8 +21,9 @@ const emotionDims = [
 ] as const;
 
 export function TwinPage() {
-  const base = loadTwinPanel();
-  const [data, setData] = useState<TwinPanelQuery>(base);
+  const fallback = loadTwinPanel();
+  const [data, setData] = useState<TwinPanelQuery>(fallback);
+  const [notice, setNotice] = useState<string | null>(null);
   const drum = data.twin_state.payload.constraint;
   const buffers = data.twin_state.payload.buffers;
 
@@ -30,31 +31,26 @@ export function TwinPage() {
     let cancelled = false;
     void (async () => {
       try {
-        const live = await queryEmotionState(base.student_profile.student_id);
+        const live = await queryTwinPanel(fallback.student_profile.student_id);
         if (cancelled) return;
-        const emotion = live.emotion_state as EmotionState;
-        setData((prev) => ({
-          ...prev,
-          emotion_state: emotion,
-          goal_portrait: {
-            ...prev.goal_portrait,
-            anxiety_softened: emotion.anxiety > prev.goal_portrait.anxiety_threshold,
-          },
-        }));
+        setData(live);
+        setNotice(null);
       } catch {
-        /* keep mock emotion when API down */
+        if (cancelled) return;
+        setNotice("后端暂不可用，先用本地草稿画像；启动 apps/api 后刷新即可接线。");
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [base.student_profile.student_id]);
+  }, [fallback.student_profile.student_id]);
 
   return (
     <section className="page">
       <SourceBadge source={source} />
       <h1>学习画像</h1>
       <p className="lead">先看当前重点、学习余量与目标画像；完成多少题不是主指标。</p>
+      {notice ? <p className="notice">{notice}</p> : null}
 
       <GoalPortraitCard portrait={data.goal_portrait} />
 

@@ -5,6 +5,13 @@ AI never UPDATEs five dims directly; hybrid_commit requires behavior evidence.
 Deep affect: architecture placeholder only (Phase 2+).
 """
 
+from ailos_domain.emotion.behavior_bridge import (
+    apply_behavior_from_upstream,
+    signals_from_attempts,
+    signals_from_mistake_created,
+    signals_from_session_end,
+    signals_from_task_completed,
+)
 from ailos_domain.emotion.deep_affect import DeepAffectPlaceholder, DeepAffectPort
 from ailos_domain.emotion.errors import (
     DeepAffectNotImplemented,
@@ -73,6 +80,7 @@ __all__ = [
     "EmotionState",
     "EmotionUpdateResult",
     "LoadReductionPolicy",
+    "apply_behavior_from_upstream",
     "apply_decay_once",
     "apply_signal_deltas",
     "blend_hybrid",
@@ -86,4 +94,8 @@ __all__ = [
     "normalize_behavior_event_ids",
     "parse_behavior_signal",
     "scale_minutes",
+    "signals_from_attempts",
+    "signals_from_mistake_created",
+    "signals_from_session_end",
+    "signals_from_task_completed",
 ]

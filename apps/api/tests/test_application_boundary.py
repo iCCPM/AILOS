@@ -37,15 +37,7 @@ def test_dispatch_rejects_missing_fields() -> None:
 
 
 def test_known_deferred_commands_stop_at_boundary_without_domain_write() -> None:
-    """StartNextAction / OpenMistake remain deferred (later TPs)."""
-    with pytest.raises(CommandNotImplementedError, match="deferred"):
-        dispatch_command(
-            {
-                "command_type": "StartNextAction",
-                "student_id": "11111111-1111-4111-8111-111111111111",
-                "plan_item_id": None,
-            }
-        )
+    """OpenMistake remains deferred; StartNextAction handled by TP-20."""
     with pytest.raises(CommandNotImplementedError, match="deferred"):
         dispatch_command(
             {
@@ -54,6 +46,23 @@ def test_known_deferred_commands_stop_at_boundary_without_domain_write() -> None
                 "mistake_id": "m1",
             }
         )
+
+
+def test_start_next_action_handled_by_tp20() -> None:
+    from ailos_api.twin_runtime import reset_twin_runtime
+
+    reset_twin_runtime()
+    result = dispatch_command(
+        {
+            "command_type": "StartNextAction",
+            "student_id": "11111111-1111-4111-8111-111111111111",
+            "plan_item_id": None,
+        }
+    )
+    assert result.status == "ok"
+    assert result.payload is not None
+    assert result.payload["started"] is True
+    assert result.payload["mastery_touched"] is False
 
 
 def test_send_companion_message_handled_by_tp19() -> None:

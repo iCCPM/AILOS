@@ -50,10 +50,10 @@
 
 | 页面 | 待对接 |
 |---|---|
-| 今日视图 | TP-13、TP-20 |
-| 知识地图 | TP-11、TP-20（图谱 TP-04 / mastery TP-10 领域已落地，待真实 API；anxiety 弱化 TP-24 已接线） |
+| 今日视图 | （TP-20 已接线 HTTP；pending 清空） |
+| 知识地图 | （TP-11/TP-20 已落地；图谱/mastery/anxiety 已接线；pending 清空） |
 | 错题本 | TP-17、TP-22 |
-| Twin 面板 | TP-10、TP-16；目标画像另标 TP-05、TP-10、TP-11、TP-20；情绪 TP-24 已接线 |
+| Twin 面板 | （TP-10/TP-16/TP-20 已落地；情绪 TP-24 + Twin HTTP 已接线；pending 清空） |
 | 陪伴对话 | （TP-18/TP-19 已接线 HTTP；pending 清空） |
 | 采集控制台 | （TP-26 已接线 HTTP；pending 清空） |
 

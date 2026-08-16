@@ -20,10 +20,14 @@ from ailos_domain.assessment.models import (
     AssessmentPurpose,
     AssessmentRegistry,
     AssessmentState,
-    QuestionAttempt,
     default_allowed_scaffold,
 )
 from ailos_domain.assessment.state_machine import assert_transition
+from ailos_domain.emotion.behavior_bridge import (
+    apply_behavior_from_upstream,
+    signals_from_attempts,
+)
+from ailos_domain.emotion.service import EmotionService
 from ailos_domain.evidence.models import Evidence
 from ailos_domain.evidence.pipeline import EvidencePipeline
 from ailos_domain.events.envelope import EventEnvelope
@@ -51,6 +55,7 @@ class AssessmentService:
     store: InMemoryEventStore
     evidence: EvidencePipeline
     registry: AssessmentRegistry = field(default_factory=AssessmentRegistry)
+    emotion_service: EmotionService | None = None
     producer_context: str = "assessment"
 
     def create(
@@ -150,6 +155,14 @@ class AssessmentService:
             dispute_reason=assessment.dispute_reason,
         )
         self.registry.put(updated)
+        # TP-20: 作答 → emotion-rule 自动写入（无 AI 直接写路径）
+        behavior_eid = uuid4()
+        apply_behavior_from_upstream(
+            self.emotion_service,
+            student.student_id,
+            signals=signals_from_attempts(updated.attempts),
+            behavior_event_ids=[behavior_eid],
+        )
         return updated, graded
 
     def submit(
