@@ -6,8 +6,14 @@ import {
   type PageDataSource,
 } from "@ailos/contracts";
 import { BloomLegend } from "../components/BloomLegend";
+import { EgoGraphPanel } from "../components/EgoGraphPanel";
 import { SourceBadge } from "../components/SourceBadge";
 import { loadKnowledgeMap } from "../mocks/load";
+import {
+  buildEgoGraph,
+  drillSelectionForNode,
+  layoutEgoGraph,
+} from "./egoGraph";
 import {
   childrenOf,
   coverageFor,
@@ -69,12 +75,33 @@ export function KnowledgeMapPage() {
     [points],
   );
 
+  const focusId =
+    selectedLeaf ?? selectedL3 ?? selectedL2 ?? selectedL1 ?? defaultL1;
+
+  const egoModel = useMemo(() => {
+    if (!focusId) return null;
+    return buildEgoGraph(focusId, points, data.knowledge_edges, 2);
+  }, [focusId, points, data.knowledge_edges]);
+
+  const egoLayout = useMemo(() => {
+    if (!egoModel) return null;
+    return layoutEgoGraph(egoModel, points, data.knowledge_edges);
+  }, [egoModel, points, data.knowledge_edges]);
+
   const selectedMastery = selectedLeaf
     ? masteryFor(data.mastery_states, selectedLeaf)
     : null;
   const selectedLeafMeta = selectedLeaf
     ? leafToneFor(selectedLeaf, data.goal_portrait)
     : null;
+
+  function applyDrillSelection(id: string) {
+    const path = drillSelectionForNode(id, points);
+    setSelectedL1(path.l1);
+    setSelectedL2(path.l2);
+    setSelectedL3(path.l3);
+    setSelectedLeaf(path.leaf);
+  }
 
   function selectL1(id: string) {
     setSelectedL1(id);
@@ -115,7 +142,7 @@ export function KnowledgeMapPage() {
       </p>
       <h1>知识地图</h1>
       <p className="lead">
-        从左到右逐层钻取：点选领域后只展开其下层。颜色是能力绿阶，不是题量；有下层的板块显示已达标覆盖。
+        从左到右逐层钻取；下方局部网显示选中节点附近的包含、前置与相关关系。颜色仍是同一套能力绿阶。
       </p>
 
       <div className="map-grid miller-cols" role="navigation" aria-label="知识地图逐层钻取">
@@ -169,6 +196,18 @@ export function KnowledgeMapPage() {
           }
         />
       </div>
+
+      {egoModel && egoLayout && focusId ? (
+        <EgoGraphPanel
+          layout={egoLayout}
+          edges={egoModel.edges}
+          points={points}
+          portrait={data.goal_portrait}
+          nameById={nameById}
+          centerId={focusId}
+          onSelectNode={applyDrillSelection}
+        />
+      ) : null}
 
       <div className="panel soft">
         <h3>色例</h3>

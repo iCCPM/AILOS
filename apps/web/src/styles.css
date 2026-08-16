@@ -275,6 +275,91 @@ body {
   opacity: 0.88;
 }
 
+.ego-panel {
+  margin-top: 0.9rem;
+}
+
+.ego-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 0.55rem;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+}
+
+.ego-node-fill.tone-none {
+  fill: var(--bloom-none);
+}
+.ego-node-fill.tone-recall {
+  fill: var(--bloom-recall);
+}
+.ego-node-fill.tone-understand {
+  fill: var(--bloom-understand);
+}
+.ego-node-fill.tone-apply {
+  fill: var(--bloom-apply);
+}
+.ego-node-fill.tone-analyze {
+  fill: var(--bloom-analyze);
+}
+
+.ego-node-name {
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ego-node-meta {
+  font-size: 9px;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.ego-edge-label {
+  font-size: 9px;
+  fill: rgba(28, 47, 41, 0.7);
+  pointer-events: none;
+}
+
+.ego-edge-legend {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.ego-edge-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ego-swatch {
+  width: 1.4rem;
+  height: 0;
+  border-top: 2px solid rgba(28, 47, 41, 0.55);
+  display: inline-block;
+}
+
+.ego-swatch.dashed {
+  border-top-style: dashed;
+}
+
+.ego-swatch.dotted {
+  border-top-style: dotted;
+}
+
+.map-softened .ego-node-fill {
+  filter: saturate(0.55) brightness(1.05);
+  opacity: 0.88;
+}
+
 .node-list,
 .edge-list,
 .mistake-list,
