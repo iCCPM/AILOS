@@ -724,7 +724,21 @@ def _dispatch_settings(
             )
 
         if command_type == "UpdateStudentProfile":
-            updated = runtime.update_student_profile(dict(payload))
+            from ailos_domain.subjects import StudentProfileValidationError
+
+            try:
+                updated = runtime.update_student_profile(dict(payload))
+            except StudentProfileValidationError as exc:
+                return CommandResult(
+                    status="error",
+                    command_type=command_type,
+                    detail=str(exc),
+                    payload={
+                        "ok": False,
+                        "field": exc.field,
+                        "illegal_values": list(exc.illegal_values),
+                    },
+                )
             return CommandResult(
                 status="ok",
                 command_type=command_type,

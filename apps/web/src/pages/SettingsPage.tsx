@@ -10,19 +10,24 @@ import type {
   AppSettingsQuery,
   ModelProfile,
   ModelRoute,
+  StudentProfileOptionsQuery,
   UpdateCrawlPolicyCommand,
   UpdateModelRouteCommand,
   UpdatePlanningPolicyCommand,
   UpdateStudentProfileCommand,
   UpsertModelProfileCommand,
 } from "@ailos/contracts";
-import { postCommand, queryAppSettings } from "../api/client";
+import { postCommand, queryAppSettings, queryStudentProfileOptions } from "../api/client";
 import {
   aiCapabilityLabel,
   aiRoleLabel,
+  contentPackLabel,
+  examLabel,
   fetcherModeLabel,
   settingsBoolLabel,
   settingsFieldLabel,
+  stageLabel,
+  subjectLabel,
 } from "../labels";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
@@ -121,6 +126,8 @@ type NearbyFeedback = { key: string; text: string; error?: boolean };
 export function SettingsPage() {
   const [section, setSection] = useState<SettingsSection>("profiles");
   const [data, setData] = useState<AppSettingsQuery | null>(null);
+  const [profileOptions, setProfileOptions] =
+    useState<StudentProfileOptionsQuery | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<NearbyFeedback | null>(null);
 
@@ -150,10 +157,10 @@ export function SettingsPage() {
     fetcher_mode: "stub" as "stub" | "httpx",
   });
   const [studentDraft, setStudentDraft] = useState({
-    enabled_subjects: "Mathematics",
+    enabled_subjects: [] as string[],
     target_exam: "shenzhen_zhongkao",
     stage: "junior_7_9",
-    content_packs_enabled: "sz_junior_math",
+    content_packs_enabled: [] as string[],
     weekly_budget_minutes: "600",
   });
   const [planningDraft, setPlanningDraft] = useState({
@@ -186,8 +193,12 @@ export function SettingsPage() {
   }
 
   async function reload(preferProfileId?: string) {
-    const q = await queryAppSettings(STUDENT_A);
+    const [q, opts] = await Promise.all([
+      queryAppSettings(STUDENT_A),
+      queryStudentProfileOptions(),
+    ]);
     setData(q);
+    setProfileOptions(opts);
     const choices: Record<string, string> = {};
     for (const r of q.model_routes) {
       choices[routeKey(r)] = r.profile_ref ?? "";
@@ -226,10 +237,10 @@ export function SettingsPage() {
       fetcher_mode: q.fetcher_mode,
     });
     setStudentDraft({
-      enabled_subjects: q.student_profile.enabled_subjects.join(", "),
+      enabled_subjects: [...q.student_profile.enabled_subjects],
       target_exam: q.student_profile.target_exam,
       stage: q.student_profile.stage,
-      content_packs_enabled: q.student_profile.content_packs_enabled.join(", "),
+      content_packs_enabled: [...q.student_profile.content_packs_enabled],
       weekly_budget_minutes: String(q.time_budget.weekly_budget_minutes ?? 600),
     });
     setPlanningDraft({
@@ -478,21 +489,43 @@ export function SettingsPage() {
     const body: UpdateStudentProfileCommand = {
       command_type: "UpdateStudentProfile",
       student_id: STUDENT_A,
-      enabled_subjects: studentDraft.enabled_subjects
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      enabled_subjects: studentDraft.enabled_subjects,
       target_exam: studentDraft.target_exam,
       stage: studentDraft.stage,
-      content_packs_enabled: studentDraft.content_packs_enabled
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      content_packs_enabled: studentDraft.content_packs_enabled,
       weekly_budget_minutes: Number(studentDraft.weekly_budget_minutes),
     };
-    await postCommand(body);
+    const res = await postCommand(body);
+    if (res.status === "error") {
+      const payload = res.payload as
+        | { field?: string; illegal_values?: string[] }
+        | undefined;
+      const field = payload?.field ? settingsFieldLabel(payload.field) : "学生档案";
+      const bad = (payload?.illegal_values ?? []).join(", ");
+      note(
+        "student-save",
+        bad
+          ? `保存失败：${field} 含非法值 ${bad}`
+          : `保存失败：${res.detail}`,
+        true,
+      );
+      return;
+    }
     note("student-save", "学生档案已更新（启用配置仅经学生档案 student_profile）");
     await reload();
+  }
+
+  function toggleMulti(
+    field: "enabled_subjects" | "content_packs_enabled",
+    value: string,
+    checked: boolean,
+  ) {
+    setStudentDraft((d) => {
+      const cur = new Set(d[field]);
+      if (checked) cur.add(value);
+      else cur.delete(value);
+      return { ...d, [field]: [...cur].sort() };
+    });
   }
 
   async function savePlanning() {
@@ -977,25 +1010,31 @@ export function SettingsPage() {
               <p className="muted">
                 {settingsFieldLabel("enabled_subjects")} /
                 {settingsFieldLabel("target_exam")} / 时间预算 — 启用只经学生档案（Amendment
-                002 A1）。
+                002 A1）。选项锁定为领域枚举，禁止自由文本。
               </p>
               <div className="settings-form">
-                <label>
-                  {settingsFieldLabel("enabled_subjects")}（逗号分隔，存英文枚举）
-                  <input
-                    value={studentDraft.enabled_subjects}
-                    onChange={(e) =>
-                      setStudentDraft({
-                        ...studentDraft,
-                        enabled_subjects: e.target.value,
-                      })
-                    }
-                    placeholder="Mathematics"
-                  />
-                </label>
+                <fieldset className="settings-multiselect">
+                  <legend>{settingsFieldLabel("enabled_subjects")}</legend>
+                  {(profileOptions?.subjects ?? []).map((opt) => (
+                    <label key={opt.value} className="settings-check">
+                      <input
+                        type="checkbox"
+                        checked={studentDraft.enabled_subjects.includes(opt.value)}
+                        onChange={(e) =>
+                          toggleMulti(
+                            "enabled_subjects",
+                            opt.value,
+                            e.target.checked,
+                          )
+                        }
+                      />
+                      {subjectLabel(opt.value)}
+                    </label>
+                  ))}
+                </fieldset>
                 <label>
                   {settingsFieldLabel("target_exam")}
-                  <input
+                  <select
                     value={studentDraft.target_exam}
                     onChange={(e) =>
                       setStudentDraft({
@@ -1003,32 +1042,50 @@ export function SettingsPage() {
                         target_exam: e.target.value,
                       })
                     }
-                    placeholder="shenzhen_zhongkao"
-                  />
+                  >
+                    {(profileOptions?.target_exams ?? []).map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {examLabel(opt.value)}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label>
                   {settingsFieldLabel("stage")}
-                  <input
+                  <select
                     value={studentDraft.stage}
                     onChange={(e) =>
                       setStudentDraft({ ...studentDraft, stage: e.target.value })
                     }
-                    placeholder="junior_7_9"
-                  />
+                  >
+                    {(profileOptions?.stages ?? []).map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {stageLabel(opt.value)}
+                      </option>
+                    ))}
+                  </select>
                 </label>
-                <label>
-                  {settingsFieldLabel("content_packs_enabled")}
-                  <input
-                    value={studentDraft.content_packs_enabled}
-                    onChange={(e) =>
-                      setStudentDraft({
-                        ...studentDraft,
-                        content_packs_enabled: e.target.value,
-                      })
-                    }
-                    placeholder="sz_junior_math"
-                  />
-                </label>
+                <fieldset className="settings-multiselect">
+                  <legend>{settingsFieldLabel("content_packs_enabled")}</legend>
+                  {(profileOptions?.content_packs ?? []).map((opt) => (
+                    <label key={opt.value} className="settings-check">
+                      <input
+                        type="checkbox"
+                        checked={studentDraft.content_packs_enabled.includes(
+                          opt.value,
+                        )}
+                        onChange={(e) =>
+                          toggleMulti(
+                            "content_packs_enabled",
+                            opt.value,
+                            e.target.checked,
+                          )
+                        }
+                      />
+                      {contentPackLabel(opt.value)}
+                    </label>
+                  ))}
+                </fieldset>
                 <label>
                   {settingsFieldLabel("weekly_budget_minutes")}
                   <input

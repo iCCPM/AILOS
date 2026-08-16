@@ -37,8 +37,11 @@ from ailos_domain.student import (
 from ailos_domain.subjects import (
     CONTENT_PACK_SZ_JUNIOR_MATH,
     Stage,
+    StudentProfileValidationError,
     Subject,
     TargetExam,
+    published_content_packs,
+    validate_student_profile_enums,
 )
 
 __version__ = "0.1.0"
@@ -59,6 +62,7 @@ __all__ = [
     "Stage",
     "Student",
     "StudentProfile",
+    "StudentProfileValidationError",
     "StudentStatus",
     "Subject",
     "SubjectNotEnabledError",
@@ -70,7 +74,9 @@ __all__ = [
     "load_student_b",
     "load_sz_junior_math_graph",
     "mastery_attachment_grain",
+    "published_content_packs",
     "register_student",
     "replay",
     "replay_twice_consistent",
+    "validate_student_profile_enums",
 ]

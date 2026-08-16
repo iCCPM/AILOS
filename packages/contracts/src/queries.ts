@@ -168,6 +168,25 @@ export interface AppSettingsQuery {
   planning_policy: PlanningPolicy;
 }
 
+/** TP-36 — enum option for student_profile locked selects. */
+export interface StudentProfileEnumOption {
+  /** English enum / pack id stored in DB. */
+  value: string;
+  /** Chinese display name (web may also map via labels.ts). */
+  label: string;
+}
+
+/**
+ * TP-36 StudentProfileOptionsQuery — locked options for settings 学生档案.
+ * Values are domain enums; labels are Chinese for UI.
+ */
+export interface StudentProfileOptionsQuery {
+  subjects: StudentProfileEnumOption[];
+  target_exams: StudentProfileEnumOption[];
+  stages: StudentProfileEnumOption[];
+  content_packs: StudentProfileEnumOption[];
+}
+
 /** Data-source annotation required on every page. */
 export interface PageDataSource {
   mode: "mock" | "api";

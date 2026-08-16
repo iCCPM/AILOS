@@ -145,6 +145,13 @@ def create_app() -> FastAPI:
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return get_settings_runtime().app_settings_query(sid)
 
+    @app.get("/queries/student-profile-options")
+    def student_profile_options() -> dict[str, Any]:
+        """TP-36 StudentProfileOptionsQuery — locked enum options for 学生档案."""
+        from ailos_api.settings_runtime import get_settings_runtime
+
+        return get_settings_runtime().student_profile_options_query()
+
     @app.post("/uploads/images")
     def upload_image(payload: dict[str, Any]) -> dict[str, Any]:
         """TP-23: store image (JSON base64); return image_ref for OCR / homework."""

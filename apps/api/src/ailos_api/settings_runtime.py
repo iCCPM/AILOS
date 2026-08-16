@@ -26,6 +26,13 @@ from ailos_domain.planning.planning_policy import (
     set_planning_policy,
 )
 from ailos_domain.student import Student, StudentProfile
+from ailos_domain.subjects import (
+    Stage,
+    Subject,
+    TargetExam,
+    published_content_packs,
+    validate_student_profile_enums,
+)
 from ailos_domain.time.profile import TimeProfile, WeeklyRule
 
 from ailos_api.content_runtime import (
@@ -47,6 +54,26 @@ from ailos_api.settings_persist import (
 
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 _DEFAULT_TIME_POLICY = "settings-weekly-budget"
+
+# Chinese display for StudentProfileOptionsQuery (web also maps via labels.ts).
+_SUBJECT_LABEL_ZH = {
+    Subject.MATHEMATICS.value: "数学",
+    Subject.CHINESE.value: "语文",
+    Subject.ENGLISH.value: "英语",
+    Subject.PHYSICS.value: "物理",
+    Subject.CHEMISTRY.value: "化学",
+}
+_EXAM_LABEL_ZH = {
+    TargetExam.SHENZHEN_ZHONGKAO.value: "深圳中考",
+    TargetExam.GUANGDONG_GAOKAO.value: "广东高考",
+}
+_STAGE_LABEL_ZH = {
+    Stage.JUNIOR_7_9.value: "初中七至九年级",
+    Stage.SENIOR_10_12.value: "高中十至十二年级",
+}
+_PACK_LABEL_ZH = {
+    "sz_junior_math": "深圳初中数学",
+}
 
 
 def resolve_ai_force_stub() -> bool:
@@ -341,25 +368,56 @@ class SettingsRuntime:
         persist_planning_policy(policy)
         return policy.to_dict()
 
+    def student_profile_options_query(self) -> dict[str, Any]:
+        """TP-36 StudentProfileOptionsQuery — locked enum options."""
+        return {
+            "subjects": [
+                {"value": s.value, "label": _SUBJECT_LABEL_ZH[s.value]}
+                for s in Subject
+            ],
+            "target_exams": [
+                {"value": e.value, "label": _EXAM_LABEL_ZH[e.value]}
+                for e in TargetExam
+            ],
+            "stages": [
+                {"value": s.value, "label": _STAGE_LABEL_ZH[s.value]} for s in Stage
+            ],
+            "content_packs": [
+                {
+                    "value": pack,
+                    "label": _PACK_LABEL_ZH.get(pack, pack),
+                }
+                for pack in sorted(published_content_packs())
+            ],
+        }
+
     def update_student_profile(self, payload: dict[str, Any]) -> dict[str, Any]:
         sid = UUID(str(payload["student_id"]))
         student = self.resolve_student(sid)
         cur = student.profile
+
+        enabled_subjects = payload.get(
+            "enabled_subjects", sorted(cur.enabled_subjects)
+        )
+        target_exam = payload.get("target_exam", cur.target_exam)
+        stage = payload.get("stage", cur.stage)
+        content_packs_enabled = payload.get(
+            "content_packs_enabled", sorted(cur.content_packs_enabled)
+        )
+
+        # TP-36: hard enum validation before any in-memory / persist write.
+        validate_student_profile_enums(
+            enabled_subjects=[str(s) for s in enabled_subjects],
+            target_exam=str(target_exam),
+            stage=str(stage),
+            content_packs_enabled=[str(s) for s in content_packs_enabled],
+        )
+
         profile = StudentProfile(
-            enabled_subjects=frozenset(
-                str(s)
-                for s in payload.get(
-                    "enabled_subjects", sorted(cur.enabled_subjects)
-                )
-            ),
-            target_exam=str(payload.get("target_exam", cur.target_exam)),
-            stage=str(payload.get("stage", cur.stage)),
-            content_packs_enabled=frozenset(
-                str(s)
-                for s in payload.get(
-                    "content_packs_enabled", sorted(cur.content_packs_enabled)
-                )
-            ),
+            enabled_subjects=frozenset(str(s) for s in enabled_subjects),
+            target_exam=str(target_exam),
+            stage=str(stage),
+            content_packs_enabled=frozenset(str(s) for s in content_packs_enabled),
         )
         self._profiles[sid] = profile
         if "weekly_budget_minutes" in payload and payload["weekly_budget_minutes"] is not None:

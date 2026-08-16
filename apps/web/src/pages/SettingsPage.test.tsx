@@ -158,4 +158,54 @@ describe("TP-28/32 settings center", () => {
       );
     }
   });
+
+  it("TP-36: student profile four enum fields are locked selects (no free text)", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    const labels = readFileSync(join(webRoot, "src/labels.ts"), "utf8");
+    const client = readFileSync(join(webRoot, "src/api/client.ts"), "utf8");
+    const contracts = readFileSync(
+      join(webRoot, "../../packages/contracts/src/queries.ts"),
+      "utf8",
+    );
+
+    expect(contracts).toContain("StudentProfileOptionsQuery");
+    expect(client).toContain("queryStudentProfileOptions");
+    expect(page).toContain("queryStudentProfileOptions");
+    expect(page).toContain("settings-multiselect");
+    expect(page).toContain('type="checkbox"');
+    expect(page).toContain("subjectLabel");
+    expect(page).toContain("examLabel");
+    expect(page).toContain("stageLabel");
+    expect(page).toContain("contentPackLabel");
+    expect(labels).toContain('Mathematics: "数学"');
+    expect(labels).toContain('shenzhen_zhongkao: "深圳中考"');
+    expect(labels).toContain('junior_7_9: "初中七至九年级"');
+    expect(labels).toContain('sz_junior_math: "深圳初中数学"');
+
+    // Extract student panel: between "学生档案" h2 section and planning section.
+    const studentStart = page.indexOf('{section === "student"');
+    const planningStart = page.indexOf('{section === "planning"');
+    expect(studentStart).toBeGreaterThan(-1);
+    expect(planningStart).toBeGreaterThan(studentStart);
+    const studentPanel = page.slice(studentStart, planningStart);
+
+    // Four enum fields must not use free-text <input> (weekly_budget number ok).
+    expect(studentPanel).not.toMatch(
+      /enabled_subjects[\s\S]{0,200}<input(?![^>]*type="checkbox")/,
+    );
+    expect(studentPanel).not.toMatch(
+      /target_exam[\s\S]{0,120}<input/,
+    );
+    expect(studentPanel).not.toMatch(/stage[\s\S]{0,120}<input(?![^>]*type="number")/);
+    expect(studentPanel).not.toMatch(
+      /content_packs_enabled[\s\S]{0,200}<input(?![^>]*type="checkbox")/,
+    );
+    expect(studentPanel).toMatch(/target_exam[\s\S]{0,200}<select/);
+    expect(studentPanel).toMatch(/stage[\s\S]{0,200}<select/);
+    // Legal fixture values appear as option/checkbox values for echo selection.
+    expect(studentPanel).toContain("opt.value");
+    expect(studentPanel).toContain("enabled_subjects.includes");
+    expect(studentPanel).toContain("content_packs_enabled.includes");
+    expect(page).toContain("illegal_values");
+  });
 });

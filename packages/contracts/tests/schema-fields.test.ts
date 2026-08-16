@@ -117,4 +117,16 @@ describe("@ailos/contracts field catalogs", () => {
     expect(coverageToColorTone(99, 100)).toBe("apply");
     expect(coverageToColorTone(100, 100)).toBe("analyze");
   });
+
+  it("exposes TP-36 student profile options query shape", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { fileURLToPath } = await import("node:url");
+    const { dirname, join } = await import("node:path");
+    const root = dirname(fileURLToPath(import.meta.url));
+    const src = readFileSync(join(root, "../src/queries.ts"), "utf8");
+    expect(src).toContain("StudentProfileOptionsQuery");
+    expect(src).toContain("StudentProfileEnumOption");
+    expect(src).toContain("content_packs");
+    expect(src).toContain("target_exams");
+  });
 });

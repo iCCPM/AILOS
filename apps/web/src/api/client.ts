@@ -12,6 +12,7 @@ import type {
   MistakeBookQuery,
   SchoolContextQuery,
   SiteDiscoveryQuery,
+  StudentProfileOptionsQuery,
   TodayViewQuery,
   TwinPanelQuery,
 } from "@ailos/contracts";
@@ -109,6 +110,12 @@ export async function queryAppSettings(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`app-settings ${res.status}`);
   return res.json() as Promise<AppSettingsQuery>;
+}
+
+export async function queryStudentProfileOptions() {
+  const res = await fetch(new URL("/queries/student-profile-options", API_BASE));
+  if (!res.ok) throw new Error(`student-profile-options ${res.status}`);
+  return res.json() as Promise<StudentProfileOptionsQuery>;
 }
 
 export async function uploadImage(file: File) {
