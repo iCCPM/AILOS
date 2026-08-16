@@ -1,0 +1,93 @@
+"""LearningGoal aggregate — state machine, enabled_subjects gate, Achieved rules (TP-11)."""
+
+from ailos_domain.goal.achieved import (
+    DEFAULT_MASTERY_METRIC,
+    MASTERY_METRIC_DISPLAY,
+    MASTERY_METRIC_P_KNOW,
+    AchievedEvaluation,
+    evaluate_achieved,
+    is_summative_evidence,
+)
+from ailos_domain.goal.errors import (
+    GoalAchievedRejected,
+    GoalActivationGateError,
+    GoalError,
+    GoalSubjectNotEnabledError,
+    IllegalGoalTransition,
+)
+from ailos_domain.goal.models import (
+    GoalState,
+    LearningGoal,
+    LearningObjective,
+    SubjectTargetProfile,
+    TopicTarget,
+    normalize_success_criteria,
+    success_criteria_present,
+)
+from ailos_domain.goal.risk import (
+    AtRiskNotIndicated,
+    AtRiskRule,
+    ForceAtRiskRule,
+    PlaceholderAtRiskRule,
+    evaluate_at_risk,
+)
+from ailos_domain.goal.service import (
+    EVENT_GOAL_ABANDONED,
+    EVENT_GOAL_ACHIEVED,
+    EVENT_GOAL_ACTIVATED,
+    EVENT_GOAL_CREATED,
+    EVENT_GOAL_MARKED_AT_RISK,
+    EVENT_GOAL_PAUSED,
+    EVENT_GOAL_UPDATED,
+    GOAL_EVENT_TYPES,
+    GoalRegistry,
+    GoalService,
+    assert_activation_gates,
+    assert_subjects_enabled,
+)
+from ailos_domain.goal.state_machine import (
+    allowed_targets,
+    allowed_transitions,
+    assert_transition,
+)
+
+__all__ = [
+    "DEFAULT_MASTERY_METRIC",
+    "EVENT_GOAL_ABANDONED",
+    "EVENT_GOAL_ACHIEVED",
+    "EVENT_GOAL_ACTIVATED",
+    "EVENT_GOAL_CREATED",
+    "EVENT_GOAL_MARKED_AT_RISK",
+    "EVENT_GOAL_PAUSED",
+    "EVENT_GOAL_UPDATED",
+    "GOAL_EVENT_TYPES",
+    "MASTERY_METRIC_DISPLAY",
+    "MASTERY_METRIC_P_KNOW",
+    "AchievedEvaluation",
+    "AtRiskNotIndicated",
+    "AtRiskRule",
+    "ForceAtRiskRule",
+    "GoalAchievedRejected",
+    "GoalActivationGateError",
+    "GoalError",
+    "GoalRegistry",
+    "GoalService",
+    "GoalState",
+    "GoalSubjectNotEnabledError",
+    "IllegalGoalTransition",
+    "LearningGoal",
+    "LearningObjective",
+    "PlaceholderAtRiskRule",
+    "SubjectTargetProfile",
+    "TopicTarget",
+    "allowed_targets",
+    "allowed_transitions",
+    "assert_activation_gates",
+    "assert_subjects_enabled",
+    "assert_transition",
+    "evaluate_achieved",
+    "evaluate_at_risk",
+    "is_summative_evidence",
+    "normalize_success_criteria",
+    "success_criteria_present",
+]
