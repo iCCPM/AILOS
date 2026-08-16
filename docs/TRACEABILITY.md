@@ -36,7 +36,7 @@ Product Constitution
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型 |
 | T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-06：应用层 QueryGateway + Command 边界；`apps/web` 架构测试禁止 import domain；违规 import 可使测试真实失败；Web 仍可 `mode:mock`（HTTP 接线无独立 TP，见 TASK_PACKAGES TP-00B 说明） |
-| T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | 黄金 Twin → 固定 Drum |
+| T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | **TP-16：** `constraint-score:v1` 纯函数 Score=Impact×Urgency×Risk×GoalDependency；Drum=argmax（平局 Exam>Time>Forgetting>Knowledge>Skill>Attention>Motivation）；`is_drum` 至多一条；无 Active Goal → Goal Constraint（缺失目标）/ Next Action=设定目标、无学科 Drum；Forgetting Drum 禁链上 New；Time Drum Elevate 闭集；Exam 不造 KP；Attention 可休息；Waste.LowValue 仅接口标记；无 LLM 入路径；黄金 Twin → 固定 Forgetting Drum；§8 四条测试 |
 | T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | **TP-13：** 无链计划校验失败；加权最长路径（非教材章序）；计划项 ⊆ 链 ∪ 缓冲动作；整式→二次函数最小路径夹具 |
 | T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | **TP-13：** 链后排程前分配四类缓冲（集中安全时间，禁任务×1.5）；消耗公式 + 红触发 `requires_replanning`；缓冲非自由刷题 |
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
@@ -69,3 +69,4 @@ Product Constitution
 | T-CCPM1 / T-P7 / T-BUF1 / T-SCH1 | TP-13 | 关键链 + 四缓冲 + Plan（Recall 优先、考试 48h）；排程只调 TP-12；事件 PlanGenerated/PlanAdapted |
 | T-P3 | TP-14 | LearningTask/Session 状态机；Completed 不写 Mastery；Skip 需确认；Session 时长不驱动 FSRS/BKT；事件严格 EVENT_MODEL Task/Session 目录 |
 | T-P7 | TP-15 | Assessment 状态机 + 脚手架证据规则；客观判分/Hybrid；summative→Achieved 联动；FSRS Rating 映射按科学蓝图细化 |
+| T-TOC1 | TP-16 | Constraint Engine（`constraint-score:v1`）；确定性 Drum；ConstraintRecalculated；无 LLM 评分路径 |
