@@ -18,10 +18,11 @@ apps/web  →  packages/contracts
 apps/web  →  (HTTP Command/Query)  →  apps/api  →  packages/domain
 ```
 
-反向依赖一律禁止。后续 TP-06 用架构测试执法；本文件与 `CODEOWNERS` 为骨架期约束。
+反向依赖一律禁止。TP-06 已用架构测试执法（`apps/web/tests/architecture-boundary.test.ts` + domain 反向检查）。本文件与 `CODEOWNERS` 为骨架期约束。
 
 ## Phase 1 范围提醒
 
 - 无积分、徽章、签到模块。
 - 学科启用是配置（`enabled_subjects`），代码不硬编码学科为唯一领域。
 - LLM 只提议，确定性规则写入。
+- `pending_tps` 语义与 mock→HTTP 接线归属见 `docs/AILOS_TASK_PACKAGES.md` TP-00B 表下说明（无独立 HTTP 传输层 TP）。

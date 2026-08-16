@@ -56,6 +56,11 @@
 | Twin 面板 | TP-10、TP-16、TP-24；目标画像另标 TP-05、TP-10、TP-11、TP-20 |
 | 陪伴对话 | TP-18、TP-19 |
 
+**`pending_tps` / 待对接语义（权威）：**
+
+1. **含义 =「对应领域模型尚未落地」**，不是「HTTP 未接通」。某 TP 的领域模型与契约字段落地后，mock 由 schema/静态测试绑定真实模型形状，即可从该页 `pending_tps` 摘除该编号；页上 `mode: "mock"` 可仍保留。
+2. **mock → 真实 HTTP 接线归属（缺口上报）：** TP-06–25 **没有**单独的「HTTP 路由 / 传输层」任务包。TP-06 只交付应用层 Command/Query 边界与架构测试，**不**负责把 Web mock 换成 HTTP 调用。现行口径见本节开篇与 `AGENTS.md` §8.5：各业务后端 TP 落地其 Command/Query 时，同步替换对应 mock 为真实 API。`apps/api` HTTP 路由骨架仍为占位。若需集中传输层包，须人工裁决修订本文件；**禁止 Agent 自行发明新 TP 号**。
+
 ### TP-00C 目标画像 Mock `[P1 构建]`
 
 - **Objective：** Twin 增加目标画像卡；知识地图 L4 复用 Bloom 绿阶；contracts 含 Goal 画像字段。
@@ -146,10 +151,13 @@
 
 ### TP-06 Command/Query 边界 `[P1 构建]`
 
+- **Objective：** Web 只能经应用层发 Command / Query；无直接 Domain 暴露。
+- **Rules：** T-W1；禁止 UI import `packages/domain` 内部；本包不实现后续业务 Command 写入逻辑。
 - **Dep：** TP-01–03。
 - **交付物：** 应用层、架构测试。
 - **预估：** ~6 文件，10h。
-- **AC：** UI 不能 import domain 内部。
+- **AC：** UI 不能 import domain 内部；架构测试在违规 import 时必须真实失败。
+- **Tests：** import 边界。
 - **Trace：** T-W1。
 
 ### TP-07 Evidence 管道 `[P1 构建]`

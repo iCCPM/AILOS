@@ -1,8 +1,11 @@
 # apps/api
 
-AILOS 应用层 HTTP 适配器占位。
+AILOS 应用层（TP-06 Command/Query 边界）。
 
 依赖方向：`apps/api` → `packages/domain`。  
 Web 只能通过本层发 Command / Query，见 [packages/BOUNDARY.md](../../packages/BOUNDARY.md)。
 
-**TP-04：** `knowledge_map_partial_query` / `knowledge_points_query` / `knowledge_edges_query` — 字段对齐 `packages/contracts` `KnowledgeMapQuery`（`knowledge_points` / `knowledge_edges`）；按学生启用过滤。HTTP 路由仍待后续接线。
+**应用层入口：** `ailos_api.application` — `QueryGateway`（只读）与 `dispatch_command`（校验信封后拒绝业务写入；后续 TP 再挂处理器）。
+
+**已落地 Query 适配：** knowledge map / skills / mastery_competency 等字段对齐 `packages/contracts`。  
+**HTTP 路由：** 仍为占位；无独立传输层 TP（缺口见 TASK_PACKAGES TP-00B 说明）。

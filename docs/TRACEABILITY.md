@@ -35,7 +35,7 @@ Product Constitution
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型 |
-| T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-01 骨架 + TP-00B：`packages/contracts` Query/Command；Web 只读 mock；完整 import 架构测试见 TP-06 |
+| T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-06：应用层 QueryGateway + Command 边界；`apps/web` 架构测试禁止 import domain；违规 import 可使测试真实失败；Web 仍可 `mode:mock`（HTTP 接线无独立 TP，见 TASK_PACKAGES TP-00B 说明） |
 | T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | 黄金 Twin → 固定 Drum |
 | T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | 计划项 ⊆ 链 ∪ 缓冲 |
 | T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | 完成任务不降消耗 |
@@ -59,3 +59,4 @@ Product Constitution
 | T-D1 | TP-03 | 统一事件信封 + 追加日志 + 确定性重放；事件不可变 |
 | T-G1 / T-SCP1 | TP-04 | sz_junior_math L1/L2 + 7 边；启用过滤只看 profile |
 | T-C1 | TP-05 | Skill + KP×Skill 矩阵；`mastery_competency` Bloom 向量；Recall≠Apply 独立 |
+| T-W1 | TP-06 | 应用层 Command/Query 边界；UI 不得 import domain；架构测试执法 |
