@@ -41,7 +41,7 @@ Product Constitution
 | T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | 完成任务不降消耗 |
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
 | T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用 |
-| T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | 学生 A 不派发英语任务；英语节点可 published |
+| T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B `enabled_subjects=[]` 不能激活任何学科 Goal；派发过滤见 TP-04 |
 | T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | 无事件时提案不落库 |
 | T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | 冲突夹具 |
 | T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
@@ -51,3 +51,8 @@ Product Constitution
 ## 实现阶段索引
 
 需求在 Phase 1+ 的 Task Package 中落地，见 [PHASE0_COMPLETION_REPORT.md](./PHASE0_COMPLETION_REPORT.md) §Task Packages。每个 Package 必须引用上表 ID。
+
+| 条款 | 落地 TP | 说明 |
+|---|---|---|
+| C-USER-VS-TWIN | TP-02 | Account（Identity）≠ Student；注册不写掌握 |
+| A1（Amendment 002） | TP-02 | 学科可建模；启用只看 `enabled_subjects` / `target_exam`；A/B 夹具 |
