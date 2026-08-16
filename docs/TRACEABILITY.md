@@ -43,7 +43,7 @@ Product Constitution
 | T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用；**TP-21 Content Engine：** 九步流水线顺序固定（Ingestion→OCR→Parsing→Normalization→Knowledge Tagging→Deduplication→Difficulty Estimation→Quality Review→Selection）；缺 Tagging 或 Review 失败不得 Selection；`published` 必须挂 L2，缺 L4 须显式 `incomplete_tag`；指纹=题干规范化哈希，重复指纹不得两条 published；采集调度仅空闲窗 + 可配置 `crawl_policy`（默认保守，无 robots/ToS/白名单前置）；站点源可增删；CI 仅 stub/录制夹具离线；Generating 仅 ParkContentDraft 禁止自动入库；**TP-26 采集控制台：** `ContentProgressQuery` 对账 `content_item`/`crawl_fetch_log`；`DiscoverSiteSources` 候选不确认不入注册表；运行时 httpx fetcher（CI StubFetcher）；采集页 `mode:"api"` |
 | T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B 空科目不能激活 Goal；TP-04：启用过滤——Physics 等节点可存，不可对学生 A/B 派发（只看 `enabled_subjects` / packs，无硬编码学科禁令） |
 | T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | **TP-24：** `emotion-rule:v1` 五维 + 日历衰减（向 0.5）；行为规则写入发 `EmotionStateUpdated`；AI `EmotionProposal` 仅 `hybrid_commit` 且必须挂 `behavior_event_ids`，**无行为事件时提案不落库**（五维不变、无 EmotionStateUpdated）；`anxiety`/`frustration`≥0.7 → Planning 降载（缩短会话、Rest、禁高难 L4 ChainLearn，不改学校/Recall 优先级语义）；深度情感计算仅 `DeepAffectPort` 占位；无积分/徽章补偿；架构测试禁 AI 包 import EmotionService；**TP-20：** 作答/错题/会话上游自动 `ApplyEmotionBehavior`（对账测试），无 AI 直接写路径 |
-| T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | **TP-13：** `DeclaredSchoolOccupancy`(EXAM_SCHEDULE) 48h 夹具压制无关系统 `ChainLearn`；实体接通属 TP-23 |
+| T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | **TP-13：** `DeclaredSchoolOccupancy`(EXAM_SCHEDULE) 48h 夹具压制无关系统 `ChainLearn`；**TP-23：** 真 `exam_schedule`→occupancy；`homework_item` + `CaptureMistakePhoto` 上传管线；Planning 学校优先（考试 48h 内系统新课让路）；官方课表同步仅架构占位 |
 | T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
 
 ---
@@ -78,3 +78,4 @@ Product Constitution
 | T-SS1 / Content Engine | TP-26 | 采集控制台：进度聚合 Query + 站点发现（确认前不入注册表）+ 运行时 httpx fetcher + 前端控制台 |
 | T-EMO1 | TP-24 | EmotionState 五维 + 衰减；无行为证据 AI 提案不落库；anxiety 超阈 Planning 降载；深度情感仅架构占位 |
 | T-GM1 / T-EMO1 | TP-20 | Twin/今日/地图 mock→API；摘除 TP-16/TP-11 pending；CCPM Next Action；红缓冲不推无关新课；作答/错题/会话→emotion 规则自动对账；无积分徽章签到 |
+| T-SCH1 / School Context | TP-23 | exam_schedule + homework_item + CaptureMistakePhoto 上传→OCR；Planning 学校优先（48h）；学校页 mock→API；官方课表同步仅占位 |

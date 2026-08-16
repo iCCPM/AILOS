@@ -1,0 +1,8 @@
+{
+  "year": 2026,
+  "region": "shenzhen",
+  "days": [
+    { "date": "2026-02-10", "kind": "holiday", "label": "寒假" },
+    { "date": "2026-08-16", "kind": "exam_week", "label": "模拟考周" }
+  ]
+}

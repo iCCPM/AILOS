@@ -110,6 +110,41 @@ export interface CommitEmotionProposalCommand {
   behavior_event_ids: string[];
 }
 
+/**
+ * TP-23 — shared photo capture for mistake + homework pipeline.
+ * `image_ref` is the upload id returned by POST /uploads/images.
+ */
+export interface CaptureMistakePhotoCommand {
+  command_type: "CaptureMistakePhoto";
+  student_id: string;
+  image_ref: string;
+  /** Optional subject context; must align with enabled_subjects when set. */
+  subject?: string | null;
+}
+
+/** TP-23 — schedule a school exam (ExamScheduled → exam_schedule). */
+export interface ScheduleExamCommand {
+  command_type: "ScheduleExam";
+  student_id: string;
+  exam_type: string;
+  /** ISO-8601 exam start (`ExamSchedule.at`). */
+  at: string;
+  subjects: string[];
+  weight: number;
+}
+
+/** TP-23 — capture homework photo(s) into HomeworkItem + HomeworkQueue. */
+export interface CaptureHomeworkCommand {
+  command_type: "CaptureHomework";
+  student_id: string;
+  photo_refs: string[];
+  due_at: string;
+  subject: string;
+  content_item_id?: string | null;
+  parsed?: boolean;
+  source_ref?: string | null;
+}
+
 export type AilosCommand =
   | StartNextActionCommand
   | OpenMistakeCommand
@@ -124,4 +159,7 @@ export type AilosCommand =
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand
   | ApplyEmotionBehaviorCommand
-  | CommitEmotionProposalCommand;
+  | CommitEmotionProposalCommand
+  | CaptureMistakePhotoCommand
+  | ScheduleExamCommand
+  | CaptureHomeworkCommand;

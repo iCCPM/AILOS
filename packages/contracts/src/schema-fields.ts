@@ -200,6 +200,42 @@ export const CONTENT_ITEM_FIELDS = [
   "created_at",
 ] as const;
 
+/** §10 / SCHOOL_CONTEXT SchoolCalendar */
+export const SCHOOL_CALENDAR_FIELDS = ["year", "region", "days"] as const;
+
+export const SCHOOL_CALENDAR_DAY_FIELDS = ["date", "kind", "label"] as const;
+
+/** §10 exam_schedule */
+export const EXAM_SCHEDULE_FIELDS = [
+  "id",
+  "student_id",
+  "exam_type",
+  "at",
+  "subjects",
+  "weight",
+] as const;
+
+/** §10 homework_item (+ queue join fields used by School Context UI). */
+export const HOMEWORK_ITEM_FIELDS = [
+  "id",
+  "student_id",
+  "content_item_id",
+  "photo_refs",
+  "parsed",
+  "due_at",
+  "subject",
+  "source_ref",
+  "status",
+] as const;
+
+/** SCHOOL_CONTEXT HomeworkQueue */
+export const HOMEWORK_QUEUE_FIELDS = [
+  "due_at",
+  "subject",
+  "source_ref",
+  "status",
+] as const;
+
 /** Forbidden gamification / false-mastery columns (T-GM1 + schema bans). */
 export const FORBIDDEN_SCHEMA_KEYS = [
   "points",

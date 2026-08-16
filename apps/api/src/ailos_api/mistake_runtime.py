@@ -177,6 +177,42 @@ class MistakeRuntime:
             "opened": True,
         }
 
+    def capture_mistake_photo(
+        self,
+        *,
+        student_id: UUID,
+        image_ref: str,
+        subject: str | None = None,
+    ) -> dict[str, Any]:
+        """TP-23: create Mistake from uploaded image_ref and run OCR (CI Stub)."""
+        student = load_student_a()
+        if student_id != student.student_id:
+            raise ValueError("unknown student for Phase 1")
+        ref = (image_ref or "").strip()
+        if not ref:
+            raise ValueError("image_ref required")
+        if subject:
+            profile_subjects = set(
+                student.to_profile_dict().get("enabled_subjects") or []
+            )
+            if subject not in profile_subjects:
+                raise ValueError(f"subject {subject!r} not in enabled_subjects")
+        mistake = self.service.create(student=student, image_ref=ref)
+        outcome = self.service.run_ocr(
+            mistake.mistake_id, student=student, image_ref=ref
+        )
+        return {
+            "mistake": _contract_mistake(outcome.mistake.to_dict()),
+            "ocr": {
+                "disputed": outcome.disputed,
+                "confidence": outcome.confidence,
+                "text": outcome.text,
+                "ocr_committed": not outcome.disputed,
+            },
+            "image_ref": ref,
+            "mastery_touched": False,
+        }
+
 
 _RUNTIME: MistakeRuntime | None = None
 

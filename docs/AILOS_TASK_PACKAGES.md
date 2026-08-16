@@ -52,10 +52,11 @@
 |---|---|
 | 今日视图 | （TP-20 已接线 HTTP；pending 清空） |
 | 知识地图 | （TP-11/TP-20 已落地；图谱/mastery/anxiety 已接线；pending 清空） |
-| 错题本 | （TP-17/TP-22 已落地；Mistake OCR/变式同源 + OpenMistake HTTP；pending 清空） |
+| 错题本 | （TP-17/TP-22/TP-23 已落地；Mistake OCR/变式同源 + CaptureMistakePhoto 拍照录入；pending 清空） |
 | Twin 面板 | （TP-10/TP-16/TP-20 已落地；情绪 TP-24 + Twin HTTP 已接线；pending 清空） |
 | 陪伴对话 | （TP-18/TP-19 已接线 HTTP；pending 清空） |
 | 采集控制台 | （TP-26 已接线 HTTP；pending 清空） |
+| 学校日程 | （TP-23 已接线 HTTP：校历/考试/作业拍照 + Planning 学校优先；官方课表同步仅占位；pending 清空） |
 
 **`pending_tps` / 待对接语义（权威）：**
 
@@ -304,12 +305,17 @@
 - **预估：** ~14 文件，28h。
 - **AC：** 低置信不 commit；无间隔复测不 Resolved；Examiner 与变式选题同源（有同源测试）。
 - **Trace：** T-X1, Mistake Engine。
+- **未纳入项收口（TP-22 报验 2026-08-16，owner 裁决）：**
+  1. 拍照录入端到端上传流（`CaptureMistakePhoto` Command + 图片上传管线）→ 并入 TP-23，见 TP-23 交付物增补。
+  2. `variant_question_id` / `ocr_confidence` 持久化列 → TP-25 迁移对齐（维持原报验口径）。
+  3. 真实 PaddleOCR 运行时回归 → **P1 阶段接受 Stub-only**：`AILOS_OCR=paddle` 适配器保留，CI/本机强制 Stub；P1 内不做真机 OCR 回归，本项关闭。
 
 ### TP-23 School Context `[P1 构建]`
 
 - **Objective：** 日历 + 考试日程 + 作业拍照入口；学校优先。
-- **Dep：** TP-02, TP-12, TP-21。
+- **Dep：** TP-02, TP-12, TP-21, TP-22（因下方增补引入，拍照管线落地后接 TP-22 OCR 适配）。
 - **交付物：** exam_schedule、homework_item、Planning 优先级。
+- **交付物增补（TP-22 未纳入项收口，owner 2026-08-16 裁决）：** 拍照入口泛化为作业 + 错题共用管线——新增 `CaptureMistakePhoto` Command 与图片上传管线（contracts 先行，api 落地，web 错题本页「拍照录入」按钮由 UI 占位转为真实入口），上传成功后的图片引用须能进入 TP-22 的 OCR 适配入口（CI 仍强制 Stub OCR）。
 - **预估：** ~10 文件，20h。
 - **AC：** 考试 48h 内系统新课让路。
 - **Trace：** School Context。

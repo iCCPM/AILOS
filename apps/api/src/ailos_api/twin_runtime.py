@@ -31,6 +31,7 @@ from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.planning import (
     allocate_buffers,
     build_plan_items,
+    evaluate_school_priority,
     list_due_cards,
 )
 from ailos_domain.planning.next_action import (
@@ -45,6 +46,7 @@ from ailos_api.knowledge import (
     knowledge_map_query,
     mastery_states_for_twin,
 )
+from ailos_api.school_runtime import get_school_runtime
 
 _TODAY_EXTRAS: dict[str, Any] = {
     "daily_quotes": [
@@ -120,12 +122,18 @@ class TwinRuntime:
 
         windows = self._windows()
         weekly = total_available_minutes(windows)
+        school_rt = get_school_runtime()
+        exam_occupancies = school_rt.exam_occupancies(student.student_id)
+        school_decision = evaluate_school_priority(
+            exam_occupancies, now=self._as_of
+        )
         # Force Forgetting buffer Red (consumption > 2/3) — AC 红缓冲不推无关新课
         buffers = allocate_buffers(
             weekly_available_minutes=weekly,
             forgetting_due_minutes=30,
             planned_mastery={"forgetting": 0.75},
             actual_mastery={"forgetting": 0.48},
+            exam_occupancies=exam_occupancies,
             now=self._as_of,
         )
         due = list_due_cards(self._due_fsrs(), now=self._as_of)
@@ -134,6 +142,8 @@ class TwinRuntime:
             chain,
             buffers,
             due_cards=due,
+            school=school_decision,
+            exam_related_kp_ids=frozenset(),
             include_chain_learn=True,
         )
         decision = project_next_action_decision(

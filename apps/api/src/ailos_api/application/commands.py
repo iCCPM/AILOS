@@ -32,6 +32,9 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "ConfirmDiscoveredSiteSource",
         "ApplyEmotionBehavior",
         "CommitEmotionProposal",
+        "CaptureMistakePhoto",
+        "ScheduleExam",
+        "CaptureHomework",
     }
 )
 
@@ -60,6 +63,21 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "CommitEmotionProposal": frozenset(
         {"command_type", "student_id", "proposal", "behavior_event_ids"}
     ),
+    "CaptureMistakePhoto": frozenset(
+        {"command_type", "student_id", "image_ref"}
+    ),
+    "ScheduleExam": frozenset(
+        {"command_type", "student_id", "exam_type", "at", "subjects", "weight"}
+    ),
+    "CaptureHomework": frozenset(
+        {
+            "command_type",
+            "student_id",
+            "photo_refs",
+            "due_at",
+            "subject",
+        }
+    ),
 }
 
 _DEFERRED = frozenset()
@@ -85,6 +103,12 @@ _EMOTION_COMMANDS = frozenset(
     {
         "ApplyEmotionBehavior",
         "CommitEmotionProposal",
+    }
+)
+_SCHOOL_COMMANDS = frozenset(
+    {
+        "ScheduleExam",
+        "CaptureHomework",
     }
 )
 
@@ -143,6 +167,12 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
     if command_type == "OpenMistake":
         return _dispatch_open_mistake(payload)
 
+    if command_type == "CaptureMistakePhoto":
+        return _dispatch_capture_mistake_photo(payload)
+
+    if command_type in _SCHOOL_COMMANDS:
+        return _dispatch_school(command_type, payload)
+
     if command_type in _CONTENT_COMMANDS:
         return _dispatch_content(command_type, payload)
 
@@ -188,6 +218,100 @@ def _dispatch_open_mistake(payload: Mapping[str, Any]) -> CommandResult:
         detail="mistake_opened",
         payload=opened,
     )
+
+
+def _dispatch_capture_mistake_photo(payload: Mapping[str, Any]) -> CommandResult:
+    """TP-23: CaptureMistakePhoto → create Mistake + OCR (CI Stub)."""
+    from ailos_api.mistake_runtime import get_mistake_runtime
+
+    student_id = UUID(str(payload["student_id"]))
+    image_ref = str(payload["image_ref"]).strip()
+    subject_raw = payload.get("subject")
+    subject = str(subject_raw).strip() if subject_raw else None
+    try:
+        captured = get_mistake_runtime().capture_mistake_photo(
+            student_id=student_id,
+            image_ref=image_ref,
+            subject=subject or None,
+        )
+    except ValueError as exc:
+        raise CommandRejected(str(exc)) from exc
+    return CommandResult(
+        status="ok",
+        command_type="CaptureMistakePhoto",
+        detail="mistake_photo_captured",
+        payload=captured,
+    )
+
+
+def _parse_iso_datetime(raw: object, *, field: str) -> datetime:
+    from datetime import UTC, datetime
+
+    if not isinstance(raw, str) or not raw.strip():
+        raise CommandRejected(f"{field} must be an ISO-8601 string")
+    text = raw.strip().replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError as exc:
+        raise CommandRejected(f"invalid {field}: {raw!r}") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+    return dt
+
+
+def _dispatch_school(command_type: str, payload: Mapping[str, Any]) -> CommandResult:
+    """TP-23: ScheduleExam / CaptureHomework."""
+    from ailos_api.school_runtime import get_school_runtime
+
+    runtime = get_school_runtime()
+    student_id = UUID(str(payload["student_id"]))
+    try:
+        if command_type == "ScheduleExam":
+            subjects_raw = payload.get("subjects")
+            if not isinstance(subjects_raw, list) or not subjects_raw:
+                raise CommandRejected("subjects must be a non-empty list")
+            weight = payload.get("weight")
+            if not isinstance(weight, (int, float)) or isinstance(weight, bool):
+                raise CommandRejected("weight must be a number")
+            result = runtime.schedule_exam(
+                student_id=student_id,
+                exam_type=str(payload["exam_type"]),
+                at=_parse_iso_datetime(payload["at"], field="at"),
+                subjects=[str(s) for s in subjects_raw],
+                weight=float(weight),
+            )
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="exam_scheduled",
+                payload=result,
+            )
+        if command_type == "CaptureHomework":
+            refs_raw = payload.get("photo_refs")
+            if not isinstance(refs_raw, list) or not refs_raw:
+                raise CommandRejected("photo_refs must be a non-empty list")
+            content_raw = payload.get("content_item_id")
+            content_id = UUID(str(content_raw)) if content_raw else None
+            parsed = bool(payload.get("parsed", False))
+            source_ref = payload.get("source_ref")
+            result = runtime.capture_homework(
+                student_id=student_id,
+                photo_refs=[str(r) for r in refs_raw],
+                due_at=_parse_iso_datetime(payload["due_at"], field="due_at"),
+                subject=str(payload["subject"]),
+                content_item_id=content_id,
+                parsed=parsed,
+                source_ref=str(source_ref) if source_ref else None,
+            )
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="homework_captured",
+                payload=result,
+            )
+    except ValueError as exc:
+        raise CommandRejected(str(exc)) from exc
+    raise CommandRejected(f"unhandled school command {command_type}")
 
 
 def _dispatch_emotion(

@@ -279,3 +279,68 @@ export interface ContentItem {
   quality_reviewer: string | null;
   created_at: string;
 }
+
+/** §10 / SCHOOL_CONTEXT — calendar day entry inside SchoolCalendar.days[]. */
+export interface SchoolCalendarDay {
+  date: string;
+  kind: string;
+  label: string | null;
+}
+
+/** §10 school_calendar — SCHOOL_CONTEXT SchoolCalendar. */
+export interface SchoolCalendar {
+  year: number;
+  region: string;
+  days: SchoolCalendarDay[];
+}
+
+/** §10 exam_schedule — SCHOOL_CONTEXT ExamSchedule. */
+export interface ExamSchedule {
+  id: string;
+  student_id: string;
+  exam_type: string;
+  at: string;
+  subjects: string[];
+  weight: number;
+}
+
+/** §10 homework_item — SCHOOL_CONTEXT HomeworkItem (+ queue join fields). */
+export interface HomeworkItem {
+  id: string;
+  student_id: string;
+  content_item_id: string | null;
+  photo_refs: string[];
+  parsed: boolean;
+  due_at: string;
+  subject: string;
+  source_ref: string | null;
+  status: string;
+}
+
+/**
+ * §10 HomeworkQueue read row — SCHOOL_CONTEXT HomeworkQueue.
+ * `source_ref` points at homework_item.id when captured via photo.
+ */
+export interface HomeworkQueueEntry {
+  due_at: string;
+  subject: string;
+  source_ref: string;
+  status: string;
+}
+
+/**
+ * Official ClassSchedule sync — architecture placeholder only (TP-23).
+ * No sync logic in P1.
+ */
+export interface ClassScheduleSyncPlaceholder {
+  status: "architecture_placeholder";
+  message: string;
+}
+
+/** Planning school-priority summary (SCHOOL_CONTEXT §3). */
+export interface SchoolPrioritySummary {
+  exam_within_48h: boolean;
+  nearest_exam_id: string | null;
+  suppress_unrelated_new_lessons: boolean;
+  priority_rank_note: string;
+}

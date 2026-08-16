@@ -3,6 +3,7 @@ import { CompanionPage } from "./pages/CompanionPage";
 import { ContentConsolePage } from "./pages/ContentConsolePage";
 import { KnowledgeMapPage } from "./pages/KnowledgeMapPage";
 import { MistakesPage } from "./pages/MistakesPage";
+import { SchoolPage } from "./pages/SchoolPage";
 import { TodayPage } from "./pages/TodayPage";
 import { TwinPage } from "./pages/TwinPage";
 
@@ -10,6 +11,7 @@ const nav = [
   { to: "/", label: "今日" },
   { to: "/map", label: "知识地图" },
   { to: "/mistakes", label: "错题本" },
+  { to: "/school", label: "学校" },
   { to: "/twin", label: "画像" },
   { to: "/companion", label: "陪伴" },
   { to: "/crawl", label: "采集" },
@@ -41,6 +43,7 @@ export function App() {
           <Route path="/" element={<TodayPage />} />
           <Route path="/map" element={<KnowledgeMapPage />} />
           <Route path="/mistakes" element={<MistakesPage />} />
+          <Route path="/school" element={<SchoolPage />} />
           <Route path="/twin" element={<TwinPage />} />
           <Route path="/companion" element={<CompanionPage />} />
           <Route path="/crawl" element={<ContentConsolePage />} />

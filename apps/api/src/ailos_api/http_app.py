@@ -6,6 +6,7 @@ TP-21/26: Content sources + progress + discovery (采集控制台).
 TP-24: EmotionState query + behavior/hybrid commands (Twin / map anxiety).
 TP-20: Twin panel / Today / Knowledge map queries + StartNextAction (CCPM Next Action).
 TP-22: Mistake book query + OpenMistake (OCR / 错题闭环).
+TP-23: School Context + CaptureMistakePhoto + image upload pipeline.
 """
 
 from __future__ import annotations
@@ -22,8 +23,10 @@ from ailos_api.application.commands import CommandRejected, dispatch_command
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
 from ailos_api.emotion_runtime import get_emotion_service, reset_emotion_service
 from ailos_api.mistake_runtime import get_mistake_runtime, reset_mistake_runtime
+from ailos_api.school_runtime import get_school_runtime, reset_school_runtime
 from ailos_api.tutor_runtime import get_tutor_runtime, reset_tutor_runtime
 from ailos_api.twin_runtime import get_twin_runtime, reset_twin_runtime
+from ailos_api.uploads import store_image_from_payload
 
 
 def create_app() -> FastAPI:
@@ -52,6 +55,12 @@ def create_app() -> FastAPI:
         """MistakeBookQuery — DATABASE_SCHEMA §7 Mistake fields."""
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return get_mistake_runtime().mistake_book_query(sid)
+
+    @app.get("/queries/school-context")
+    def school_context(student_id: str | None = None) -> dict[str, Any]:
+        """SchoolContextQuery — calendar / exam_schedule / homework / priority."""
+        sid = UUID(student_id) if student_id else STUDENT_A_ID
+        return get_school_runtime().school_context_query(sid)
 
     @app.get("/queries/content-sources")
     def content_sources() -> dict[str, Any]:
@@ -100,6 +109,15 @@ def create_app() -> FastAPI:
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return get_twin_runtime().knowledge_map_full_query(sid)
 
+    @app.post("/uploads/images")
+    def upload_image(payload: dict[str, Any]) -> dict[str, Any]:
+        """TP-23: store image (JSON base64); return image_ref for OCR / homework."""
+        try:
+            image_ref = store_image_from_payload(payload)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"image_ref": image_ref}
+
     @app.post("/commands")
     def post_command(payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -136,6 +154,12 @@ def create_app() -> FastAPI:
     def reset_mistake() -> dict[str, str]:
         """Test-only reset of in-memory mistake runtime."""
         reset_mistake_runtime()
+        return {"status": "ok"}
+
+    @app.post("/test/reset-school")
+    def reset_school() -> dict[str, str]:
+        """Test-only reset of in-memory school runtime."""
+        reset_school_runtime()
         return {"status": "ok"}
 
     return app

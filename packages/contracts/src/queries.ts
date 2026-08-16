@@ -4,7 +4,11 @@
  */
 
 import type {
+  ClassScheduleSyncPlaceholder,
   EmotionState,
+  ExamSchedule,
+  HomeworkItem,
+  HomeworkQueueEntry,
   KnowledgeEdge,
   KnowledgePoint,
   KnowledgePointSkill,
@@ -13,6 +17,8 @@ import type {
   MasteryState,
   Mistake,
   NextActionDecision,
+  SchoolCalendar,
+  SchoolPrioritySummary,
   Skill,
   StudentProfile,
   TwinState,
@@ -108,6 +114,20 @@ export interface SiteDiscoveryQuery {
 /** TP-24 EmotionState read — field names match DATABASE_SCHEMA §8 / EmotionState. */
 export interface EmotionStateQuery {
   emotion_state: EmotionState;
+}
+
+/**
+ * TP-23 School Context — calendar + exam_schedule + homework + planning priority.
+ * Official class_schedule sync remains architecture_placeholder.
+ */
+export interface SchoolContextQuery {
+  student_profile: StudentProfile;
+  school_calendar: SchoolCalendar;
+  exam_schedules: ExamSchedule[];
+  homework_items: HomeworkItem[];
+  homework_queue: HomeworkQueueEntry[];
+  planning_priority: SchoolPrioritySummary;
+  class_schedule_sync: ClassScheduleSyncPlaceholder;
 }
 
 /** Data-source annotation required on every page. */

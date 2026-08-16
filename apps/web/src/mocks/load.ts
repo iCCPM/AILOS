@@ -4,19 +4,23 @@ import type {
   KnowledgeMapQuery,
   MistakeBookQuery,
   ParentGoalScoreConfig,
+  SchoolContextQuery,
   TodayExtrasQuery,
   TodayViewQuery,
   TwinPanelQuery,
 } from "@ailos/contracts";
 import companionEvents from "./companion_events.json";
 import emotionState from "./emotion_state.json";
+import examSchedules from "./exam_schedules.json";
 import goalPortraitRaw from "./goal_portrait.json";
+import homeworkItems from "./homework_items.json";
 import knowledgeEdges from "./knowledge_edges.json";
 import knowledgePointSkills from "./knowledge_point_skills.json";
 import knowledgePoints from "./knowledge_points.json";
 import masteryCompetencies from "./mastery_competencies.json";
 import masteryStates from "./mastery_states.json";
 import mistakes from "./mistakes.json";
+import schoolCalendar from "./school_calendar.json";
 import skills from "./skills.json";
 import studentProfile from "./student_profile.json";
 import todayExtras from "./today_extras.json";
@@ -95,16 +99,45 @@ export function loadCompanionChat(): CompanionChatQuery {
   };
 }
 
+export function loadSchoolContext(): SchoolContextQuery {
+  const items = homeworkItems as SchoolContextQuery["homework_items"];
+  return {
+    student_profile: studentProfile,
+    school_calendar: schoolCalendar as SchoolContextQuery["school_calendar"],
+    exam_schedules: examSchedules as SchoolContextQuery["exam_schedules"],
+    homework_items: items,
+    homework_queue: items.map((h) => ({
+      due_at: h.due_at,
+      subject: h.subject,
+      source_ref: h.source_ref ?? h.id,
+      status: h.status,
+    })),
+    planning_priority: {
+      exam_within_48h: false,
+      nearest_exam_id: null,
+      suppress_unrelated_new_lessons: false,
+      priority_rank_note: "no_exam_48h",
+    },
+    class_schedule_sync: {
+      status: "architecture_placeholder",
+      message: "官方课表同步仅架构占位（TP-23）；Phase 1 用手录考试日与作业拍照。",
+    },
+  };
+}
+
 export {
   companionEvents,
   emotionState,
+  examSchedules,
   goalPortraitRaw,
+  homeworkItems,
   knowledgeEdges,
   knowledgePointSkills,
   knowledgePoints,
   masteryCompetencies,
   masteryStates,
   mistakes,
+  schoolCalendar,
   skills,
   studentProfile,
   todayExtras,

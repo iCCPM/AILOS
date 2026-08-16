@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   EMOTION_STATE_FIELDS,
+  EXAM_SCHEDULE_FIELDS,
   FORBIDDEN_SCHEMA_KEYS,
+  HOMEWORK_ITEM_FIELDS,
+  HOMEWORK_QUEUE_FIELDS,
   KNOWLEDGE_EDGE_FIELDS,
   KNOWLEDGE_POINT_FIELDS,
   KNOWLEDGE_POINT_SKILL_FIELDS,
@@ -9,6 +12,8 @@ import {
   MASTERY_COMPETENCY_FIELDS,
   MASTERY_STATE_FIELDS,
   MISTAKE_FIELDS,
+  SCHOOL_CALENDAR_DAY_FIELDS,
+  SCHOOL_CALENDAR_FIELDS,
   SKILL_FIELDS,
   STUDENT_PROFILE_FIELDS,
   TWIN_STATE_FIELDS,
@@ -16,18 +21,22 @@ import {
 import {
   companionEvents,
   emotionState,
+  examSchedules,
   goalPortraitRaw,
+  homeworkItems,
   knowledgeEdges,
   knowledgePointSkills,
   knowledgePoints,
   masteryCompetencies,
   masteryStates,
   mistakes,
+  schoolCalendar,
   skills,
   studentProfile,
   todayExtras,
   twinState,
 } from "../src/mocks/load";
+import { loadSchoolContext } from "../src/mocks/load";
 
 function assertExactKeys(record: Record<string, unknown>, fields: readonly string[]) {
   const keys = Object.keys(record).sort();
@@ -108,6 +117,24 @@ describe("mock keys vs DATABASE_SCHEMA", () => {
     for (const ev of companionEvents) {
       assertExactKeys(ev, LEARNING_EVENT_FIELDS);
     }
+  });
+
+  it("school context mocks match SCHOOL_CONTEXT / §10 fields (TP-23)", () => {
+    assertExactKeys(schoolCalendar as Record<string, unknown>, SCHOOL_CALENDAR_FIELDS);
+    for (const day of schoolCalendar.days) {
+      assertExactKeys(day as Record<string, unknown>, SCHOOL_CALENDAR_DAY_FIELDS);
+    }
+    for (const exam of examSchedules) {
+      assertExactKeys(exam as Record<string, unknown>, EXAM_SCHEDULE_FIELDS);
+    }
+    for (const hw of homeworkItems) {
+      assertExactKeys(hw as Record<string, unknown>, HOMEWORK_ITEM_FIELDS);
+    }
+    const ctx = loadSchoolContext();
+    for (const q of ctx.homework_queue) {
+      assertExactKeys(q as Record<string, unknown>, HOMEWORK_QUEUE_FIELDS);
+    }
+    expect(ctx.class_schedule_sync.status).toBe("architecture_placeholder");
   });
 });
 

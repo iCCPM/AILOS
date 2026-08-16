@@ -36,5 +36,9 @@ Thumbs.db
 .env.*
 !.env.example
 
+# Local upload storage (TP-23)
+apps/api/.uploads/
+.uploads/
+
 # Local family notes (not product source)
 family/

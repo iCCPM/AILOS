@@ -1,4 +1,4 @@
-/** Thin HTTP client for TP-19 companion / tutor + TP-22 mistake + TP-24 emotion + TP-26 content. */
+/** Thin HTTP client for TP-19 companion / tutor + TP-22 mistake + TP-23 school + TP-24 emotion + TP-26 content. */
 
 import type {
   AilosCommand,
@@ -8,6 +8,7 @@ import type {
   EmotionStateQuery,
   KnowledgeMapQuery,
   MistakeBookQuery,
+  SchoolContextQuery,
   SiteDiscoveryQuery,
   TodayViewQuery,
   TwinPanelQuery,
@@ -32,6 +33,14 @@ export async function queryMistakeBook(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`mistake-book ${res.status}`);
   return res.json() as Promise<MistakeBookQuery>;
+}
+
+export async function querySchoolContext(studentId: string) {
+  const url = new URL("/queries/school-context", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`school-context ${res.status}`);
+  return res.json() as Promise<SchoolContextQuery>;
 }
 
 export async function queryEmotionState(studentId: string) {
@@ -84,6 +93,33 @@ export async function querySiteDiscovery() {
   const res = await fetch(new URL("/queries/site-discovery", API_BASE));
   if (!res.ok) throw new Error(`site-discovery ${res.status}`);
   return res.json() as Promise<SiteDiscoveryQuery>;
+}
+
+export async function uploadImage(file: File) {
+  const data_base64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("read image failed"));
+    reader.readAsDataURL(file);
+  });
+  const res = await fetch(new URL("/uploads/images", API_BASE), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      data_base64,
+      filename: file.name,
+      content_type: file.type || "image/jpeg",
+    }),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(detail || `uploads ${res.status}`);
+  }
+  return res.json() as Promise<{ image_ref: string }>;
 }
 
 export async function postCommand(body: AilosCommand) {

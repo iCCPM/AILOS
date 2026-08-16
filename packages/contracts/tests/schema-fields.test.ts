@@ -41,6 +41,27 @@ describe("@ailos/contracts field catalogs", () => {
     expect(MASTERY_COMPETENCY_FIELDS).not.toContain("mastery");
   });
 
+  it("exposes TP-23 school context field catalogs", async () => {
+    const {
+      EXAM_SCHEDULE_FIELDS,
+      HOMEWORK_ITEM_FIELDS,
+      HOMEWORK_QUEUE_FIELDS,
+      SCHOOL_CALENDAR_FIELDS,
+      SCHOOL_CALENDAR_DAY_FIELDS,
+    } = await import("../src/index");
+    expect(EXAM_SCHEDULE_FIELDS).toEqual(
+      expect.arrayContaining(["exam_type", "at", "subjects", "weight"]),
+    );
+    expect(HOMEWORK_ITEM_FIELDS).toEqual(
+      expect.arrayContaining(["photo_refs", "parsed", "content_item_id", "due_at"]),
+    );
+    expect(HOMEWORK_QUEUE_FIELDS).toEqual(
+      expect.arrayContaining(["due_at", "subject", "source_ref", "status"]),
+    );
+    expect(SCHOOL_CALENDAR_FIELDS).toEqual(["year", "region", "days"]);
+    expect(SCHOOL_CALENDAR_DAY_FIELDS).toEqual(["date", "kind", "label"]);
+  });
+
   it("lists gamification bans for T-GM1", () => {
     expect(FORBIDDEN_SCHEMA_KEYS).toEqual(
       expect.arrayContaining(["points", "badges", "checkin", "mastery_percent"]),
