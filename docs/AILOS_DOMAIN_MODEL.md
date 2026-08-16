@@ -129,6 +129,10 @@ Skill（Bloom 及学科能力）是独立维度。一张关联表 `KnowledgePoin
 类型（Constitution 全覆盖）：Prerequisite, Successor, Related, Contains, Transfer, Equivalent, Derived。  
 Successor 可作为 Prerequisite 的反向投影，但存储可只存一种方向 + 推导。OPEN `OD-EDGE-CANONICAL`。
 
+**CrossSubject（跨学科依赖）`[仅架构占位]`：** 连接不同 Subject 的知识点，表示跨科前置/支撑。  
+首个范例（不实现内容）：物理·滑动变阻器电压分析 ←依赖→ 数学·分式恒等变形（`ALG-FRAC` 相关 L4）。  
+Phase 1 **不建**跨学科内容包与派发。
+
 ### 2.6 Skill
 
 | 项 | 内容 |

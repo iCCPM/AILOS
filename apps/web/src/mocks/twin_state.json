@@ -56,8 +56,8 @@
       "knowledge_point_ids": ["ALG-QUAD-L4-disc"],
       "estimated_minutes": 15,
       "plan_item_id": "55555555-5555-4555-8555-555555555501",
-      "title": "先复习「判别式 Δ」",
-      "rationale": "遗忘缓冲偏红，系统把提取练习放在新课之前。"
+      "title": "先复习「判别式」",
+      "rationale": "最近这块有点容易忘，我们先轻轻捡回来，再学新的。"
     }
   },
   "rebuilt_from_event_id": "33333333-3333-4333-8333-333333333310"

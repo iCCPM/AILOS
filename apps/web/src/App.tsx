@@ -9,7 +9,7 @@ const nav = [
   { to: "/", label: "今日" },
   { to: "/map", label: "知识地图" },
   { to: "/mistakes", label: "错题本" },
-  { to: "/twin", label: "Twin" },
+  { to: "/twin", label: "画像" },
   { to: "/companion", label: "陪伴" },
 ];
 
@@ -18,7 +18,7 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <div className="brand-block">
-          <p className="brand">AILOS</p>
+          <p className="brand">Redmancy</p>
           <p className="tagline">温和陪伴，一步一步来</p>
         </div>
         <nav className="nav" aria-label="主导航">

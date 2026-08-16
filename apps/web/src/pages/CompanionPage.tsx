@@ -52,20 +52,21 @@ export function CompanionPage() {
       },
       {
         id: `local-reply-${prev.length + 1}`,
-        speaker: "ailos",
-        text: "收到啦。这只是前端原型回复，真正的编排会在 TP-18/19 接上。你愿意的话，我们还是从今日那一小步开始。",
+        speaker: "redmancy",
+        text: "我听到了。你要是愿意，我们也可以先从今天那一小步里最轻松的部分开始。",
         at: new Date().toISOString(),
       },
     ]);
     setDraft("");
-    setNotice(`已发出命令（仅前端）：${command.command_type}`);
+    setNotice(null);
+    void command;
   }
 
   return (
     <section className="page companion-page">
       <SourceBadge source={source} />
-      <h1>陪伴对话</h1>
-      <p className="lead">可以聊聊卡点；不会催你打卡，也不会用积分推你。</p>
+      <h1>和 Redmancy 聊聊</h1>
+      <p className="lead">卡住了、累了、或者只是想说一句，都可以。</p>
 
       <div className="chat panel">
         {lines.map((line) => (
@@ -87,8 +88,16 @@ export function CompanionPage() {
           id="companion-draft"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="想说什么都可以，慢慢来"
+          placeholder="想说什么都可以"
         />
+        <button
+          type="button"
+          className="btn ghost"
+          title="语音对话即将到来"
+          aria-label="语音对话即将到来"
+        >
+          语音
+        </button>
         <button type="submit" className="btn primary">
           发送
         </button>

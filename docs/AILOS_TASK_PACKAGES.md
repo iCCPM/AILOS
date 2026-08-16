@@ -8,9 +8,9 @@
 
 ---
 
-## 修订后的 TP-00B、TP-00C、TP-00D、TP-01–20
+## 修订后的 TP-00B–00E、TP-01–20
 
-推荐顺序：TP-01 → **TP-00B** → **TP-00C** → **TP-00D** → 其后按各包 Dep。后端实现 Command/Query 时以 TP-00B/00C/00D 契约为准，并把对应 mock 换成真实 API。
+推荐顺序：TP-01 → **TP-00B** → **TP-00C** → **TP-00D** → **TP-00E** → 其后按各包 Dep。后端实现 Command/Query 时以契约为准，并把对应 mock 换成真实 API。
 
 ### TP-01 单体仓库与工程骨架 `[P1 构建]`
 
@@ -89,6 +89,18 @@
 - **AC：** 6 个 L1、53 个 L2 全覆盖；仅 ALG-QUAD 可钻取 L4；无编造节点；无分数缺口。
 - **Tests：** panorama L1/L2 计数与权威清单对照。
 - **Trace：** T-P1, T-G1, PRODUCT_MODEL §7b。
+
+### TP-00E 试用反馈修订包 `[P1 构建]`
+
+- **Objective：** 学生视图全站中文化 + Redmancy 品牌；今日进度/每日一句/周小结；拍照与语音占位；文档固化显示原则。
+- **Rules：** 见 PRODUCT_MODEL §7a；禁止积分徽章签到；色阶无红表掌握不足；分数目标仅存家长配置 mock。
+- **Dep：** TP-00D。
+- **Modules：** `apps/web`、`packages/contracts`、PRODUCT/DOMAIN/KG/GLOSSARY。
+- **交付物：** 中文标签层、今日扩展 mock、陪伴文案重写、文档补丁。
+- **预估：** ~12 文件，10h。
+- **AC：** 学生主文案无英文术语/节点 ID；陪伴无元话术；进度条声明非掌握度；品牌 Redmancy。
+- **Tests：** today_extras + companion 文案静态检查；家长分数字段存在但不进学生渲染断言。
+- **Trace：** T-GM1, PRODUCT_MODEL §7a。
 
 ### TP-02 Identity 与 Student 聚合 `[P1 构建]`
 
@@ -317,6 +329,7 @@
 | TP-00B | `[P1 构建]` | ~24h |
 | TP-00C | `[P1 构建]` | ~8h |
 | TP-00D | `[P1 构建]` | ~6h |
+| TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~318h |
 | TP-21–25 | 见上 | ~100h |
-| 合计粗估 | | ~456h（一人，不含内容生产） |
+| 合计粗估 | | ~466h（一人，不含内容生产） |

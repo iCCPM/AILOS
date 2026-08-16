@@ -4,7 +4,7 @@
     "goal_id": "44444444-4444-4444-8444-444444444401",
     "student_id": "11111111-1111-4111-8111-111111111111",
     "title": "冲刺深圳中学",
-    "success_criteria": "ALG-QUAD 目标 L4 达到考纲目标 Bloom 层级",
+    "success_criteria": "一元二次方程相关技能达到考纲目标能力层级",
     "deadline": "2027-06-15T00:00:00Z",
     "domain_ids": [
       "ALG",
@@ -16,7 +16,7 @@
     ],
     "time_policy_ref": null,
     "target_school": "深圳中学",
-    "reference_cutoff": 585,
+    "reference_cutoff": 603,
     "subject_target_profiles": [
       {
         "subject": "Mathematics",
@@ -581,5 +581,66 @@
       ]
     }
   ],
-  "other_subjects_note": "其他学科随 enabled_subjects 启用后自动出现"
+  "other_subjects_note": "其他学科会在你启用之后自动出现",
+  "parent_score_config": {
+    "target_school": "深圳中学",
+    "total_target": 603,
+    "total_full": 630,
+    "subject_targets": [
+      {
+        "subject": "Chinese",
+        "subject_label_zh": "语文",
+        "target_score": 110,
+        "full_score": 120
+      },
+      {
+        "subject": "Mathematics",
+        "subject_label_zh": "数学",
+        "target_score": 94,
+        "full_score": 100
+      },
+      {
+        "subject": "English",
+        "subject_label_zh": "英语",
+        "target_score": 95,
+        "full_score": 100
+      },
+      {
+        "subject": "Physics",
+        "subject_label_zh": "物理",
+        "target_score": 68,
+        "full_score": 70
+      },
+      {
+        "subject": "Chemistry",
+        "subject_label_zh": "化学",
+        "target_score": 49,
+        "full_score": 50
+      },
+      {
+        "subject": "LabExam",
+        "subject_label_zh": "理化实验",
+        "target_score": 20,
+        "full_score": 20
+      },
+      {
+        "subject": "History",
+        "subject_label_zh": "历史",
+        "target_score": 68,
+        "full_score": 70
+      },
+      {
+        "subject": "Morality",
+        "subject_label_zh": "道法",
+        "target_score": 49,
+        "full_score": 50
+      },
+      {
+        "subject": "PE",
+        "subject_label_zh": "体育",
+        "target_score": 50,
+        "full_score": 50
+      }
+    ]
+  }
 }

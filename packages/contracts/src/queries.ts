@@ -15,12 +15,14 @@ import type {
   TwinState,
 } from "./schema.js";
 import type { GoalPortraitView } from "./goal-portrait.js";
+import type { TodayExtrasQuery } from "./today-extras.js";
 
 export interface TodayViewQuery {
   student_profile: StudentProfile;
   twin_state: TwinState;
   emotion_state: EmotionState;
   next_action: NextActionDecision | null;
+  today_extras: TodayExtrasQuery;
 }
 
 export interface KnowledgeMapQuery {

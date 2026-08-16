@@ -13,14 +13,26 @@ const source: PageDataSource = {
 };
 
 const levelLabel: Record<number, string> = {
-  1: "L1 领域",
-  2: "L2 主题",
-  3: "L3 课时",
-  4: "L4 技能单元",
+  1: "领域",
+  2: "主题",
+  3: "课时",
+  4: "技能单元",
+};
+
+const EDGE_ZH: Record<string, string> = {
+  Contains: "包含",
+  Prerequisite: "先学",
+  Successor: "后继",
+  Related: "相关",
+  Transfer: "迁移",
+  Equivalent: "等价",
+  Derived: "派生",
+  CrossSubject: "跨学科",
 };
 
 export function KnowledgeMapPage() {
   const data = loadKnowledgeMap();
+  const nameById = new Map(data.knowledge_points.map((kp) => [kp.id, kp.name]));
   const bloomById = new Map(
     data.goal_portrait.topics.flatMap((t) =>
       t.cells.map((c) => [c.knowledge_point_id, c] as const),
@@ -32,8 +44,7 @@ export function KnowledgeMapPage() {
       <SourceBadge source={source} />
       <h1>知识地图</h1>
       <p className="lead">
-        按 L1 领域 → L2 主题 → L3 课时 → L4 技能单元看见结构；L4
-        色阶与目标画像相同（已验证最高 Bloom），不是完成打卡。
+        从领域到技能单元一层层看清楚结构；颜色表示已经验证到的能力层级，不是题做了多少。
       </p>
 
       <div className="map-grid">
@@ -51,7 +62,6 @@ export function KnowledgeMapPage() {
                       <li key={kp.id} className="node-item">
                         <button type="button" className={`node-btn bloom-edge tone-${tone}`}>
                           <strong>{kp.name}</strong>
-                          <span className="muted">{kp.id}</span>
                           <span className={`chip tone-${tone}`}>
                             {BLOOM_TONE_LABEL_ZH[tone]}
                             {cell?.lit ? " · 已达标" : ""}
@@ -64,7 +74,6 @@ export function KnowledgeMapPage() {
                     <li key={kp.id} className="node-item">
                       <button type="button" className="node-btn">
                         <strong>{kp.name}</strong>
-                        <span className="muted">{kp.id}</span>
                       </button>
                     </li>
                   );
@@ -76,11 +85,12 @@ export function KnowledgeMapPage() {
       </div>
 
       <div className="panel soft">
-        <h3>关系边（{data.knowledge_edges.length}）</h3>
+        <h3>关系（{data.knowledge_edges.length}）</h3>
         <ul className="edge-list">
           {data.knowledge_edges.map((edge) => (
             <li key={`${edge.from_id}-${edge.to_id}-${edge.type}`}>
-              {edge.from_id} —{edge.type}→ {edge.to_id}
+              {nameById.get(edge.from_id) ?? "节点"} —{EDGE_ZH[edge.type] ?? "关联"}→{" "}
+              {nameById.get(edge.to_id) ?? "节点"}
             </li>
           ))}
         </ul>

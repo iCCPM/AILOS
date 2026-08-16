@@ -19,6 +19,7 @@ import {
   masteryStates,
   mistakes,
   studentProfile,
+  todayExtras,
   twinState,
 } from "../src/mocks/load";
 
@@ -132,8 +133,36 @@ describe("TP-00D panorama layer", () => {
     }
   });
 
-  it("includes gaokao/other-subjects placeholder copy", () => {
-    expect(goalPortraitRaw.other_subjects_note).toContain("enabled_subjects");
+  it("includes other-subjects placeholder copy in Chinese", () => {
+    expect(goalPortraitRaw.other_subjects_note).toContain("其他学科");
+  });
+
+  it("stores parent score config without student gap fields in UI keys", () => {
+    const cfg = goalPortraitRaw.parent_score_config;
+    expect(cfg.target_school).toBe("深圳中学");
+    expect(cfg.total_target).toBe(603);
+    expect(cfg.total_full).toBe(630);
+    expect(cfg.subject_targets).toHaveLength(9);
+    expect(cfg.subject_targets.some((s: { subject_label_zh: string }) => s.subject_label_zh === "数学")).toBe(
+      true,
+    );
+  });
+});
+
+describe("TP-00E trial feedback copy", () => {
+  it("today extras expose progress disclaimer and weekly summary", () => {
+    expect(todayExtras.task_progress.completed).toBe(2);
+    expect(todayExtras.task_progress.total).toBe(4);
+    expect(todayExtras.task_progress.disclaimer_zh).toContain("不是掌握");
+    expect(todayExtras.weekly_summary.newly_lit_skills).toBe(2);
+    expect(todayExtras.daily_quotes.length).toBeGreaterThan(0);
+  });
+
+  it("companion mock avoids meta coaching phrases", () => {
+    const texts = companionEvents.map((e) => String(e.payload.text ?? "")).join(" ");
+    expect(texts.includes("打卡")).toBe(false);
+    expect(texts.includes("催促")).toBe(false);
+    expect(texts.includes("积分")).toBe(false);
   });
 });
 
@@ -151,6 +180,7 @@ describe("T-GM1 no gamification keys", () => {
         masteryStates,
         companionEvents,
         goalPortraitRaw,
+        todayExtras,
       },
       bag,
     );

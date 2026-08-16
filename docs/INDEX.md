@@ -46,9 +46,10 @@
 | 14 Mistake | DOMAIN 实体 + MISTAKE_ENGINE |
 | 15 AI Tutor | AI_ARCHITECTURE 角色 + 能力域 |
 | 内容策略 | CONTENT_ENGINE |
-| 任务拆解 | TASK_PACKAGES（TP-00B–00D、TP-01–25） |
-| 前端契约 | TP-00B/00C/00D → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA / Goal 画像 |
+| 任务拆解 | TASK_PACKAGES（TP-00B–00E、TP-01–25） |
+| 前端契约 | TP-00B–00E → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA / Goal 画像 |
 | 目标画像 | PRODUCT_MODEL §7b；DOMAIN LearningGoal 扩展字段；全景层 TP-00D |
+| 学生显示原则 | PRODUCT_MODEL §7a；品牌 Redmancy（GLOSSARY） |
 
 ---
 

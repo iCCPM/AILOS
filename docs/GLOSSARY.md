@@ -1,17 +1,18 @@
-# AILOS 术语表
+# 术语表
 
 所有 Phase 0 文档必须使用本表中的术语。禁止同义混用。
 
 | 术语 | 定义 | 禁止混用为 |
 |---|---|---|
-| **AILOS** | AI Learning Operating System，AI 原生自适应学习操作系统 | LMS、网课平台、刷题 App |
+| **Redmancy** | 产品对外名称（学生/家长可见品牌） | 用开发代号对外称呼产品 |
+| **AILOS** | 开发代号：AI Learning Operating System；仓库、包名、文档文件名沿用 | 对外品牌名 |
 | **Student** | 学习主体聚合根，拥有目标、计划、证据与掌握状态 | User（User 仅指认证身份） |
 | **Account** | 认证与授权身份，基础设施概念 | Student |
 | **Student Digital Twin** | 学生对学习相关状态的可计算投影，分 Data/Evidence/State/Prediction/Decision 五层 | 用户画像、标签云 |
 | **LearningGoal** | 学生要达成的可验证学习目标（含截止约束） | 课程、班级、打卡 |
 | **LearningObjective** | 目标下可评估的子目标，绑定知识与能力 | 任务 |
 | **KnowledgePoint** | 知识图谱中的节点 | 章节、目录树叶子 |
-| **KnowledgeEdge** | 知识点关系：Prerequisite / Successor / Related / Contains / Transfer / Equivalent / Derived | 父子树 |
+| **KnowledgeEdge** | 知识点关系：Prerequisite / Successor / Related / Contains / Transfer / Equivalent / Derived；另 `[仅架构占位]` CrossSubject（跨学科） | 父子树 |
 | **Skill / Competency** | 独立于知识的能力维度（Bloom：Recall→Create） | 知识点 |
 | **Mastery** | 由证据推导的连续掌握状态 \(0.0\sim1.0\)，含快照与趋势，不是完成率 | 完成、正确率、分数 |
 | **Retrievability** | FSRS 输出的当前可提取概率 | Mastery |

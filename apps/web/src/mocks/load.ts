@@ -3,6 +3,8 @@ import type {
   GoalPortraitView,
   KnowledgeMapQuery,
   MistakeBookQuery,
+  ParentGoalScoreConfig,
+  TodayExtrasQuery,
   TodayViewQuery,
   TwinPanelQuery,
 } from "@ailos/contracts";
@@ -14,6 +16,7 @@ import knowledgePoints from "./knowledge_points.json";
 import masteryStates from "./mastery_states.json";
 import mistakes from "./mistakes.json";
 import studentProfile from "./student_profile.json";
+import todayExtras from "./today_extras.json";
 import twinState from "./twin_state.json";
 
 const goalPortraitFixture = goalPortraitRaw as unknown as {
@@ -23,6 +26,7 @@ const goalPortraitFixture = goalPortraitRaw as unknown as {
   topics: GoalPortraitView["topics"];
   week_trends: GoalPortraitView["week_trends"];
   other_subjects_note: string;
+  parent_score_config: ParentGoalScoreConfig;
 };
 
 function buildGoalPortrait(): GoalPortraitView {
@@ -36,6 +40,7 @@ function buildGoalPortrait(): GoalPortraitView {
     anxiety_threshold: threshold,
     anxiety_softened: anxiety > threshold,
     other_subjects_note: goalPortraitFixture.other_subjects_note,
+    parent_score_config: goalPortraitFixture.parent_score_config,
   };
 }
 
@@ -45,6 +50,7 @@ export function loadTodayView(): TodayViewQuery {
     twin_state: twinState,
     emotion_state: emotionState,
     next_action: twinState.payload.decision,
+    today_extras: todayExtras as TodayExtrasQuery,
   };
 }
 
@@ -91,5 +97,6 @@ export {
   masteryStates,
   mistakes,
   studentProfile,
+  todayExtras,
   twinState,
 };

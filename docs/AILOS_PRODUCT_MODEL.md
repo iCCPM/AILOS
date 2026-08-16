@@ -1,8 +1,9 @@
 # AILOS 产品模型
 
-**Status:** Phase 0 Canonical  
+**Status:** Phase 0 Canonical + Phase 0.6.2 / 试用反馈显示原则  
 **Constitution:** `prompts/PHASE0_PRODUCT_CONSTITUTION.md`  
-**Trace:** Goal First · Knowledge First · Mastery First · Evidence Driven · AI Native · Adaptive · Learning Science Based
+**Trace:** Goal First · Knowledge First · Mastery First · Evidence Driven · AI Native · Adaptive · Learning Science Based  
+**品牌：** 对外 Redmancy；开发代号 AILOS（见 GLOSSARY）
 
 ---
 
@@ -160,6 +161,20 @@ Goal → Constraint Identification → Critical Learning Chain
 | P5 | AI Native | AI 贯穿教、诊、评、伴；但不写内核状态 |
 | P6 | Adaptive | 每次 Evidence 后可触发 Plan Adaptation |
 | P7 | Learning Science Based | 每条机制必须能追溯到理论（见科学蓝图） |
+
+---
+
+## 7a. 学生视图显示原则 `[P1 构建]`
+
+面向学生的界面遵守下列显示纪律（试用反馈固化）：
+
+1. **禁止英文术语、缩写、节点 ID 出现在学生主文案**（如 Recall、ALG-QUAD-L4-disc、Drum、Buffer）。一律使用中文名 + 人话解释；技术 ID / 算法版本仅出现在调试层。
+2. **输入以拍照为主、打字为辅**；语音对话为产品方向（Phase 2 落地，Phase 1 可占位）。
+3. **陪伴文案禁止「解释机制」的元话术**（如「不会催你打卡」「不做催促」），直接以温和语气对话。
+4. **进度条仅表示「今日任务执行事实」**，禁止包装为掌握度或成就。
+5. **每日一句**为温和文案库，可关闭，**不绑定奖励**（禁止积分/徽章/签到挂钩）。
+
+产品对外品牌名：**Redmancy**；开发代号 **AILOS**（仓库/包/文档文件名不变）。见 [GLOSSARY.md](./GLOSSARY.md)。
 
 ---
 

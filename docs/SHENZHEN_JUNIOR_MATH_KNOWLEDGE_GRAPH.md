@@ -172,3 +172,11 @@ Constitution 字段 + `subject`（Mathematics 等）、`stage`、`level`、`cont
 
 L2 覆盖课标领域 + 函数单列 + 中考专题。  
 除 ALG-QUAD 外的 L3/L4：`[仅架构占位]`。
+
+---
+
+## 6. CrossSubject 跨学科边 `[仅架构占位]`
+
+边类型 `CrossSubject`：跨 Subject 的依赖/支撑（与 DOMAIN_MODEL KnowledgeEdge 增补一致）。  
+**首个范例（不建内容）：** 物理·滑动变阻器电压分析 ←依赖→ 数学·分式恒等变形（`ALG-FRAC` 相关 L4）。  
+Phase 1 仅启用 `sz_junior_math`，不建跨学科内容与派发。

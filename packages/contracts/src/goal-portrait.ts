@@ -3,6 +3,8 @@
  * Panorama L1/L2 IDs must match SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md §1–§2.
  */
 
+import type { ParentGoalScoreConfig } from "./today-extras.js";
+
 /** Bloom levels aligned with DATABASE_SCHEMA skill.bloom_level */
 export type BloomLevel =
   | "recall"
@@ -155,6 +157,8 @@ export interface GoalPortraitView {
   /** When true, UI softens to「本周前进方向」(anxiety over threshold). */
   anxiety_softened: boolean;
   anxiety_threshold: number;
-  /** Copy for gaokao / other subjects placeholder. */
+  /** Copy for other subjects placeholder (student-facing Chinese). */
   other_subjects_note: string;
+  /** Parent-only score table; student UI must not render gaps. */
+  parent_score_config?: ParentGoalScoreConfig;
 }

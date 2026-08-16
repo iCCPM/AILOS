@@ -1,6 +1,7 @@
 import type { PageDataSource } from "@ailos/contracts";
 import { GoalPortraitCard } from "../components/GoalPortraitCard";
 import { SourceBadge } from "../components/SourceBadge";
+import { BUFFER_ZH, constraintLabel, kpLabel } from "../labels";
 import { loadTwinPanel } from "../mocks/load";
 
 const source: PageDataSource = {
@@ -24,50 +25,48 @@ export function TwinPage() {
   return (
     <section className="page">
       <SourceBadge source={source} />
-      <h1>Twin 面板</h1>
-      <p className="lead">先看 Drum、缓冲与目标画像；完成率不是主指标。</p>
+      <h1>学习画像</h1>
+      <p className="lead">先看当前重点、学习余量与目标画像；完成多少题不是主指标。</p>
 
       <GoalPortraitCard portrait={data.goal_portrait} />
 
       <div className="twin-grid">
         <div className="panel drum-panel">
-          <p className="eyebrow">当前 Drum</p>
+          <p className="eyebrow">当前重点</p>
           {drum?.is_drum ? (
             <>
-              <h2>{drum.type}</h2>
-              <p>目标技能单元：{drum.target_ref}</p>
-              <dl className="meta-grid">
-                <div>
-                  <dt>score</dt>
-                  <dd>{drum.score.toFixed(2)}</dd>
-                </div>
-                <div>
-                  <dt>algorithm</dt>
-                  <dd>{drum.algorithm_version}</dd>
-                </div>
-              </dl>
+              <h2>当前重点：{constraintLabel(drum.type)}</h2>
+              <p>相关内容：{kpLabel(drum.target_ref)}</p>
+              <p className="muted">优先照顾这块，别被别的练习挤走。</p>
+              <p className="debug-meta">调试 · 约束分 {drum.score.toFixed(2)} · {drum.algorithm_version}</p>
             </>
           ) : (
-            <p>当前无 Drum（可能需要先设定 Goal）。</p>
+            <p>当前还没有明确重点，可能需要先设定目标。</p>
           )}
         </div>
 
         <div className="panel">
-          <h2>学习缓冲</h2>
+          <h2>学习余量</h2>
           <ul className="buffer-list">
-            {buffers.map((b) => (
-              <li key={b.buffer_type} className={`buffer color-${b.color.toLowerCase()}`}>
-                <strong>{b.buffer_type}</strong>
-                <span>{b.color}</span>
-                <span>消耗 {b.consumption_ratio.toFixed(2)}</span>
-              </li>
-            ))}
+            {buffers.map((b) => {
+              const meta = BUFFER_ZH[b.buffer_type];
+              const colorLabel = meta?.colorZh[b.color] ?? b.color;
+              return (
+                <li key={b.buffer_type} className={`buffer color-${b.color.toLowerCase()}`}>
+                  <div>
+                    <strong>{meta?.name ?? "学习余量"}</strong>
+                    <p className="muted tight">{meta?.blurb}</p>
+                  </div>
+                  <span>{colorLabel}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
         <div className="panel">
           <h2>情绪五维</h2>
-          <p className="muted">source = {data.emotion_state.source}（规则写入，非 AI 直写）</p>
+          <p className="muted">由规则根据学习过程估计，不是随便打的心情分。</p>
           <ul className="emotion-list">
             {emotionDims.map(([key, label]) => (
               <li key={key}>
@@ -82,12 +81,13 @@ export function TwinPage() {
         </div>
 
         <div className="panel soft">
-          <h2>L4 技能单元掌握快照</h2>
+          <h2>技能熟悉度（摘要）</h2>
           <ul className="edge-list">
             {data.mastery_states.map((m) => (
               <li key={m.knowledge_point_id}>
-                {m.knowledge_point_id} · p_know {m.p_know.toFixed(2)} · R{" "}
-                {m.retrievability.toFixed(2)} · grain={m.grain}
+                {kpLabel(m.knowledge_point_id)} · 熟悉约{" "}
+                {Math.round(m.p_know * 100)}% · 记得住约{" "}
+                {Math.round(m.retrievability * 100)}%
               </li>
             ))}
           </ul>

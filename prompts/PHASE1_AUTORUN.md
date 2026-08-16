@@ -10,7 +10,7 @@
 
 1. 读 `AGENTS.md` 与 `docs/AILOS_TASK_PACKAGES.md`。
 2. 用 `git log --oneline` 确定已完成的 TP，按 Dep 依赖找到下一个可开工的 TP。
-   推荐序：TP-01 → TP-00B → TP-00C → TP-00D → 其余按 Dep。
+   推荐序：TP-01 → TP-00B → TP-00C → TP-00D → TP-00E → 其余按 Dep。
 3. 读该 TP 的 Objective / Rules / Dep / AC / 交付物 / Trace。
 4. 自主完成：实现 → 测试 → AC 逐条自检 → 更新 TRACEABILITY →
    一个 commit（message：`TP-XX: <简述>`）。
@@ -26,6 +26,7 @@
 | TP-00B 前端 Mock 原型 | 给女儿们看，收集产品反馈 |
 | TP-00C 目标画像 Mock | 覆盖式 Bloom 绿阶与情绪弱化，先对齐产品语言 |
 | TP-00D 目标画像全景层 | L1/L2 全覆盖与钻取交互，对齐图谱权威清单 |
+| TP-00E 试用反馈修订 | 中文化、品牌、输入与陪伴语气，对齐真实试用 |
 | TP-03 事件日志与重放 | 全系统状态之源，错不得 |
 | TP-07 Evidence 管道 | 「完成≠掌握」的执法点 |
 | TP-08/09/10 FSRS/BKT/Mastery | 三引擎一并验收 |

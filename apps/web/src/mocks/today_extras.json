@@ -1,0 +1,17 @@
+{
+  "daily_quotes": [
+    { "id": "q1", "text": "今天不用一次爬完山，走稳这一小步就很好。" },
+    { "id": "q2", "text": "记混了也没关系，我们一起把容易混的地方慢慢分清。" },
+    { "id": "q3", "text": "休息一下也是学习的一部分，回来我们接着。" }
+  ],
+  "task_progress": {
+    "completed": 2,
+    "total": 4,
+    "disclaimer_zh": "这是今日任务的完成情况，不是掌握程度。"
+  },
+  "weekly_summary": {
+    "newly_lit_skills": 2,
+    "mistakes_closed": 1,
+    "next_week_direction_zh": "下周继续轻轻巩固「判别式」，再顺手带一点应用题语感。"
+  }
+}

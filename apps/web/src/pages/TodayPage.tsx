@@ -1,7 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { PageDataSource, StartNextActionCommand } from "@ailos/contracts";
 import { SourceBadge } from "../components/SourceBadge";
+import {
+  constraintLabel,
+  EXAM_ZH,
+  kpLabel,
+  SUBJECT_ZH,
+  taskTypeLabel,
+} from "../labels";
 import { loadTodayView } from "../mocks/load";
 
 const source: PageDataSource = {
@@ -9,10 +16,27 @@ const source: PageDataSource = {
   pending_tps: ["TP-13", "TP-20"],
 };
 
+const QUOTE_HIDDEN_KEY = "redmancy.daily_quote_hidden";
+
 export function TodayPage() {
   const data = loadTodayView();
   const action = data.next_action;
+  const extras = data.today_extras;
   const [notice, setNotice] = useState<string | null>(null);
+  const [quoteHidden, setQuoteHidden] = useState(() => {
+    try {
+      return localStorage.getItem(QUOTE_HIDDEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const quote = useMemo(() => {
+    const list = extras.daily_quotes;
+    if (!list.length) return null;
+    const day = new Date().getDate();
+    return list[day % list.length];
+  }, [extras.daily_quotes]);
 
   function onStart() {
     const command: StartNextActionCommand = {
@@ -20,17 +44,65 @@ export function TodayPage() {
       student_id: data.student_profile.student_id,
       plan_item_id: action?.plan_item_id ?? null,
     };
-    setNotice(`已发出命令（仅前端）：${command.command_type}，尚未接后端。`);
+    setNotice(`已记下「开始这一步」（原型）。`);
+    void command;
   }
+
+  function hideQuote() {
+    setQuoteHidden(true);
+    try {
+      localStorage.setItem(QUOTE_HIDDEN_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const progressPct = Math.round(
+    (extras.task_progress.completed / Math.max(extras.task_progress.total, 1)) * 100,
+  );
+  const drumType = data.twin_state.payload.constraint?.type;
+  const subjects = data.student_profile.enabled_subjects
+    .map((s) => SUBJECT_ZH[s] ?? "学科")
+    .join("、");
 
   return (
     <section className="page">
       <SourceBadge source={source} />
-      <h1>今日视图</h1>
-      <p className="lead">不着急刷完，先做系统认为最值得的下一步。</p>
+      <h1>今日</h1>
+      <p className="lead">不着急一次做完，先走好系统觉得最值得的下一步。</p>
+
+      <div className="actions primary-row">
+        <button type="button" className="btn primary">
+          拍照录入
+        </button>
+        <span className="muted">拍照为主，打字为辅</span>
+      </div>
+
+      {!quoteHidden && quote ? (
+        <div className="panel soft quote-card">
+          <div className="portrait-topic-head">
+            <strong>每日一句</strong>
+            <button type="button" className="btn ghost tiny" onClick={hideQuote}>
+              关闭
+            </button>
+          </div>
+          <p>{quote.text}</p>
+        </div>
+      ) : null}
+
+      <div className="panel soft">
+        <h3>今日任务</h3>
+        <p>
+          今日任务 {extras.task_progress.completed}/{extras.task_progress.total}
+        </p>
+        <div className="progress-track" aria-label="今日任务进度">
+          <i style={{ width: `${progressPct}%` }} />
+        </div>
+        <p className="muted">{extras.task_progress.disclaimer_zh}</p>
+      </div>
 
       <div className="panel hero-panel">
-        <p className="eyebrow">Next Action</p>
+        <p className="eyebrow">下一步</p>
         {action ? (
           <>
             <h2>{action.title}</h2>
@@ -38,15 +110,15 @@ export function TodayPage() {
             <dl className="meta-grid">
               <div>
                 <dt>类型</dt>
-                <dd>{action.type}</dd>
+                <dd>{taskTypeLabel(action.type)}</dd>
               </div>
               <div>
                 <dt>预计</dt>
                 <dd>{action.estimated_minutes} 分钟</dd>
               </div>
               <div>
-                <dt>技能单元</dt>
-                <dd>{action.knowledge_point_ids.join("、")}</dd>
+                <dt>内容</dt>
+                <dd>{action.knowledge_point_ids.map(kpLabel).join("、")}</dd>
               </div>
             </dl>
             <div className="actions">
@@ -65,14 +137,22 @@ export function TodayPage() {
       </div>
 
       <div className="panel soft">
-        <h3>此刻状态（摘要）</h3>
+        <h3>每周学习小结</h3>
+        <ul className="edge-list">
+          <li>本周点亮 {extras.weekly_summary.newly_lit_skills} 个技能单元</li>
+          <li>错题闭环 {extras.weekly_summary.mistakes_closed} 道</li>
+          <li>下周方向：{extras.weekly_summary.next_week_direction_zh}</li>
+        </ul>
+      </div>
+
+      <div className="panel soft">
+        <h3>此刻状态</h3>
         <p>
-          Drum：{data.twin_state.payload.constraint?.type ?? "无"} · 情绪投入{" "}
+          当前重点：{drumType ? constraintLabel(drumType) : "暂无"} · 投入感觉{" "}
           {Math.round(data.emotion_state.engagement * 100)}%
         </p>
         <p className="muted">
-          启用学科：{data.student_profile.enabled_subjects.join("、")} · 目标考试{" "}
-          {data.student_profile.target_exam}
+          正在学：{subjects} · {EXAM_ZH[data.student_profile.target_exam] ?? "目标考试"}
         </p>
       </div>
     </section>

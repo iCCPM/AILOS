@@ -10,8 +10,8 @@
     "schema_version": "learning_event:v1",
     "payload": {
       "role": "companion",
-      "speaker": "ailos",
-      "text": "今天先不用赶进度。遗忘缓冲有点红，我们一起把「判别式」轻轻捡回来就好。"
+      "speaker": "redmancy",
+      "text": "我在呢。今天要是有点累，我们也可以先只看「判别式」里最容易混的那一点。"
     },
     "content_refs": null,
     "causation_id": null,
@@ -29,7 +29,7 @@
     "payload": {
       "role": "student",
       "speaker": "student",
-      "text": "好，那我怕又记混公式怎么办？"
+      "text": "我总把公式里的符号记反，有点烦。"
     },
     "content_refs": null,
     "causation_id": null,
@@ -46,8 +46,8 @@
     "schema_version": "learning_event:v1",
     "payload": {
       "role": "companion",
-      "speaker": "ailos",
-      "text": "记混很常见。我们可以先只看 Δ 的符号，做两道轻轻的提取题，不做催促。"
+      "speaker": "redmancy",
+      "text": "嗯，这很常见。我们先一起看符号该往哪边，做两道小小的题感受一下就好。"
     },
     "content_refs": null,
     "causation_id": null,

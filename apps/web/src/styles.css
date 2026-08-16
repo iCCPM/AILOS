@@ -352,7 +352,7 @@ body {
 .composer {
   margin-top: 0.9rem;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   gap: 0.55rem;
 }
 
@@ -660,4 +660,63 @@ body {
   background: rgba(255, 255, 255, 0.55);
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.primary-row {
+  margin-bottom: 0.9rem;
+  align-items: center;
+}
+
+.btn.tiny {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.progress-track {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(28, 47, 41, 0.08);
+  overflow: hidden;
+  margin: 0.45rem 0;
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6ea894, var(--accent));
+}
+
+.quote-card p {
+  margin: 0.35rem 0 0;
+}
+
+.debug-meta {
+  margin: 0.65rem 0 0;
+  font-size: 0.72rem;
+  color: rgba(28, 47, 41, 0.45);
+}
+
+.muted.tight {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+}
+
+.buffer {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+
+.domain-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  margin-bottom: 0.45rem;
 }
