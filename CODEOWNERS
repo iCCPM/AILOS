@@ -1,0 +1,11 @@
+# T-W1: Web 不得直接拥有领域内核变更权
+/packages/domain/ @ailos-maintainers
+/apps/api/ @ailos-maintainers
+/apps/web/ @ailos-maintainers
+
+# 强耦合文档：同轮修改，禁止跨批次拆开
+/docs/AILOS_DOMAIN_MODEL.md @ailos-maintainers
+/docs/AILOS_EVENT_MODEL.md @ailos-maintainers
+/docs/AILOS_DATABASE_SCHEMA.md @ailos-maintainers
+/docs/AILOS_STATE_MACHINES.md @ailos-maintainers
+/docs/TRACEABILITY.md @ailos-maintainers

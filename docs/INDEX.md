@@ -4,7 +4,7 @@
 + [CONSTITUTION_AMENDMENT_001.md](../prompts/CONSTITUTION_AMENDMENT_001.md)  
 + [CONSTITUTION_AMENDMENT_002.md](../prompts/CONSTITUTION_AMENDMENT_002.md)（现行范围读法）
 
-**当前阶段：PHASE 0.6 Architecture Freeze v2。禁止编码。**
+**当前阶段：PHASE 1 施工中。** Architecture Freeze v2 已生效；任务包权威见 [AILOS_TASK_PACKAGES.md](./AILOS_TASK_PACKAGES.md)。
 
 ---
 
@@ -22,7 +22,7 @@
 10. [SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md](./SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md) — L1/L2 + L3/L4 规范
 11. [SHENZHEN_JUNIOR_MATH_DEPENDENCY_GRAPH.md](./SHENZHEN_JUNIOR_MATH_DEPENDENCY_GRAPH.md)
 12. [AILOS_DATABASE_SCHEMA.md](./AILOS_DATABASE_SCHEMA.md)
-13. [AILOS_TASK_PACKAGES.md](./AILOS_TASK_PACKAGES.md)
+13. [AILOS_TASK_PACKAGES.md](./AILOS_TASK_PACKAGES.md) — 含 **TP-00B** 前端契约与 Mock 原型
 14. [PHASE0_6_RE_AUDIT_REPORT.md](./PHASE0_6_RE_AUDIT_REPORT.md)
 
 仍有效底座：Learning Science、Data/Evidence/State、Deterministic Boundary、AI Architecture、Domain、Bounded Contexts、Event、State Machines、Buffer、Waste、Quality、Adaptive、GLOSSARY、TRACEABILITY。
@@ -46,10 +46,12 @@
 | 14 Mistake | DOMAIN 实体 + MISTAKE_ENGINE |
 | 15 AI Tutor | AI_ARCHITECTURE 角色 + 能力域 |
 | 内容策略 | CONTENT_ENGINE |
-| 任务拆解 | TASK_PACKAGES |
+| 任务拆解 | TASK_PACKAGES（TP-00B、TP-01–25） |
+| 前端契约 | TP-00B → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA |
 
 ---
 
 ## 3. 仓库现状
 
-Greenfield（无业务代码）。Architecture Freeze v2 已写入文档。
+单体仓库骨架（TP-01）：`apps/api`（Python）、`apps/web`（TypeScript）、`packages/domain`（Python）+ CI。  
+边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。

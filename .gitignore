@@ -1,2 +1,37 @@
+# Archives
 ailos0.zip
 ailos0.5.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg
+
+# Node / web
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+npm-debug.log*
+.pnpm-store/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+!.env.example

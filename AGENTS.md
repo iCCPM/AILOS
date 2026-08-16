@@ -10,7 +10,8 @@
 ## 1. 当前阶段
 
 **PHASE 1 施工中。** Architecture Freeze v2 已批准生效（Amendment 002）。
-任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-01–25，含 Dep / AC / 预估）。
+任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-00B、TP-01–25，含 Dep / AC / 预估）。
+推荐开工序：TP-01 → TP-00B → 其余按 Dep。前端契约在 `packages/contracts`（由 TP-00B 建立）。
 
 ## 2. 永久铁律（违反即返工，无例外）
 
@@ -80,4 +81,5 @@
 2. 读 `docs/INDEX.md` 确认现行文档地图。
 3. 读当前 TP 的 Objective / Rules / Dep / AC / 交付物。
 4. 确认 Dep 所列 TP 已全部完成（git log 中有对应 commit）。
-5. 才开始写代码。
+5. **后端 TP 落地时必须把对应 mock 替换为真实 API，并在该 TP 的完成报告中说明**（对照 TP-00B 页面→待对接表与 `packages/contracts`）。禁止另起一套字段名。
+6. 才开始写代码。
