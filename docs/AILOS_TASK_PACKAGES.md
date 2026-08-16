@@ -495,6 +495,22 @@
 - **AC：** 非法值被后端拒绝（api 测试）；四字段无自由文本输入（web vitest）；存量合法值回显正确。
 - **Trace：** T-P5。
 
+### TP-37 启动重放与配置水合 `[P1 构建]`（owner 2026-08-17 裁决——坑排查收口，最高优先）
+
+- **Objective：** API 重启不丢状态——事件重放重建领域投影 + 全部设置从 DB 水合。**这是真实试用的前置硬门槛**（否则女儿每次重启都从零开始）。
+- **背景（坑排查实证）：**
+  1. `lifespan` 只做迁移 + 爬取环，**无事件重放**：PostgresEventStore 只追加不重放，运行时无任何启动重建/按需读投影路径——重启后错题、掌握度、会话、陪伴历史全部清零。
+  2. 配置"只写不读"：`student_profile` / `planning_policy` / `crawl_policy` / `idle_windows` / `site_source` 有 persist 无 load（仅 model_route 有 hydrate）——重启丢全部配置。
+  3. CORS `allow_origins=["*"]` + `allow_credentials=True` 为无效组合，VPS 部署隐患。
+- **Dep：** TP-25, TP-28。
+- **交付物：**
+  1. lifespan bootstrap：dsn 存在时从 PostgresEventStore 全量 replay，重建各 runtime 内存投影（mistake / twin / planning / tutor / content / school）；重放确定性——重启前后同一 Query 结果一致。
+  2. 设置水合：上述五类配置启动时从 DB 加载（沿用 `load_model_routes_into` 模式），无记录则用默认；水合失败显式日志。
+  3. CORS 白名单化：`AILOS_CORS_ORIGINS` env（默认 `http://localhost:5173,http://localhost:5174`），与 credentials 合法组合。
+- **预估：** ~6 文件，12h。
+- **AC：** 重启一致性测试（写事件 → 重建 runtime → 查询结果一致）；五类设置重启后保持（测试）；非白名单来源 CORS 被拒（测试）；既有全套件不回归。
+- **Trace：** T-P5, DATABASE_SCHEMA §1。
+
 ---
 
 ## 汇总
@@ -506,8 +522,8 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–36 | 见上 | ~250h |
-| 合计粗估 | | ~620h（一人，不含内容生产） |
+| TP-21–37 | 见上 | ~262h |
+| 合计粗估 | | ~632h（一人，不含内容生产） |
 
 ---
 
