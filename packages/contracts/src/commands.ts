@@ -94,6 +94,12 @@ export interface ConfirmDiscoveredSiteSourceCommand {
   notes?: string | null;
 }
 
+/** TP-27 — enable/disable in-process asyncio crawl loop (console). */
+export interface SetCrawlSchedulerEnabledCommand {
+  command_type: "SetCrawlSchedulerEnabled";
+  enabled: boolean;
+}
+
 /** TP-24 — deterministic behavior → emotion_state (rule writer). */
 export interface ApplyEmotionBehaviorCommand {
   command_type: "ApplyEmotionBehavior";
@@ -158,6 +164,7 @@ export type AilosCommand =
   | UpdateCrawlPolicyCommand
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand
+  | SetCrawlSchedulerEnabledCommand
   | ApplyEmotionBehaviorCommand
   | CommitEmotionProposalCommand
   | CaptureMistakePhotoCommand

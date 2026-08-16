@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import type {
   AddSiteSourceCommand,
   ConfirmDiscoveredSiteSourceCommand,
   ContentProgressQuery,
   ContentSourcesQuery,
+  CrawlSchedulerStatus,
   DiscoverSiteSourcesCommand,
   CrawlIdleWindow,
   CrawlPolicy,
   DiscoveredSiteCandidate,
+  IngestContentPasteCommand,
   PageDataSource,
   RemoveSiteSourceCommand,
+  SetCrawlSchedulerEnabledCommand,
   SiteDiscoveryQuery,
   SiteSource,
 } from "@ailos/contracts";
@@ -17,11 +21,12 @@ import {
   postCommand,
   queryContentProgress,
   queryContentSources,
+  queryCrawlScheduler,
   querySiteDiscovery,
 } from "../api/client";
 import { SourceBadge } from "../components/SourceBadge";
 
-/** TP-26 Content 采集控制台 — domain + HTTP wired; no pending content TPs. */
+/** TP-26/27 Content 采集控制台 — domain + HTTP wired; no pending content TPs. */
 const source: PageDataSource = {
   mode: "api",
   pending_tps: [],
@@ -144,10 +149,22 @@ export function ContentConsolePage() {
     candidates: [],
     provider: "stub",
   });
+  const [scheduler, setScheduler] = useState<CrawlSchedulerStatus>({
+    enabled: false,
+    last_started_at: null,
+    last_finished_at: null,
+    last_status: "idle",
+    last_fetch_count: 0,
+    last_ingest_count: 0,
+    last_error: null,
+    tick_seconds: 30,
+  });
   const [name, setName] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [notes, setNotes] = useState("");
   const [discoverQuery, setDiscoverQuery] = useState("初中数学公开题");
+  const [pasteText, setPasteText] = useState("");
+  const [pasteUrl, setPasteUrl] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [apiLive, setApiLive] = useState(false);
   const [drafts, setDrafts] = useState<LocalDraft[]>(() => loadDrafts());
@@ -159,14 +176,16 @@ export function ContentConsolePage() {
   );
 
   async function refreshAll() {
-    const [src, prog, disc] = await Promise.all([
+    const [src, prog, disc, sched] = await Promise.all([
       queryContentSources(),
       queryContentProgress(40),
       querySiteDiscovery(),
+      queryCrawlScheduler(),
     ]);
     setSources(src);
     setProgress(prog);
     setDiscovery(disc);
+    setScheduler(sched.scheduler);
     setApiLive(true);
     setNotice(null);
   }
@@ -287,6 +306,49 @@ export function ContentConsolePage() {
       setNotice(`已确认并注册：${candidate.name}`);
     } catch (err) {
       setNotice(`确认失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onToggleScheduler() {
+    const command: SetCrawlSchedulerEnabledCommand = {
+      command_type: "SetCrawlSchedulerEnabled",
+      enabled: !scheduler.enabled,
+    };
+    if (!apiLive) {
+      setNotice("API 不可达，无法切换调度环。");
+      return;
+    }
+    try {
+      await postCommand(command);
+      await refreshAll();
+      setNotice(scheduler.enabled ? "已停止自动采集。" : "已启动自动采集。");
+    } catch (err) {
+      setNotice(`调度切换失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onPasteIngest(event: FormEvent) {
+    event.preventDefault();
+    const text = pasteText.trim();
+    if (!text) return;
+    const command: IngestContentPasteCommand = {
+      command_type: "IngestContentPaste",
+      text,
+      source_url: pasteUrl.trim() || null,
+      source_layer: "internet",
+    };
+    if (!apiLive) {
+      setNotice("API 不可达，无法粘贴入库。");
+      return;
+    }
+    try {
+      await postCommand(command);
+      setPasteText("");
+      setPasteUrl("");
+      await refreshAll();
+      setNotice("已粘贴入库（ingested，未 Review 不可选题）。");
+    } catch (err) {
+      setNotice(`粘贴入库失败：${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -419,7 +481,41 @@ export function ContentConsolePage() {
       </div>
 
       <section className="panel soft">
+        <h2>自动采集调度</h2>
+        <dl className="meta-grid">
+          <div>
+            <dt>调度环</dt>
+            <dd>{scheduler.enabled ? "运行中" : "已停止"}</dd>
+          </div>
+          <div>
+            <dt>最近状态</dt>
+            <dd>{scheduler.last_status}</dd>
+          </div>
+          <div>
+            <dt>最近抓取 / 入库</dt>
+            <dd>
+              {scheduler.last_fetch_count} / {scheduler.last_ingest_count}
+            </dd>
+          </div>
+          <div>
+            <dt>最近结束</dt>
+            <dd>{scheduler.last_finished_at ?? "—"}</dd>
+          </div>
+        </dl>
+        {scheduler.last_error ? <p className="muted">错误：{scheduler.last_error}</p> : null}
+        <button type="button" className="btn primary" onClick={() => void onToggleScheduler()}>
+          {scheduler.enabled ? "停止自动采集" : "启动自动采集"}
+        </button>
+        <p className="muted">仅在配置的空闲窗内调用 run_once；窗外不发起抓取。</p>
+      </section>
+
+      <section className="panel soft">
         <h2>采集计划</h2>
+        <p className="muted">
+          crawl_policy 只读展示。
+          <Link to="/settings">前往设置中心编辑</Link>
+          （TP-28；策略编辑单一入口）。
+        </p>
         <dl className="meta-grid">
           <div>
             <dt>max_concurrent</dt>
@@ -448,6 +544,33 @@ export function ContentConsolePage() {
         <p className="muted">下次窗口倒计时：{countdown}</p>
       </section>
 
+      <section className="panel">
+        <h2>粘贴入库</h2>
+        <p className="muted">接 IngestContentPaste；入库后停在 ingested，未 Review 不可选题。</p>
+        <form className="crawl-form" onSubmit={onPasteIngest}>
+          <label>
+            正文
+            <textarea
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              rows={5}
+              required
+            />
+          </label>
+          <label>
+            来源 URL（可选）
+            <input
+              value={pasteUrl}
+              onChange={(e) => setPasteUrl(e.target.value)}
+              placeholder="https://…"
+            />
+          </label>
+          <button type="submit" className="btn primary">
+            粘贴入库
+          </button>
+        </form>
+      </section>
+
       <section className="panel soft">
         <h2>采集进度</h2>
         <div className="crawl-dist-grid">
@@ -464,6 +587,11 @@ export function ContentConsolePage() {
               <li key={log.id}>
                 <span className="chip">{log.status}</span>
                 <span>{log.url}</span>
+                <span className="muted">
+                  {log.content_item_id
+                    ? `item=${log.content_item_id.slice(0, 8)}…`
+                    : "item=—"}
+                </span>
                 <span className="muted">{log.started_at}</span>
               </li>
             ))}

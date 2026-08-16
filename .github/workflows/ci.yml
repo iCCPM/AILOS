@@ -28,6 +28,8 @@ jobs:
       # HTTP / unit runtimes stay on memory; persistence tests opt into postgres.
       AILOS_EVENT_STORE: memory
       AILOS_CONTENT_FETCHER: stub
+      AILOS_CONTENT_SEARCH: stub
+      AILOS_CRAWL_LOOP: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

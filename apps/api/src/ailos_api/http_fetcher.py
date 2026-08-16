@@ -1,7 +1,8 @@
-"""Runtime httpx ContentFetcher + stdlib HTML body extraction (TP-26).
+"""Runtime httpx ContentFetcher + stdlib HTML body extraction (TP-26/27).
 
 CI must not import this path — tests force StubFetcher / recorded fixtures via
 ``AILOS_CONTENT_FETCHER=stub``. No unapproved scraping libraries.
+Politeness: crawl_policy intervals (caller) + robots.txt check before GET.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from collections.abc import Sequence
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 
 import httpx
 from ailos_domain.content.ports import FetchResult
@@ -68,7 +70,6 @@ def extract_same_origin_links(html: str, base_url: str) -> tuple[str, ...]:
             continue
         if parsed.netloc != base.netloc:
             continue
-        # Drop fragments
         clean = parsed._replace(fragment="").geturl()
         if clean in seen or clean.rstrip("/") == base_url.rstrip("/"):
             continue
@@ -77,8 +78,12 @@ def extract_same_origin_links(html: str, base_url: str) -> tuple[str, ...]:
     return tuple(out)
 
 
+class RobotsDisallowed(RuntimeError):
+    """Raised when robots.txt disallows the requested path."""
+
+
 class HttpxContentFetcher:
-    """Live open-page fetcher — respects caller-side crawl_policy throttling."""
+    """Live open-page fetcher — respects crawl_policy throttling + robots.txt."""
 
     def __init__(
         self,
@@ -86,8 +91,12 @@ class HttpxContentFetcher:
         timeout: float = 20.0,
         client: httpx.Client | None = None,
         user_agent: str = "AILOS-ContentFetcher/1.0 (family-local)",
+        respect_robots: bool = True,
     ) -> None:
         self._owns_client = client is None
+        self._user_agent = user_agent
+        self._respect_robots = respect_robots
+        self._robots_cache: dict[str, RobotFileParser] = {}
         self._client = client or httpx.Client(
             timeout=timeout,
             follow_redirects=True,
@@ -98,7 +107,29 @@ class HttpxContentFetcher:
         if self._owns_client:
             self._client.close()
 
+    def _robots_allows(self, url: str) -> bool:
+        if not self._respect_robots:
+            return True
+        parsed = urlparse(url)
+        origin = f"{parsed.scheme}://{parsed.netloc}"
+        rp = self._robots_cache.get(origin)
+        if rp is None:
+            rp = RobotFileParser()
+            robots_url = urljoin(origin + "/", "robots.txt")
+            try:
+                res = self._client.get(robots_url)
+                if res.status_code >= 400:
+                    rp.parse([])
+                else:
+                    rp.parse(res.text.splitlines())
+            except Exception:  # noqa: BLE001
+                rp.parse([])
+            self._robots_cache[origin] = rp
+        return bool(rp.can_fetch(self._user_agent, url))
+
     def fetch(self, url: str) -> FetchResult:
+        if not self._robots_allows(url):
+            raise RobotsDisallowed(f"robots.txt disallows {url}")
         res = self._client.get(url)
         ctype = res.headers.get("content-type", "text/plain")
         raw = res.text
@@ -116,6 +147,8 @@ class HttpxContentFetcher:
         )
 
     def list_candidate_urls(self, base_url: str) -> Sequence[str]:
+        if not self._robots_allows(base_url):
+            return ()
         res = self._client.get(base_url)
         ctype = res.headers.get("content-type", "")
         if "html" not in ctype.lower() and "<html" not in res.text[:200].lower():

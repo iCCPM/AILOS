@@ -5,6 +5,7 @@ import type {
   CompanionChatQuery,
   ContentProgressQuery,
   ContentSourcesQuery,
+  CrawlSchedulerQuery,
   EmotionStateQuery,
   KnowledgeMapQuery,
   MistakeBookQuery,
@@ -93,6 +94,12 @@ export async function querySiteDiscovery() {
   const res = await fetch(new URL("/queries/site-discovery", API_BASE));
   if (!res.ok) throw new Error(`site-discovery ${res.status}`);
   return res.json() as Promise<SiteDiscoveryQuery>;
+}
+
+export async function queryCrawlScheduler() {
+  const res = await fetch(new URL("/queries/crawl-scheduler", API_BASE));
+  if (!res.ok) throw new Error(`crawl-scheduler ${res.status}`);
+  return res.json() as Promise<CrawlSchedulerQuery>;
 }
 
 export async function uploadImage(file: File) {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -26,6 +26,7 @@ from ailos_domain.content.ports import ContentFetcher
 from ailos_domain.content.progress import build_content_progress
 from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
 from ailos_domain.content.scheduler import (
+    CrawlFetchLogEntry,
     CrawlScheduler,
     IdleWindow,
     default_idle_windows,
@@ -51,6 +52,11 @@ class ContentEngine:
     search_provider: SiteSearchProvider | None = None
     # True for runtime httpx; CI leaves False (StubFetcher + recorded fixtures).
     live_throttle: bool = False
+    # TP-27: optional sink to persist crawl_fetch_log (+ site_source) to Postgres.
+    on_site_source_changed: Callable[[SiteSource], None] | None = None
+    on_fetch_logs_changed: (
+        Callable[[tuple[CrawlFetchLogEntry, ...]], None] | None
+    ) = None
 
     def __post_init__(self) -> None:
         self.pipeline = ContentPipeline(
@@ -82,9 +88,12 @@ class ContentEngine:
         enabled: bool = True,
         notes: str | None = None,
     ) -> SiteSource:
-        return self.registry.add(
+        src = self.registry.add(
             name=name, base_url=base_url, enabled=enabled, notes=notes
         )
+        if self.on_site_source_changed is not None:
+            self.on_site_source_changed(src)
+        return src
 
     def remove_site_source(self, source_id: UUID) -> None:
         self.registry.remove(source_id)
@@ -122,7 +131,7 @@ class ContentEngine:
     ) -> SiteSource:
         """Move a discovery candidate into the registry (explicit confirm)."""
         hit = self.discovery.pop(discovery_id)
-        return self.registry.add(
+        return self.add_site_source(
             name=hit.name,
             base_url=hit.base_url,
             enabled=enabled,
@@ -203,6 +212,10 @@ class ContentEngine:
                 site_source_id=site_id,
                 created_at=now,
             )
+            # TP-27: crawl_fetch_log.content_item_id backfill (log → Item).
+            self.scheduler.backfill_content_item_id(
+                url=page.url, content_item_id=item.id
+            )
             tagging = None
             if tagging_for_url and page.url in tagging_for_url:
                 tagging = tagging_for_url[page.url]
@@ -211,6 +224,8 @@ class ContentEngine:
             if tagging is not None:
                 item, _q = self.pipeline.run_to_publish(item.id, tagging)
             created.append(item)
+        if self.on_fetch_logs_changed is not None:
+            self.on_fetch_logs_changed(tuple(self.scheduler.fetch_log))
         return created
 
     def select_item(

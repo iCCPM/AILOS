@@ -36,12 +36,18 @@ from ailos_api.uploads import store_image_from_payload
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Apply pending SQL migrations when a database URL is configured."""
+    """Apply pending SQL migrations; start TP-27 crawl loop when enabled."""
     dsn = database_url()
     skip = os.environ.get("AILOS_SKIP_MIGRATE", "").strip() in {"1", "true", "yes"}
     if dsn and not skip:
         apply_migrations(dsn)
-    yield
+    from ailos_api.crawl_loop import start_crawl_loop, stop_crawl_loop
+
+    start_crawl_loop()
+    try:
+        yield
+    finally:
+        await stop_crawl_loop()
 
 
 def create_app() -> FastAPI:
@@ -97,6 +103,13 @@ def create_app() -> FastAPI:
     def site_discovery() -> dict[str, Any]:
         """SiteDiscoveryQuery — discovery buffer only (not site_source)."""
         return get_content_engine().site_discovery_query()
+
+    @app.get("/queries/crawl-scheduler")
+    def crawl_scheduler() -> dict[str, Any]:
+        """CrawlSchedulerQuery — TP-27 asyncio loop status for console."""
+        from ailos_api.crawl_loop import get_crawl_loop_state
+
+        return {"scheduler": get_crawl_loop_state().to_dict()}
 
     @app.get("/queries/emotion-state")
     def emotion_state(student_id: str | None = None) -> dict[str, Any]:

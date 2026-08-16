@@ -111,6 +111,25 @@ export interface SiteDiscoveryQuery {
   provider: string;
 }
 
+/**
+ * TP-27 asyncio crawl loop status — console-visible; not Evidence / not mastery.
+ */
+export interface CrawlSchedulerStatus {
+  enabled: boolean;
+  last_started_at: string | null;
+  last_finished_at: string | null;
+  /** idle | running | ok | skipped_idle | skipped_policy | error */
+  last_status: string;
+  last_fetch_count: number;
+  last_ingest_count: number;
+  last_error: string | null;
+  tick_seconds: number;
+}
+
+export interface CrawlSchedulerQuery {
+  scheduler: CrawlSchedulerStatus;
+}
+
 /** TP-24 EmotionState read — field names match DATABASE_SCHEMA §8 / EmotionState. */
 export interface EmotionStateQuery {
   emotion_state: EmotionState;

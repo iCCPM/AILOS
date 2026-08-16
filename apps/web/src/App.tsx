@@ -4,6 +4,7 @@ import { ContentConsolePage } from "./pages/ContentConsolePage";
 import { KnowledgeMapPage } from "./pages/KnowledgeMapPage";
 import { MistakesPage } from "./pages/MistakesPage";
 import { SchoolPage } from "./pages/SchoolPage";
+import { SettingsPlaceholderPage } from "./pages/SettingsPlaceholderPage";
 import { TodayPage } from "./pages/TodayPage";
 import { TwinPage } from "./pages/TwinPage";
 
@@ -47,6 +48,7 @@ export function App() {
           <Route path="/twin" element={<TwinPage />} />
           <Route path="/companion" element={<CompanionPage />} />
           <Route path="/crawl" element={<ContentConsolePage />} />
+          <Route path="/settings" element={<SettingsPlaceholderPage />} />
         </Routes>
       </main>
     </div>

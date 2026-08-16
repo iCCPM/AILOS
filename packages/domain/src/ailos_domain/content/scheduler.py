@@ -6,7 +6,7 @@ import threading
 import time as time_mod
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, time
 from typing import Any
 from uuid import UUID, uuid4
@@ -227,3 +227,19 @@ class CrawlScheduler:
                     if page is not None:
                         results.append(page)
         return results
+
+    def backfill_content_item_id(
+        self, *, url: str, content_item_id: UUID
+    ) -> CrawlFetchLogEntry | None:
+        """TP-27: after ingest, attach content_item_id to the matching ok log."""
+        for idx in range(len(self.fetch_log) - 1, -1, -1):
+            entry = self.fetch_log[idx]
+            if (
+                entry.url == url
+                and entry.status == "ok"
+                and entry.content_item_id is None
+            ):
+                updated = replace(entry, content_item_id=content_item_id)
+                self.fetch_log[idx] = updated
+                return updated
+        return None

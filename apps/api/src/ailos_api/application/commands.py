@@ -30,6 +30,7 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "UpdateCrawlPolicy",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
+        "SetCrawlSchedulerEnabled",
         "ApplyEmotionBehavior",
         "CommitEmotionProposal",
         "CaptureMistakePhoto",
@@ -57,6 +58,7 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "UpdateCrawlPolicy": frozenset({"command_type"}),
     "DiscoverSiteSources": frozenset({"command_type", "query"}),
     "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
+    "SetCrawlSchedulerEnabled": frozenset({"command_type", "enabled"}),
     "ApplyEmotionBehavior": frozenset(
         {"command_type", "student_id", "signals", "behavior_event_ids"}
     ),
@@ -89,6 +91,7 @@ _CONTENT_COMMANDS = frozenset(
         "UpdateCrawlPolicy",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
+        "SetCrawlSchedulerEnabled",
     }
 )
 _TUTOR_COMMANDS = frozenset(
@@ -493,6 +496,17 @@ def _dispatch_content(
             command_type=command_type,
             detail="site_source_confirmed",
             payload=src.to_dict(),
+        )
+
+    if command_type == "SetCrawlSchedulerEnabled":
+        from ailos_api.crawl_loop import set_crawl_loop_enabled
+
+        state = set_crawl_loop_enabled(bool(payload["enabled"]))
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="crawl_scheduler_updated",
+            payload=state.to_dict(),
         )
 
     raise CommandNotImplementedError(f"unhandled content command {command_type!r}")

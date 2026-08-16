@@ -1,7 +1,7 @@
-"""In-memory Content Engine runtime for API (TP-21/26).
+"""In-memory Content Engine runtime for API (TP-21/26/27).
 
-Runtime default: httpx fetcher + live crawl_policy throttle.
-CI / tests: ``AILOS_CONTENT_FETCHER=stub`` (StubFetcher / recorded fixtures).
+Runtime default: httpx fetcher + DuckDuckGo HTML search + live throttle.
+CI / tests: ``AILOS_CONTENT_FETCHER=stub`` / ``AILOS_CONTENT_SEARCH=stub``.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from ailos_domain.content import (
 )
 from ailos_domain.knowledge import load_sz_junior_math_graph
 
+from ailos_api.crawl_persist import upsert_fetch_logs, upsert_site_source
 from ailos_api.event_store import get_event_store
 
 _engine: ContentEngine | None = None
@@ -30,33 +31,55 @@ def _fetcher_mode() -> str:
         return "stub"
     if raw in {"httpx", "live"}:
         return "httpx"
-    # Pytest always stays offline unless explicitly overridden to httpx.
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return "stub"
     return "httpx"
 
 
+def _search_mode() -> str:
+    """``stub`` for CI; ``duckduckgo_html`` is the runtime default."""
+    raw = os.environ.get("AILOS_CONTENT_SEARCH", "").strip().lower()
+    if raw in {"stub", "recorded", "fixture"}:
+        return "stub"
+    if raw in {"duckduckgo", "duckduckgo_html", "ddg", "live"}:
+        return "duckduckgo_html"
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return "stub"
+    if os.environ.get("CI"):
+        return "stub"
+    return "duckduckgo_html"
+
+
+def _search_provider():
+    if _search_mode() == "stub":
+        return StubSiteSearchProvider()
+    from ailos_api.html_search_provider import DuckDuckGoHtmlSearchProvider
+
+    return DuckDuckGoHtmlSearchProvider()
+
+
 def _build_engine() -> ContentEngine:
     mode = _fetcher_mode()
+    common = dict(
+        graph=load_sz_junior_math_graph(),
+        event_store=get_event_store(),
+        policy=default_crawl_policy(),
+        idle_windows=default_idle_windows(),
+        search_provider=_search_provider(),
+        on_site_source_changed=upsert_site_source,
+        on_fetch_logs_changed=upsert_fetch_logs,
+    )
     if mode == "stub":
         return ContentEngine(
-            graph=load_sz_junior_math_graph(),
-            event_store=get_event_store(),
+            **common,
             fetcher=load_recorded_fetcher(),
-            policy=default_crawl_policy(),
-            idle_windows=default_idle_windows(),
-            search_provider=StubSiteSearchProvider(),
             live_throttle=False,
         )
     from ailos_api.http_fetcher import HttpxContentFetcher
 
     return ContentEngine(
-        graph=load_sz_junior_math_graph(),
-        event_store=get_event_store(),
+        **common,
         fetcher=HttpxContentFetcher(),
-        policy=default_crawl_policy(),
-        idle_windows=default_idle_windows(),
-        search_provider=StubSiteSearchProvider(),
         live_throttle=True,
     )
 
