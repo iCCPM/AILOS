@@ -419,9 +419,13 @@
   3. `test_connection`：非 stub provider 发最小真实请求并返回真实延迟/HTTP 状态/错误详情；stub provider 保持现有假应答并标注 `mode:"stub"`。
   4. web 设置页：路由列表可发现性优化（分组/说明文案），允许为同一角色新增能力域路由。
   5. CI 全程零外网：契约测试用本地 mock server 或录制响应；运行时默认仍 stub，显式配置真实 provider 才走网络。
+- **交付物增补（owner 2026-08-17 裁决——TP-28 路由持久化三个实证 bug 收口）：**
+  1. **hydrate 改 overlay**：`settings_persist.load_model_routes_into` 目前在 DB 有任何行时 `store.routes.clear()` 清掉全部种子路由——改为保留种子、DB 行按 `route_key` 覆盖同名项（实证：用户保存一条路由后，设置页只剩该条）。
+  2. **persist 去裸 except**：`settings_persist.py` 所有 `except Exception: return` 静默吞错——改为显式处理：失败写不含敏感信息的错误日志，且写路径失败时 Command 返回错误而非假 ok（实证：用户保存的真实配置未落库，进程内存是唯一副本）。
+  3. **测试隔离**：PG 相关测试禁止直写共享开发库——用独立 schema/随机库名或事务回滚；CI 与本地复审不得把测试数据留在 `ailos` 库（实证：`test_tp28_settings.py` 的 `settings-companion-v9` 垃圾行残留开发库并被 hydrate 成"生产"状态）。
 - **Rules：** key 不进日志/审计哈希/错误消息原文（静态扫描保持绿）；审计只记 model_id 与 prompt/output 哈希。
 - **预估：** ~5 文件，10h。
-- **AC：** 非 stub provider 拨测失败返回明确错误（不是假 ok，有测试）；真实 provider 的 complete 输出结构与 stub 契约同构（契约测试）；CI 零外网（无网络调用断言）；key 泄漏扫描绿。
+- **AC：** 非 stub provider 拨测失败返回明确错误（不是假 ok，有测试）；真实 provider 的 complete 输出结构与 stub 契约同构（契约测试）；CI 零外网（无网络调用断言）；key 泄漏扫描绿；hydrate overlay 测试（DB 有 1 行时种子路由仍全量可见）；persist 失败时 Command 显式报错（非静默）；PG 测试隔离（跑完测试套件后开发库 `model_route`/`api_key_store` 无测试残留行，有对账测试或清理脚本证据）。
 - **Trace：** T-P5。
 
 ---
