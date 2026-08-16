@@ -168,7 +168,7 @@ def test_migration_converts_existing_model_routes_to_profiles() -> None:
                 """
                 INSERT INTO model_route (
                     role, capability, provider, model_id, endpoint, api_key_ref
-                ) VALUES (%s, '', 'openai_compatible', 'deepseek-chat',
+                ) VALUES (%s, '', 'deepseek', 'deepseek-chat',
                           'https://api.deepseek.com', %s)
                 ON CONFLICT (role, capability) DO UPDATE SET
                     provider = EXCLUDED.provider,
@@ -198,7 +198,7 @@ def test_migration_converts_existing_model_routes_to_profiles() -> None:
         ).fetchall()
         assert len(profiles) == 2
         assert {p[1] for p in profiles} == {"Teacher", "Psychologist"}
-        assert all(p[2] == "openai_compatible" for p in profiles)
+        assert all(p[2] == "deepseek" for p in profiles)
         assert all(p[3] == "deepseek-chat" for p in profiles)
 
         routes = conn.execute(
@@ -233,7 +233,7 @@ def test_save_profile_twice_does_not_orphan_api_keys() -> None:
         json={
             "command_type": "UpsertModelProfile",
             "display_name": "No Orphan Key",
-            "provider": "openai_compatible",
+            "provider": "deepseek",
             "model_id": "deepseek-chat",
             "endpoint": "https://api.deepseek.com",
             "api_key": "sk-orphan-check-aaaaaaaa",
@@ -243,6 +243,7 @@ def test_save_profile_twice_does_not_orphan_api_keys() -> None:
     profile_id = first.json()["payload"]["profile_id"]
     key_ref = first.json()["payload"]["api_key_ref"]
     assert key_ref
+    assert first.json()["payload"]["provider"] == "deepseek"
 
     second = client.post(
         "/commands",
@@ -250,7 +251,7 @@ def test_save_profile_twice_does_not_orphan_api_keys() -> None:
             "command_type": "UpsertModelProfile",
             "profile_id": profile_id,
             "display_name": "No Orphan Key",
-            "provider": "openai_compatible",
+            "provider": "deepseek",
             "model_id": "deepseek-chat",
             "endpoint": "https://api.deepseek.com",
             "api_key": "sk-orphan-check-bbbbbbbb",
@@ -324,6 +325,24 @@ def test_test_model_profile_stub_in_ci() -> None:
     assert res.status_code == 200
     assert res.json()["payload"]["mode"] == "stub"
     assert res.json()["payload"]["ok"] is True
+
+
+def test_list_provider_models_stub_in_ci() -> None:
+    client = _client()
+    res = client.post(
+        "/commands",
+        json={
+            "command_type": "ListProviderModels",
+            "endpoint": "https://api.deepseek.com",
+            "provider": "deepseek",
+            "api_key": "sk-should-not-dial-in-pytest",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["payload"]["mode"] == "stub"
+    assert body["payload"]["ok"] is True
+    assert "sk-should-not-dial" not in str(body)
 
 
 @pytest.mark.skipif(_dsn() is None, reason="AILOS_DATABASE_URL required")

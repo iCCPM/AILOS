@@ -54,6 +54,23 @@ export interface AddSiteSourceCommand {
   base_url: string;
   enabled?: boolean;
   notes?: string | null;
+  /** TP-34 — enable browser-use smart extract for this source. */
+  smart_extract?: boolean;
+}
+
+/** TP-34 — toggle smart extract on an existing site source. */
+export interface UpdateSiteSourceSmartExtractCommand {
+  command_type: "UpdateSiteSourceSmartExtract";
+  site_source_id: string;
+  smart_extract: boolean;
+}
+
+/** TP-34 — run browser-use extraction → IngestContentPaste-isomorphic ingest. */
+export interface RunSmartExtractCommand {
+  command_type: "RunSmartExtract";
+  site_source_id: string;
+  /** Optional ModelProfile id; default picks flash/mini-style profile. */
+  profile_id?: string | null;
 }
 
 /** TP-21 — remove a crawl site source. */
@@ -141,6 +158,21 @@ export interface UpdatePlanningPolicyCommand {
 export interface TestModelProfileCommand {
   command_type: "TestModelProfile";
   profile_id: string;
+}
+
+/**
+ * TP-32 UX — list model ids from OpenAI-compatible ``GET /v1/models``.
+ * Prefer ``api_key`` from the form; if omitted, reuse secret via ``profile_id``.
+ */
+export interface ListProviderModelsCommand {
+  command_type: "ListProviderModels";
+  endpoint: string;
+  /** Optional vendor hint (stub skips live dial). */
+  provider?: string | null;
+  /** Raw key for the request; omit when reusing a saved profile key. */
+  api_key?: string | null;
+  /** When api_key omitted, resolve secret from this saved profile. */
+  profile_id?: string | null;
 }
 
 /** @deprecated TP-32 — prefer TestModelProfile; kept for route→profile resolution. */
@@ -240,6 +272,8 @@ export type AilosCommand =
   | AddSiteSourceCommand
   | RemoveSiteSourceCommand
   | IngestContentPasteCommand
+  | UpdateSiteSourceSmartExtractCommand
+  | RunSmartExtractCommand
   | UpdateCrawlPolicyCommand
   | UpdateModelRouteCommand
   | UpsertModelProfileCommand
@@ -247,6 +281,7 @@ export type AilosCommand =
   | UpdateStudentProfileCommand
   | UpdatePlanningPolicyCommand
   | TestModelProfileCommand
+  | ListProviderModelsCommand
   | TestModelRouteCommand
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand

@@ -27,6 +27,8 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "AddSiteSource",
         "RemoveSiteSource",
         "IngestContentPaste",
+        "UpdateSiteSourceSmartExtract",
+        "RunSmartExtract",
         "UpdateCrawlPolicy",
         "UpdateModelRoute",
         "UpsertModelProfile",
@@ -34,6 +36,7 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "UpdateStudentProfile",
         "UpdatePlanningPolicy",
         "TestModelProfile",
+        "ListProviderModels",
         "TestModelRoute",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
@@ -63,6 +66,10 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "AddSiteSource": frozenset({"command_type", "name", "base_url"}),
     "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
     "IngestContentPaste": frozenset({"command_type", "text"}),
+    "UpdateSiteSourceSmartExtract": frozenset(
+        {"command_type", "site_source_id", "smart_extract"}
+    ),
+    "RunSmartExtract": frozenset({"command_type", "site_source_id"}),
     "UpdateCrawlPolicy": frozenset({"command_type"}),
     # TP-32 prefers profile_ref; legacy provider+model_id still accepted by runtime.
     "UpdateModelRoute": frozenset({"command_type", "role"}),
@@ -73,6 +80,7 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "UpdateStudentProfile": frozenset({"command_type", "student_id"}),
     "UpdatePlanningPolicy": frozenset({"command_type"}),
     "TestModelProfile": frozenset({"command_type", "profile_id"}),
+    "ListProviderModels": frozenset({"command_type", "endpoint"}),
     "TestModelRoute": frozenset({"command_type", "role"}),
     "DiscoverSiteSources": frozenset({"command_type", "query"}),
     "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
@@ -107,6 +115,8 @@ _CONTENT_COMMANDS = frozenset(
         "AddSiteSource",
         "RemoveSiteSource",
         "IngestContentPaste",
+        "UpdateSiteSourceSmartExtract",
+        "RunSmartExtract",
         "UpdateCrawlPolicy",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
@@ -122,6 +132,7 @@ _SETTINGS_COMMANDS = frozenset(
         "UpdateStudentProfile",
         "UpdatePlanningPolicy",
         "TestModelProfile",
+        "ListProviderModels",
         "TestModelRoute",
     }
 )
@@ -431,6 +442,7 @@ def _dispatch_content(
             notes=(
                 str(payload["notes"]) if payload.get("notes") is not None else None
             ),
+            smart_extract=bool(payload.get("smart_extract", False)),
         )
         return CommandResult(
             status="ok",
@@ -447,6 +459,43 @@ def _dispatch_content(
             command_type=command_type,
             detail="site_source_removed",
             payload={"site_source_id": str(sid)},
+        )
+
+    if command_type == "UpdateSiteSourceSmartExtract":
+        sid = UUID(str(payload["site_source_id"]))
+        try:
+            src = engine.set_site_smart_extract(
+                sid, smart_extract=bool(payload["smart_extract"])
+            )
+        except SiteSourceError as exc:
+            raise CommandRejected(str(exc)) from exc
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="site_source_smart_extract_updated",
+            payload=src.to_dict(),
+        )
+
+    if command_type == "RunSmartExtract":
+        from ailos_api.smart_extract_runtime import run_smart_extract
+
+        sid = UUID(str(payload["site_source_id"]))
+        profile_id = (
+            str(payload["profile_id"])
+            if payload.get("profile_id") is not None
+            else None
+        )
+        summary = run_smart_extract(site_source_id=sid, profile_id=profile_id)
+        return CommandResult(
+            status="ok" if summary.get("status") == "ok" else "error",
+            command_type=command_type,
+            detail=str(
+                summary.get("abandon_reason")
+                or summary.get("detail")
+                or summary.get("status")
+                or "smart_extract"
+            ),
+            payload=summary,
         )
 
     if command_type == "IngestContentPaste":
@@ -644,6 +693,15 @@ def _dispatch_settings(
                 status="ok",
                 command_type=command_type,
                 detail="model_profile_tested",
+                payload=result,
+            )
+
+        if command_type == "ListProviderModels":
+            result = runtime.list_provider_models(dict(payload))
+            return CommandResult(
+                status="ok" if result.get("ok", True) else "error",
+                command_type=command_type,
+                detail=str(result.get("detail", "provider_models_listed")),
                 payload=result,
             )
 

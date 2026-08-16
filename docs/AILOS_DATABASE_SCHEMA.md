@@ -128,6 +128,7 @@
 | base_url | text | 是 |
 | enabled | boolean | 是 |
 | notes | text | 否 |
+| smart_extract | boolean | 是 | TP-34；默认 false；开启后可用 browser-use 智能采集 |
 | created_at | timestamptz | 是 |
 
 | crawl_idle_window | 类型 | 必填 |
@@ -176,7 +177,7 @@
 |---|---|---|---|
 | profile_id | text PK | 是 | |
 | display_name | text | 是 | |
-| provider | text | 是 | stub |
+| provider | text | 是 | stub；实际厂商 id（deepseek/kimi/opencode…），非协议名 |
 | model_id | text | 是 | stub-model:v1 |
 | endpoint | text | 否 | |
 | api_key_ref | text FK | 否 | → api_key_store |
@@ -185,7 +186,7 @@
 |---|---|---|---|
 | role | text | 是 | 与 AIRole 对齐 |
 | capability | text | 是 | 空串 = dialogue |
-| provider | text | 是 | stub（自档案反规范化） |
+| provider | text | 是 | stub（自档案反规范化；厂商 id） |
 | model_id | text | 是 | stub-model:v1（自档案反规范化） |
 | endpoint | text | 否 | 自档案反规范化 |
 | api_key_ref | text FK | 否 | → api_key_store（自档案） |

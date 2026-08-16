@@ -15,3 +15,12 @@ Web 只能通过本层发 Command / Query，见 [packages/BOUNDARY.md](../../pac
   `IngestContentPaste` / `UpdateCrawlPolicy` 等）
 
 本地：`uvicorn ailos_api.http_app:app --reload --app-dir src`（需已 `pip install -e ./packages/domain` 与 `pip install -e "./apps/api[dev]"`）。
+
+### TP-34 智能采集（可选运行时依赖）
+
+```bash
+uv sync --extra smart-crawl
+playwright install chromium   # 一次性本机步骤；CI 不需要
+```
+
+站点源开启「使用智能采集」后，控制台可触发 `RunSmartExtract`。LLM 档案复用设置中心 ModelProfile（优先 flash/mini），禁止另配 key。

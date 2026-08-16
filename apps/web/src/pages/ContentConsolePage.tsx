@@ -14,6 +14,8 @@ import type {
   PageDataSource,
   RemoveSiteSourceCommand,
   SetCrawlSchedulerEnabledCommand,
+  UpdateSiteSourceSmartExtractCommand,
+  RunSmartExtractCommand,
   SiteDiscoveryQuery,
   SiteSource,
   TriggerCrawlOnceCommand,
@@ -173,6 +175,17 @@ export function ContentConsolePage() {
   const [tick, setTick] = useState(0);
   const [manualRunning, setManualRunning] = useState(false);
   const [manualSummary, setManualSummary] = useState<CrawlRunSummary | null>(null);
+  const [smartRunningId, setSmartRunningId] = useState<string | null>(null);
+  const [smartSummary, setSmartSummary] = useState<{
+    status?: string;
+    extracted_count?: number;
+    ingested_count?: number;
+    qa_pass_count?: number;
+    token_usage?: { total_tokens?: number };
+    abandon_reason?: string | null;
+    detail?: string | null;
+    errors?: { detail?: string; message?: string }[];
+  } | null>(null);
 
   const countdown = useMemo(
     () => nextIdleCountdown(sources.idle_windows),
@@ -251,6 +264,64 @@ export function ContentConsolePage() {
       setNotice(
         `写入失败，已兜底到本地草稿：${err instanceof Error ? err.message : String(err)}`,
       );
+    }
+  }
+
+  async function onToggleSmart(site: SiteSource) {
+    if (!apiLive) {
+      setNotice("API 不可达，无法切换智能采集。");
+      return;
+    }
+    const command: UpdateSiteSourceSmartExtractCommand = {
+      command_type: "UpdateSiteSourceSmartExtract",
+      site_source_id: site.id,
+      smart_extract: !Boolean(site.smart_extract),
+    };
+    try {
+      await postCommand(command);
+      await refreshAll();
+      setNotice(
+        site.smart_extract ? `已关闭智能采集：${site.name}` : `已开启智能采集：${site.name}`,
+      );
+    } catch (err) {
+      setNotice(`切换失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onRunSmart(site: SiteSource) {
+    if (!apiLive) {
+      setNotice("API 不可达，无法智能采集。");
+      return;
+    }
+    if (!site.smart_extract) {
+      setNotice("请先开启该站点的「使用智能采集」。");
+      return;
+    }
+    const command: RunSmartExtractCommand = {
+      command_type: "RunSmartExtract",
+      site_source_id: site.id,
+    };
+    setSmartRunningId(site.id);
+    try {
+      const res = await postCommand(command);
+      const summary = (res.payload ?? null) as typeof smartSummary;
+      setSmartSummary(summary);
+      await refreshAll();
+      if (res.status === "error") {
+        setNotice(
+          `智能采集失败（${res.detail}）：${
+            typeof summary?.detail === "string" ? summary.detail : res.detail
+          }`,
+        );
+      } else {
+        setNotice(
+          `智能采集完成：抽取 ${summary?.extracted_count ?? 0}，入库 ${summary?.ingested_count ?? 0}，QA 通过 ${summary?.qa_pass_count ?? 0}（待 Review），token ${summary?.token_usage?.total_tokens ?? 0}`,
+        );
+      }
+    } catch (err) {
+      setNotice(`智能采集失败：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setSmartRunningId(null);
     }
   }
 
@@ -468,13 +539,68 @@ export function ContentConsolePage() {
                 <div>
                   <strong>{s.name}</strong>
                   <p className="muted">{s.base_url}</p>
+                  <p className="muted">
+                    智能采集：{s.smart_extract ? "开" : "关"}
+                  </p>
                 </div>
-                <button type="button" className="btn ghost" onClick={() => onRemove(s)}>
-                  删除
-                </button>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => onToggleSmart(s)}
+                  >
+                    {s.smart_extract ? "关闭智能采集" : "使用智能采集"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn primary"
+                    disabled={!s.smart_extract || smartRunningId === s.id}
+                    onClick={() => onRunSmart(s)}
+                  >
+                    {smartRunningId === s.id ? "抽取中…" : "立即智能采集"}
+                  </button>
+                  <button type="button" className="btn ghost" onClick={() => onRemove(s)}>
+                    删除
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
+          {smartSummary ? (
+            <div className="crawl-manual-summary">
+              <h3>最近智能采集</h3>
+              <dl className="meta-grid">
+                <div>
+                  <dt>状态</dt>
+                  <dd>{smartSummary.status ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>抽取 / 入库</dt>
+                  <dd>
+                    {smartSummary.extracted_count ?? 0} / {smartSummary.ingested_count ?? 0}
+                  </dd>
+                </div>
+                <div>
+                  <dt>QA 通过</dt>
+                  <dd>{smartSummary.qa_pass_count ?? 0}（待 Review）</dd>
+                </div>
+                <div>
+                  <dt>Token</dt>
+                  <dd>{smartSummary.token_usage?.total_tokens ?? 0}</dd>
+                </div>
+              </dl>
+              {smartSummary.abandon_reason ? (
+                <p className="muted">放弃原因：{smartSummary.abandon_reason}</p>
+              ) : null}
+              {smartSummary.errors && smartSummary.errors.length > 0 ? (
+                <ul className="muted">
+                  {smartSummary.errors.map((e, i) => (
+                    <li key={i}>{e.message ?? e.detail}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
           {drafts.length > 0 ? (
             <div className="crawl-drafts">
               <h3>本地草稿（API 断线兜底）</h3>

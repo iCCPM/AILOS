@@ -18,13 +18,14 @@ def upsert_site_source(src: SiteSource) -> None:
     with psycopg.connect(dsn) as conn:
         conn.execute(
             """
-            INSERT INTO site_source (id, name, base_url, enabled, notes, created_at)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO site_source (id, name, base_url, enabled, notes, created_at, smart_extract)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
                 base_url = EXCLUDED.base_url,
                 enabled = EXCLUDED.enabled,
-                notes = EXCLUDED.notes
+                notes = EXCLUDED.notes,
+                smart_extract = EXCLUDED.smart_extract
             """,
             (
                 src.id,
@@ -33,6 +34,7 @@ def upsert_site_source(src: SiteSource) -> None:
                 src.enabled,
                 src.notes,
                 src.created_at,
+                bool(getattr(src, "smart_extract", False)),
             ),
         )
         conn.commit()

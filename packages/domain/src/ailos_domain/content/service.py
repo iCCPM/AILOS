@@ -87,10 +87,23 @@ class ContentEngine:
         base_url: str,
         enabled: bool = True,
         notes: str | None = None,
+        smart_extract: bool = False,
     ) -> SiteSource:
         src = self.registry.add(
-            name=name, base_url=base_url, enabled=enabled, notes=notes
+            name=name,
+            base_url=base_url,
+            enabled=enabled,
+            notes=notes,
+            smart_extract=smart_extract,
         )
+        if self.on_site_source_changed is not None:
+            self.on_site_source_changed(src)
+        return src
+
+    def set_site_smart_extract(
+        self, source_id: UUID, *, smart_extract: bool
+    ) -> SiteSource:
+        src = self.registry.set_smart_extract(source_id, smart_extract)
         if self.on_site_source_changed is not None:
             self.on_site_source_changed(src)
         return src

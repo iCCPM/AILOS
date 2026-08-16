@@ -92,6 +92,7 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
         "0002_app_settings",
         "0003_crawl_trigger_source",
         "0004_model_profiles",
+        "0005_site_source_smart_extract",
     ]
     assert second == []
 
@@ -107,7 +108,9 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
         "0002_app_settings",
         "0003_crawl_trigger_source",
         "0004_model_profiles",
+        "0005_site_source_smart_extract",
     ]
+
 
 def test_schema_has_no_mastery_percent_column(pg_store: PostgresEventStore) -> None:
     del pg_store  # connection ensures migrated DB

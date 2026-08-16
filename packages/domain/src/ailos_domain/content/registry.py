@@ -20,6 +20,7 @@ class SiteSource:
     enabled: bool
     created_at: datetime
     notes: str | None = None
+    smart_extract: bool = False  # TP-34: browser-use intelligent extraction
 
     def __post_init__(self) -> None:
         if self.created_at.tzinfo is None:
@@ -37,6 +38,7 @@ class SiteSource:
             "enabled": self.enabled,
             "created_at": self.created_at.isoformat(),
             "notes": self.notes,
+            "smart_extract": bool(self.smart_extract),
         }
 
 
@@ -53,6 +55,7 @@ class SiteSourceRegistry:
         base_url: str,
         enabled: bool = True,
         notes: str | None = None,
+        smart_extract: bool = False,
         source_id: UUID | None = None,
         created_at: datetime | None = None,
     ) -> SiteSource:
@@ -66,6 +69,7 @@ class SiteSourceRegistry:
             enabled=enabled,
             created_at=created_at or datetime.now(UTC),
             notes=notes,
+            smart_extract=bool(smart_extract),
         )
         self._by_id[sid] = src
         return src
@@ -87,6 +91,11 @@ class SiteSourceRegistry:
     def set_enabled(self, source_id: UUID, enabled: bool) -> SiteSource:
         src = self.require(source_id)
         src.enabled = enabled
+        return src
+
+    def set_smart_extract(self, source_id: UUID, smart_extract: bool) -> SiteSource:
+        src = self.require(source_id)
+        src.smart_extract = bool(smart_extract)
         return src
 
     def list_all(self) -> tuple[SiteSource, ...]:

@@ -52,7 +52,8 @@ _DEFAULT_TIME_POLICY = "settings-weekly-budget"
 def resolve_ai_force_stub() -> bool:
     """CI / pytest only — never force-stub merely because default provider is stub.
 
-    Runtime: ``route.provider == openai_compatible`` dials the real endpoint.
+    Runtime: non-stub ``provider`` (deepseek / kimi / opencode / …) dials the
+    real endpoint via OpenAI-compatible chat completions.
     Explicit ``AILOS_AI_FORCE_STUB=1`` keeps a global offline switch for ops.
     """
     flag = os.environ.get("AILOS_AI_FORCE_STUB", "").strip().lower()
@@ -245,6 +246,86 @@ class SettingsRuntime:
         return self.router.test_profile_connection(
             profile_id=str(payload["profile_id"])
         )
+
+    def list_provider_models(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Settings UX — populate model_id dropdown via ``GET /v1/models``."""
+        from ailos_domain.ai.errors import ProviderError
+        from ailos_domain.ai.openai_compatible import (
+            OpenAICompatibleClient,
+            is_stub_provider,
+            sanitize_secret,
+        )
+
+        endpoint = str(payload.get("endpoint") or "").strip()
+        if not endpoint:
+            return {
+                "ok": False,
+                "mode": "live",
+                "error_category": "config",
+                "model_ids": [],
+                "detail": "endpoint is required",
+            }
+
+        raw_key = payload.get("api_key")
+        secret = str(raw_key).strip() if raw_key is not None and str(raw_key).strip() else None
+        if secret is None:
+            pid = payload.get("profile_id")
+            if pid is not None and str(pid).strip():
+                profile = self.route_store.get_profile(str(pid))
+                if profile is not None:
+                    secret = self.route_store.keys.get(profile.api_key_ref)
+
+        provider_hint = str(payload.get("provider") or "").strip()
+        if is_stub_provider(provider_hint) and not secret:
+            return {
+                "ok": True,
+                "mode": "stub",
+                "model_ids": ["stub-model:v1"],
+                "detail": "stub_provider_models",
+            }
+
+        if resolve_ai_force_stub():
+            return {
+                "ok": True,
+                "mode": "stub",
+                "model_ids": [],
+                "detail": "list_models_stub_ci",
+            }
+
+        # Key optional: OpenCode Go catalog is public; DeepSeek etc. still need key.
+        client = self.router.live
+        assert isinstance(client, OpenAICompatibleClient)
+        try:
+            listed = client.list_models(endpoint=endpoint, api_key=secret)
+            return {
+                "ok": True,
+                "mode": "live",
+                "model_ids": listed.get("model_ids", []),
+                "http_status": listed.get("http_status"),
+                "latency_ms": listed.get("latency_ms"),
+                "detail": listed.get("detail", "provider_models_listed"),
+            }
+        except ProviderError as exc:
+            if not secret:
+                return {
+                    "ok": False,
+                    "mode": "live",
+                    "error_category": exc.category,
+                    "http_status": exc.http_status,
+                    "model_ids": [],
+                    "detail": (
+                        f"{sanitize_secret(exc.detail, secret)}；"
+                        "若厂商要求鉴权，请填写 api_key 后再获取"
+                    ),
+                }
+            return {
+                "ok": False,
+                "mode": "live",
+                "error_category": exc.category,
+                "http_status": exc.http_status,
+                "model_ids": [],
+                "detail": sanitize_secret(exc.detail, secret),
+            }
 
     def update_planning_policy(self, payload: dict[str, Any]) -> dict[str, Any]:
         current = get_planning_policy()

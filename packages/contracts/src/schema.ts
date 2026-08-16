@@ -217,7 +217,7 @@ export interface LearningEvent {
   correlation_id: string | null;
 }
 
-/** §4b site_source — Content Engine crawl origin registry (TP-21). */
+/** §4b site_source — Content Engine crawl origin registry (TP-21/34). */
 export interface SiteSource {
   id: string;
   name: string;
@@ -225,6 +225,8 @@ export interface SiteSource {
   enabled: boolean;
   created_at: string;
   notes: string | null;
+  /** TP-34 — browser-use intelligent extraction (default off). */
+  smart_extract?: boolean;
 }
 
 /** §4b crawl_policy — engineering throttle (Amendment 003). */
