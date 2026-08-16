@@ -84,7 +84,7 @@ def _advance_to_classified(
 
 def _advance_to_reassessed(svc: MistakeService, student, **kw):
     m = _advance_to_classified(svc, student, **kw)
-    m = svc.schedule_variant(m.mistake_id, student=student, occurred_at=_T0)
+    m, _ = svc.schedule_variant(m.mistake_id, student=student, occurred_at=_T0)
     m = svc.mark_reassessed(m.mistake_id, student=student, occurred_at=_T0)
     return m
 

@@ -42,6 +42,7 @@ from ailos_domain.ai.orchestrator import (
     InteractResult,
     require_role_declared,
 )
+from ailos_domain.ai.paddle_ocr import PaddleOcrTool, resolve_ocr_tool
 from ailos_domain.ai.ports import (
     CapabilityAwareStubRouter,
     ModelRouter,
@@ -100,6 +101,7 @@ __all__ = [
     "OcrTool",
     "OutputValidationError",
     "OutputValidator",
+    "PaddleOcrTool",
     "PolicyEngine",
     "ProposalLifecycleError",
     "ProposalRegistry",
@@ -124,6 +126,7 @@ __all__ = [
     "prompt_hash",
     "registry_snapshot",
     "require_role_declared",
+    "resolve_ocr_tool",
     "scan_ai_forbidden_imports",
     "sha256_hex",
 ]

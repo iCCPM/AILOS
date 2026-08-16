@@ -8,8 +8,8 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.ai.models import AIProposal, ContentDraftPlaceholder
+from ailos_domain.content.models import QuestionProjection
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.tutor.bank import PublishedQuestion
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,11 +45,11 @@ class TeachingResult:
 
 @dataclass(frozen=True, slots=True)
 class ExaminerResult:
-    """Bank selection or AI Generating draft (parked — not published)."""
+    """Published QuestionProjection selection or AI Generating draft (parked)."""
 
     student_id: UUID
-    source: str  # "bank" | "ai_draft"
-    question: PublishedQuestion | None
+    source: str  # "bank" | "ai_draft" — "bank" means Content Engine published hit
+    question: QuestionProjection | None
     draft: ContentDraftPlaceholder | None
     proposal: AIProposal | None
     committed: bool

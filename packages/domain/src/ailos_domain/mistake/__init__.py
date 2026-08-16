@@ -14,6 +14,7 @@ from ailos_domain.mistake.models import (
     RootFamilyAudit,
     new_mistake_id,
 )
+from ailos_domain.mistake.ocr import MistakeOcrOutcome, apply_mistake_ocr
 from ailos_domain.mistake.recurring import (
     RECURRING_WINDOW_DAYS,
     REPEAT_ERROR_THRESHOLD,
@@ -58,6 +59,7 @@ from ailos_domain.mistake.taxonomy import (
     parse_error_type,
     resolve_root_family,
 )
+from ailos_domain.mistake.variant import VariantSelection, select_variant_for_mistake
 
 __all__ = [
     "CLASSIFY_CONFIDENCE_THRESHOLD",
@@ -75,6 +77,7 @@ __all__ = [
     "Mistake",
     "MistakeClassificationError",
     "MistakeError",
+    "MistakeOcrOutcome",
     "MistakeRegistry",
     "MistakeResolutionRejected",
     "MistakeScheduleError",
@@ -85,9 +88,11 @@ __all__ = [
     "RootFamily",
     "RootFamilyAudit",
     "SpacedReassessmentSchedule",
+    "VariantSelection",
     "WasteRepeatErrorMark",
     "allowed_targets",
     "allowed_transitions",
+    "apply_mistake_ocr",
     "assert_careless_requires_l4",
     "assert_may_resolve",
     "assert_transition",
@@ -102,4 +107,5 @@ __all__ = [
     "plan_has_conceptual_diagnosis",
     "resolve_root_family",
     "schedule_spaced_reassessment",
+    "select_variant_for_mistake",
 ]

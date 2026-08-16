@@ -1,15 +1,15 @@
-"""Teacher + Examiner + Companion MVP (TP-19 / T-P5).
+"""Teacher + Examiner + Companion MVP (TP-19 / TP-22 / T-P5).
 
-Teaching never raises Mastery. Examiner prefers published bank; AI drafts park only.
+Teaching never raises Mastery. Examiner prefers Content Engine published
+QuestionProjection; AI drafts park only. PublishedQuestionBank abolished.
 """
 
-from ailos_domain.tutor.architecture import scan_tutor_forbidden_imports
-from ailos_domain.tutor.bank import (
-    QUESTION_STATUS_PUBLISHED,
-    PublishedQuestion,
-    PublishedQuestionBank,
-    load_phase1_question_bank,
+from ailos_domain.content.phase1_bank import (
+    new_phase1_content_store,
+    seed_phase1_published_questions,
 )
+from ailos_domain.content.selector import ItemSelector
+from ailos_domain.tutor.architecture import scan_tutor_forbidden_imports
 from ailos_domain.tutor.companion import CompanionService
 from ailos_domain.tutor.errors import (
     ExaminerError,
@@ -22,19 +22,18 @@ from ailos_domain.tutor.models import CompanionReply, ExaminerResult, TeachingRe
 from ailos_domain.tutor.teacher import TeacherService
 
 __all__ = [
-    "QUESTION_STATUS_PUBLISHED",
     "CompanionReply",
     "CompanionService",
     "ExaminerError",
     "ExaminerResult",
     "ExaminerService",
-    "PublishedQuestion",
-    "PublishedQuestionBank",
+    "ItemSelector",
     "QuestionBankError",
     "TeacherService",
     "TeachingError",
     "TeachingResult",
     "TutorError",
-    "load_phase1_question_bank",
+    "new_phase1_content_store",
     "scan_tutor_forbidden_imports",
+    "seed_phase1_published_questions",
 ]

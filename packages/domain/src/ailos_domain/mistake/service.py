@@ -1,7 +1,7 @@
 """Mistake service — DOMAIN §2.11 + MISTAKE_ENGINE + EVENT_MODEL Mistake catalog.
 
-OCR full pipeline is TP-22; this TP only advances the OcrDone state bit.
-AI proposes classification; deterministic validator commits (Hybrid).
+TP-22: OCR adapter (Stub/Paddle), variant selection via Content Engine,
+FSRS spaced retest (TP-08). AI proposes classification; rules commit (Hybrid).
 """
 
 from __future__ import annotations
@@ -12,6 +12,9 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from ailos_domain.ai.orchestrator import AIOrchestrator
+from ailos_domain.ai.ports import OcrTool
+from ailos_domain.content.selector import ItemSelector
 from ailos_domain.emotion.behavior_bridge import (
     apply_behavior_from_upstream,
     signals_from_mistake_created,
@@ -34,6 +37,7 @@ from ailos_domain.mistake.models import (
     RootFamilyAudit,
     new_mistake_id,
 )
+from ailos_domain.mistake.ocr import MistakeOcrOutcome, apply_mistake_ocr
 from ailos_domain.mistake.recurring import (
     RecurringDecision,
     conceptual_diagnosis_plan_items,
@@ -59,6 +63,7 @@ from ailos_domain.mistake.taxonomy import (
     parse_error_type,
     resolve_root_family,
 )
+from ailos_domain.mistake.variant import VariantSelection, select_variant_for_mistake
 from ailos_domain.planning.models import PlanItem
 from ailos_domain.student import Student
 
@@ -88,6 +93,10 @@ class MistakeService:
     registry: MistakeRegistry = field(default_factory=MistakeRegistry)
     emotion_service: EmotionService | None = None
     producer_context: str = "mistake"
+    # TP-22: Content Engine published selector + optional AI orch for variants / OCR
+    selector: ItemSelector | None = None
+    orch: AIOrchestrator | None = None
+    ocr: OcrTool | None = None
     # In-memory FSRS cards for mastery-verification schedules
     _fsrs_cards: dict[tuple[UUID, str, str], FsrsMemoryState] = field(
         default_factory=dict
@@ -160,7 +169,7 @@ class MistakeService:
         ocr_text: str | None = None,
         occurred_at: datetime | None = None,
     ) -> Mistake:
-        """Detected → OcrDone (state bit only; OCR pipeline is TP-22)."""
+        """Detected → OcrDone (manual / already-validated text path)."""
         mistake = self._require_owned(mistake_id, student)
         assert_transition(mistake.state.value, MistakeState.OCR_DONE.value)
         now = occurred_at or datetime.now(UTC)
@@ -169,9 +178,34 @@ class MistakeService:
             updated_at=now,
             ocr_text=ocr_text,
             set_ocr_text=True,
+            clear_dispute_reason=True,
         )
         self.registry.put(updated)
         return updated
+
+    def run_ocr(
+        self,
+        mistake_id: UUID,
+        *,
+        student: Student,
+        image_ref: str | None = None,
+        ocr: OcrTool | None = None,
+        occurred_at: datetime | None = None,
+    ) -> MistakeOcrOutcome:
+        """TP-22: apply OcrTool; low confidence → Dispute (no OcrDone commit)."""
+        mistake = self._require_owned(mistake_id, student)
+        tool = ocr or self.ocr
+        if tool is None:
+            raise MistakeError("OcrTool required for run_ocr")
+        outcome = apply_mistake_ocr(
+            mistake=mistake,
+            student=student,
+            ocr=tool,
+            image_ref=image_ref,
+            occurred_at=occurred_at,
+        )
+        self.registry.put(outcome.mistake)
+        return outcome
 
     def propose_classification(
         self,
@@ -357,17 +391,58 @@ class MistakeService:
         *,
         student: Student,
         occurred_at: datetime | None = None,
-    ) -> Mistake:
-        """Classified|Recurring → VariantScheduled."""
+        selector: ItemSelector | None = None,
+        orch: AIOrchestrator | None = None,
+        exclude_question_ids: Sequence[UUID] | None = None,
+        competency: str | None = None,
+    ) -> tuple[Mistake, VariantSelection]:
+        """Classified|Recurring → VariantScheduled via Content Engine / Generating.
+
+        Published QuestionProjection is the only bank source (same as Examiner).
+        AI drafts park via TP-18 commit; never auto-publish.
+        """
         mistake = self._require_owned(mistake_id, student)
+        if mistake.classify_confidence is not None and (
+            mistake.classify_confidence < CLASSIFY_CONFIDENCE_THRESHOLD
+        ):
+            raise MistakeError(
+                "low classify confidence: Dispute path — do not schedule variant"
+            )
+        sel = selector or self.selector
+        selection: VariantSelection
+        if sel is None:
+            # Lifecycle-only path (no Content Engine wired) — state bit only.
+            selection = VariantSelection(
+                source="bank",
+                question=None,
+                draft=None,
+                events=(),
+                reason="selector_omitted_state_only",
+            )
+        else:
+            selection = select_variant_for_mistake(
+                mistake=mistake,
+                selector=sel,
+                orch=orch or self.orch,
+                competency=competency,
+                exclude_question_ids=exclude_question_ids,
+                occurred_at=occurred_at,
+            )
+            if selection.rejected:
+                raise MistakeError(
+                    selection.reason or "variant selection rejected"
+                )
         assert_transition(mistake.state.value, MistakeState.VARIANT_SCHEDULED.value)
         now = occurred_at or datetime.now(UTC)
+        variant_qid = selection.question.id if selection.question else None
         updated = mistake.with_updates(
             state=MistakeState.VARIANT_SCHEDULED,
             updated_at=now,
+            variant_question_id=variant_qid,
+            set_variant_question_id=bool(variant_qid is not None),
         )
         self.registry.put(updated)
-        return updated
+        return updated, selection
 
     def enqueue_spaced_reassessment(
         self,

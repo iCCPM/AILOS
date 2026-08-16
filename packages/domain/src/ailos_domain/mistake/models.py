@@ -61,6 +61,7 @@ class Mistake:
     root_family: RootFamily | None = None
     kp_ids: tuple[str, ...] = ()
     pattern_id: UUID | None = None
+    variant_question_id: UUID | None = None
     incomplete_tag: bool = False
     misconception_note: str | None = None
     classify_confidence: float | None = None
@@ -107,6 +108,9 @@ class Mistake:
             "kp_ids": list(self.kp_ids) if self.kp_ids else None,
             "state": self.state.value,
             "pattern_id": str(self.pattern_id) if self.pattern_id else None,
+            "variant_question_id": (
+                str(self.variant_question_id) if self.variant_question_id else None
+            ),
             "last_event_id": str(self.last_event_id),
             "incomplete_tag": self.incomplete_tag,
             "misconception_note": self.misconception_note,
@@ -155,6 +159,8 @@ class Mistake:
         clear_pending_proposal: bool = False,
         competency: str | None = None,
         pattern_id: UUID | None = None,
+        variant_question_id: UUID | None = None,
+        set_variant_question_id: bool = False,
     ) -> Mistake:
         return Mistake(
             mistake_id=self.mistake_id,
@@ -170,6 +176,11 @@ class Mistake:
             root_family=root_family if root_family is not None else self.root_family,
             kp_ids=tuple(kp_ids) if kp_ids is not None else self.kp_ids,
             pattern_id=pattern_id if pattern_id is not None else self.pattern_id,
+            variant_question_id=(
+                variant_question_id
+                if set_variant_question_id
+                else self.variant_question_id
+            ),
             incomplete_tag=(
                 incomplete_tag if incomplete_tag is not None else self.incomplete_tag
             ),

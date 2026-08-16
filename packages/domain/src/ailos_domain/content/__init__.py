@@ -49,6 +49,10 @@ from ailos_domain.content.models import (
     new_question_id,
     utc_now,
 )
+from ailos_domain.content.phase1_bank import (
+    new_phase1_content_store,
+    seed_phase1_published_questions,
+)
 from ailos_domain.content.pipeline import (
     EVENT_CONTENT_PUBLISHED,
     ContentPipeline,
@@ -117,9 +121,11 @@ __all__ = [
     "default_idle_windows",
     "load_recorded_fetcher",
     "new_content_item_id",
+    "new_phase1_content_store",
     "new_question_id",
     "normalize_stem",
     "review_content_item",
+    "seed_phase1_published_questions",
     "stem_fingerprint",
     "utc_now",
 ]

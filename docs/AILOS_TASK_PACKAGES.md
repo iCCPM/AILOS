@@ -52,7 +52,7 @@
 |---|---|
 | 今日视图 | （TP-20 已接线 HTTP；pending 清空） |
 | 知识地图 | （TP-11/TP-20 已落地；图谱/mastery/anxiety 已接线；pending 清空） |
-| 错题本 | TP-17、TP-22 |
+| 错题本 | （TP-17/TP-22 已落地；Mistake OCR/变式同源 + OpenMistake HTTP；pending 清空） |
 | Twin 面板 | （TP-10/TP-16/TP-20 已落地；情绪 TP-24 + Twin HTTP 已接线；pending 清空） |
 | 陪伴对话 | （TP-18/TP-19 已接线 HTTP；pending 清空） |
 | 采集控制台 | （TP-26 已接线 HTTP；pending 清空） |

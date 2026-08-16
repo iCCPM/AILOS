@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from ailos_api.application import (
-    CommandNotImplementedError,
     CommandRejected,
     dispatch_command,
     get_query_gateway,
@@ -37,15 +36,24 @@ def test_dispatch_rejects_missing_fields() -> None:
 
 
 def test_known_deferred_commands_stop_at_boundary_without_domain_write() -> None:
-    """OpenMistake remains deferred; StartNextAction handled by TP-20."""
-    with pytest.raises(CommandNotImplementedError, match="deferred"):
-        dispatch_command(
-            {
-                "command_type": "OpenMistake",
-                "student_id": "11111111-1111-4111-8111-111111111111",
-                "mistake_id": "m1",
-            }
-        )
+    """OpenMistake handled by TP-22; StartNextAction handled by TP-20."""
+    from ailos_api.mistake_runtime import reset_mistake_runtime
+
+    reset_mistake_runtime()
+    result = dispatch_command(
+        {
+            "command_type": "OpenMistake",
+            "student_id": "11111111-1111-4111-8111-111111111111",
+            "mistake_id": "22222222-2222-4222-8222-222222222201",
+        }
+    )
+    assert result.status == "ok"
+    assert result.payload is not None
+    assert result.payload["opened"] is True
+    assert result.payload["mastery_touched"] is False
+    assert result.payload["mistake"]["id"] == (
+        "22222222-2222-4222-8222-222222222201"
+    )
 
 
 def test_start_next_action_handled_by_tp20() -> None:

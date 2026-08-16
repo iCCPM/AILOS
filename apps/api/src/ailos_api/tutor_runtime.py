@@ -1,4 +1,7 @@
-"""In-process tutor runtime for Companion / Teacher / Examiner HTTP slice (TP-19)."""
+"""In-process tutor runtime — Companion / Teacher / Examiner (TP-19/22).
+
+Examiner selects from Content Engine published QuestionProjection only.
+"""
 
 from __future__ import annotations
 
@@ -12,15 +15,13 @@ from ailos_domain.ai import (
     CapabilityAwareStubRouter,
     StubOcrTool,
 )
+from ailos_domain.content import ItemSelector, seed_phase1_published_questions
 from ailos_domain.events import InMemoryEventStore
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
-from ailos_domain.tutor import (
-    CompanionService,
-    ExaminerService,
-    TeacherService,
-    load_phase1_question_bank,
-)
+from ailos_domain.tutor import CompanionService, ExaminerService, TeacherService
+
+from ailos_api.content_runtime import get_content_engine
 
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 
@@ -34,6 +35,7 @@ class TutorRuntime:
     teacher: TeacherService = field(init=False)
     examiner: ExaminerService = field(init=False)
     companion: CompanionService = field(init=False)
+    selector: ItemSelector = field(init=False)
 
     def __post_init__(self) -> None:
         graph = load_sz_junior_math_graph()
@@ -70,9 +72,12 @@ class TutorRuntime:
             twin_version_in="twin:api-v1",
             producer_context="AI.Tutor",
         )
-        bank = load_phase1_question_bank()
+        # Shared Content Engine store — Examiner and Mistake variants are同源.
+        engine = get_content_engine()
+        seed_phase1_published_questions(engine.store)
+        self.selector = ItemSelector(store=engine.store)
         self.teacher = TeacherService(orch=self.orch)
-        self.examiner = ExaminerService(orch=self.orch, bank=bank)
+        self.examiner = ExaminerService(orch=self.orch, selector=self.selector)
         self.companion = CompanionService(orch=self.orch)
 
     def companion_chat_query(self, student_id: UUID | None = None) -> dict[str, Any]:

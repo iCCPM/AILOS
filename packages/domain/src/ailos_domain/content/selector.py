@@ -21,11 +21,16 @@ class ItemSelector:
         *,
         knowledge_point_ids: Sequence[str],
         competency: str | None = None,
+        exclude_question_ids: Sequence[UUID] | None = None,
     ) -> QuestionProjection | None:
+        """Pick first published match. ``exclude_question_ids`` skips originals (variants)."""
         wanted = set(knowledge_point_ids)
         if not wanted:
             return None
+        excluded = {UUID(str(x)) for x in (exclude_question_ids or ())}
         for q in sorted(self.store.questions_published(), key=lambda x: str(x.id)):
+            if q.id in excluded:
+                continue
             item = self.store.get(q.content_item_id)
             if item is None or not item.is_selectable:
                 continue

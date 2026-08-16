@@ -1,4 +1,7 @@
-"""TP-19: Teacher + Examiner MVP — teaching never raises Mastery (T-P5)."""
+"""TP-19/22: Teacher + Examiner MVP — teaching never raises Mastery (T-P5).
+
+Examiner reads Content Engine ``ItemSelector`` / published QuestionProjection.
+"""
 
 from __future__ import annotations
 
@@ -14,30 +17,29 @@ from ailos_domain.ai import (
     StubOcrTool,
     scan_ai_forbidden_imports,
 )
-from ailos_domain.evidence import EVIDENCE_WEIGHTS_V1, EvidenceType
+from ailos_domain.content import ContentItemStore, ItemSelector, new_phase1_content_store
 from ailos_domain.events import InMemoryEventStore, replay
+from ailos_domain.evidence import EVIDENCE_WEIGHTS_V1, EvidenceType
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.mastery import initial_state, take_snapshot
 from ailos_domain.tutor import (
     CompanionService,
     ExaminerService,
-    PublishedQuestionBank,
     TeacherService,
-    load_phase1_question_bank,
     scan_tutor_forbidden_imports,
 )
 
 _T0 = datetime(2026, 8, 16, 14, 0, tzinfo=UTC)
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 _KP_VIETA = "ALG-QUAD-L4-vieta"
-_KP_MISSING = "ALG-QUAD-L4-disc"  # published in graph but not in bank for apply
+_KP_MISSING = "ALG-QUAD-L4-disc"  # published in graph but not in phase1 bank for apply
 
 
 def _services(
     *,
     ocr_confidence: float = 0.9,
-    bank: PublishedQuestionBank | None = None,
+    selector: ItemSelector | None = None,
 ) -> tuple[TeacherService, ExaminerService, CompanionService, AIOrchestrator]:
     store = InMemoryEventStore()
     graph = load_sz_junior_math_graph()
@@ -70,10 +72,10 @@ def _services(
         ),
         twin_version_in="twin:test-v1",
     )
-    bank = bank if bank is not None else load_phase1_question_bank()
+    sel = selector if selector is not None else ItemSelector(store=new_phase1_content_store())
     return (
         TeacherService(orch=orch),
-        ExaminerService(orch=orch, bank=bank),
+        ExaminerService(orch=orch, selector=sel),
         CompanionService(orch=orch),
         orch,
     )
@@ -176,7 +178,8 @@ def test_examiner_prefers_published_bank() -> None:
 
 
 def test_examiner_ai_draft_parks_via_commit_not_published() -> None:
-    _, examiner, _, orch = _services(bank=PublishedQuestionBank())  # empty bank
+    empty = ItemSelector(store=ContentItemStore())
+    _, examiner, _, orch = _services(selector=empty)
     out = examiner.select_or_draft(
         student_id=STUDENT_A_ID,
         knowledge_point_ids=[_KP_MISSING],
@@ -191,10 +194,13 @@ def test_examiner_ai_draft_parks_via_commit_not_published() -> None:
     assert out.proposal is not None
     assert out.proposal.counts_as_evidence is False
     assert any(e.event_type == EVENT_AI_PROPOSAL_COMMITTED for e in out.events)
-    # Draft must not appear as published bank item
-    assert examiner.bank.find_published(
-        knowledge_point_ids=[_KP_MISSING], competency="apply"
-    ) is None
+    # Draft must not appear as published Content Engine item
+    assert (
+        examiner.selector.select(
+            knowledge_point_ids=[_KP_MISSING], competency="apply"
+        )
+        is None
+    )
 
 
 def test_examiner_rejects_fictional_kp_in_ai_draft() -> None:
@@ -210,13 +216,14 @@ def test_examiner_rejects_fictional_kp_in_ai_draft() -> None:
         }
     )
     orch = AIOrchestrator(store=store, graph=graph, model_router=router)
-    examiner = ExaminerService(orch=orch, bank=PublishedQuestionBank())
+    examiner = ExaminerService(
+        orch=orch, selector=ItemSelector(store=ContentItemStore())
+    )
     out = examiner.select_or_draft(
         student_id=STUDENT_A_ID,
         knowledge_point_ids=["FAKE-KP-NOPE"],
         competency="apply",
     )
-    # Interact rejects fictional KP; select_or_draft surfaces rejection
     assert out.rejected is True
     assert out.committed is False
 

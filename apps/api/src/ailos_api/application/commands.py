@@ -62,7 +62,7 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     ),
 }
 
-_DEFERRED = frozenset({"OpenMistake"})
+_DEFERRED = frozenset()
 _CONTENT_COMMANDS = frozenset(
     {
         "AddSiteSource",
@@ -140,6 +140,9 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
     if command_type == "StartNextAction":
         return _dispatch_start_next_action(payload)
 
+    if command_type == "OpenMistake":
+        return _dispatch_open_mistake(payload)
+
     if command_type in _CONTENT_COMMANDS:
         return _dispatch_content(command_type, payload)
 
@@ -167,6 +170,23 @@ def _dispatch_start_next_action(payload: Mapping[str, Any]) -> CommandResult:
         command_type="StartNextAction",
         detail="next_action_started",
         payload=started,
+    )
+
+
+def _dispatch_open_mistake(payload: Mapping[str, Any]) -> CommandResult:
+    """TP-22: OpenMistake — open mistake detail; never touches Mastery."""
+    from ailos_api.mistake_runtime import get_mistake_runtime
+
+    student_id = UUID(str(payload["student_id"]))
+    mistake_id = UUID(str(payload["mistake_id"]))
+    opened = get_mistake_runtime().open_mistake(
+        student_id=student_id, mistake_id=mistake_id
+    )
+    return CommandResult(
+        status="ok",
+        command_type="OpenMistake",
+        detail="mistake_opened",
+        payload=opened,
     )
 
 

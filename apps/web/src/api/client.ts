@@ -1,4 +1,4 @@
-/** Thin HTTP client for TP-19 companion / tutor + TP-24 emotion + TP-26 content. */
+/** Thin HTTP client for TP-19 companion / tutor + TP-22 mistake + TP-24 emotion + TP-26 content. */
 
 import type {
   AilosCommand,
@@ -7,6 +7,7 @@ import type {
   ContentSourcesQuery,
   EmotionStateQuery,
   KnowledgeMapQuery,
+  MistakeBookQuery,
   SiteDiscoveryQuery,
   TodayViewQuery,
   TwinPanelQuery,
@@ -23,6 +24,14 @@ export async function queryCompanionChat(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`companion-chat ${res.status}`);
   return res.json() as Promise<CompanionChatQuery>;
+}
+
+export async function queryMistakeBook(studentId: string) {
+  const url = new URL("/queries/mistake-book", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`mistake-book ${res.status}`);
+  return res.json() as Promise<MistakeBookQuery>;
 }
 
 export async function queryEmotionState(studentId: string) {

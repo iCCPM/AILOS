@@ -1,7 +1,7 @@
-"""Examiner service — bank-first selection + AI Generating draft park (TP-19).
+"""Examiner service — Content Engine published-first + AI Generating park (TP-19/22).
 
-AI drafts go through AIProposalCommitted only as ParkContentDraft.
-They do NOT enter the published bank (Content Engine / TP-21 owns ingest).
+Selection reads ``ItemSelector`` / ``QuestionProjection`` only (published).
+AI drafts go through AIProposalCommitted as ParkContentDraft — never auto-publish.
 """
 
 from __future__ import annotations
@@ -17,17 +17,17 @@ from ailos_domain.ai.orchestrator import (
     AIOrchestrator,
 )
 from ailos_domain.ai.registry import AICapability, AIRole
-from ailos_domain.tutor.bank import PublishedQuestionBank
+from ailos_domain.content.selector import ItemSelector
 from ailos_domain.tutor.errors import ExaminerError
 from ailos_domain.tutor.models import ExaminerResult
 
 
 @dataclass
 class ExaminerService:
-    """AI_ARCHITECTURE §2.3 — objective items prefer bank; AI draft must validate."""
+    """AI_ARCHITECTURE §2.3 — objective items prefer published; AI draft must validate."""
 
     orch: AIOrchestrator
-    bank: PublishedQuestionBank
+    selector: ItemSelector
 
     def select_or_draft(
         self,
@@ -39,6 +39,7 @@ class ExaminerService:
         occurred_at: datetime | None = None,
         state_diff_snapshot_id: str | None = None,
         commit_ai_draft: bool = True,
+        exclude_question_ids: Sequence[UUID] | None = None,
     ) -> ExaminerResult:
         kps = tuple(str(k) for k in knowledge_point_ids)
         if not kps:
@@ -46,9 +47,10 @@ class ExaminerService:
         if not competency.strip():
             raise ExaminerError("competency required")
 
-        published = self.bank.find_published(
+        published = self.selector.select(
             knowledge_point_ids=kps,
             competency=competency,
+            exclude_question_ids=exclude_question_ids,
         )
         if published is not None:
             return ExaminerResult(
