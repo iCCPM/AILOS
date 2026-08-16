@@ -275,8 +275,11 @@
 
 - **Dep：** TP-10, TP-13, TP-16, TP-24。
 - **交付物：** Drum/证据/情绪最小展示；无积分。
-- **预估：** ~12 文件，24h。
-- **AC：** 无 points/badge/checkin；红缓冲不推无关新课。
+- **交付物增补（TP-24 未纳入项收口，owner 2026-08-16 裁决）：**
+  1. Twin 面板 / 知识地图 mock→真实 API 收尾：摘除 TP-16、TP-11 对应 `pending_tps`（按 TP-00B 待对接语义逐项核）。
+  2. 行为事件→情绪规则自动触发：作答 / 错题 / 会话事件的上游调用方接入 `ApplyEmotionBehavior`，不再依赖手工 Command。
+- **预估：** ~14 文件，28h。
+- **AC：** 无 points/badge/checkin；红缓冲不推无关新课；作答事件后 emotion_state 经规则服务自动更新（有对账测试）。
 - **Trace：** T-GM1。
 
 ---
@@ -297,8 +300,9 @@
 - **Objective：** PaddleOCR + 分类学 + 变式 + FSRS 复测阈值。
 - **Dep：** TP-17, TP-08, TP-21。
 - **交付物：** OCR 适配、根因协议、Resolved 规则。
-- **预估：** ~12 文件，24h。
-- **AC：** 低置信不 commit；无间隔复测不 Resolved。
+- **交付物增补（TP-21 未纳入项收口，owner 2026-08-16 裁决）：** 题库读模型合流——Examiner 选题与变式选题统一走 Content Engine 的 Question 投影（`published` 唯一可选源），废除 Examiner 侧独立的 PublishedQuestionBank 读模型。
+- **预估：** ~14 文件，28h。
+- **AC：** 低置信不 commit；无间隔复测不 Resolved；Examiner 与变式选题同源（有同源测试）。
 - **Trace：** T-X1, Mistake Engine。
 
 ### TP-23 School Context `[P1 构建]`
@@ -337,8 +341,9 @@
 - **交付物：**
   1. contracts：`ContentProgressQuery`（站点数、按状态/题型/学科聚合的 Item 计数、近 N 次抓取日志摘要）、`DiscoverSiteSources` Command + 发现结果 Query（可插拔 search provider，CI 用 stub）；修订 queries.ts 中"无前端页"注释。
   2. api：进度聚合 Query + 发现端点（复用 TP-21 content runtime）。
-  3. web：采集控制台页——站点源增删表单、发现候选确认列表、空闲窗/`crawl_policy` 计划视图、进度可视化（按状态/题型的分布条、抓取时间线），视觉沿用现有墨绿单色相语言，禁游戏化元素（铁律 1）。
-- **预估：** ~12 文件，24h。
+  3. **真实外网 fetcher（TP-21 未纳入项收口）：** httpx + 正文抽取实现，运行时默认启用、CI 仍用 StubFetcher/录制夹具；遵守 `crawl_policy` 并发/间隔参数。
+  4. web：采集控制台页——站点源增删表单、发现候选确认列表、空闲窗/`crawl_policy` 计划视图、进度可视化（按状态/题型的分布条、抓取时间线），视觉沿用现有墨绿单色相语言，禁游戏化元素（铁律 1）。
+- **预估：** ~14 文件，28h。
 - **AC：** 页面可添加/删除站点源并真实落 API（`mode: "api"`，API 不可达时本地草稿兜底）；进度数字与 `crawl_fetch_log`/`content_item` 聚合一致（有对账测试）；发现候选不确认不入注册表。
 - **Trace：** Content Engine（T-SS1）。
 
@@ -352,6 +357,6 @@
 | TP-00C | `[P1 构建]` | ~8h |
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
-| TP-01–20 修订 | `[P1 构建]` | ~318h |
-| TP-21–26 | 见上 | ~136h |
-| 合计粗估 | | ~502h（一人，不含内容生产） |
+| TP-01–20 修订 | `[P1 构建]` | ~322h |
+| TP-21–26 | 见上 | ~144h |
+| 合计粗估 | | ~514h（一人，不含内容生产） |
