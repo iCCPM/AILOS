@@ -40,7 +40,7 @@ Product Constitution
 | T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | **TP-13：** 无链计划校验失败；加权最长路径（非教材章序）；计划项 ⊆ 链 ∪ 缓冲动作；整式→二次函数最小路径夹具 |
 | T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | **TP-13：** 链后排程前分配四类缓冲（集中安全时间，禁任务×1.5）；消耗公式 + 红触发 `requires_replanning`；缓冲非自由刷题 |
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
-| T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用 |
+| T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用；**TP-21 Content Engine：** 九步流水线顺序固定（Ingestion→OCR→Parsing→Normalization→Knowledge Tagging→Deduplication→Difficulty Estimation→Quality Review→Selection）；缺 Tagging 或 Review 失败不得 Selection；`published` 必须挂 L2，缺 L4 须显式 `incomplete_tag`；指纹=题干规范化哈希，重复指纹不得两条 published；采集调度仅空闲窗 + 可配置 `crawl_policy`（默认保守，无 robots/ToS/白名单前置）；站点源可增删；CI 仅 stub/录制夹具离线；Generating 仅 ParkContentDraft 禁止自动入库 |
 | T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B 空科目不能激活 Goal；TP-04：启用过滤——Physics 等节点可存，不可对学生 A/B 派发（只看 `enabled_subjects` / packs，无硬编码学科禁令） |
 | T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | 无事件时提案不落库 |
 | T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | **TP-13：** `DeclaredSchoolOccupancy`(EXAM_SCHEDULE) 48h 夹具压制无关系统 `ChainLearn`；实体接通属 TP-23 |
@@ -73,3 +73,4 @@ Product Constitution
 | T-X1 | TP-17 | Mistake 生命周期；再评门禁 Resolved；Recurring 升级 + 概念诊断计划项；事件 MistakeCreated/Classified/Resolved/Reopened |
 | T-P5 | TP-18 | AI Orchestrator：角色/能力域注册表；schema+KP 校验；审计哈希；提案→commit 唯一路径；架构执法禁 AI 写内核 |
 | T-P5 | TP-19 | Teacher 文本/图片教学 + Examiner 题库优先/草案停放；讲解不升掌握；陪伴页 FastAPI 接线 |
+| T-SS1 / Content Engine | TP-21 | 统一流水线 + 指纹去重 + QA 门 + 空闲窗调度 + 站点源注册表 + crawl_policy；Internet `[P1 构建]`（Amendment 003） |

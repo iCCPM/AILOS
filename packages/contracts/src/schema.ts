@@ -216,3 +216,45 @@ export interface LearningEvent {
   causation_id: string | null;
   correlation_id: string | null;
 }
+
+/** §4b site_source — Content Engine crawl origin registry (TP-21). */
+export interface SiteSource {
+  id: string;
+  name: string;
+  base_url: string;
+  enabled: boolean;
+  created_at: string;
+  notes: string | null;
+}
+
+/** §4b crawl_policy — engineering throttle (Amendment 003). */
+export interface CrawlPolicy {
+  max_concurrent: number;
+  request_interval_seconds: number;
+  max_urls_per_run: number;
+  enabled: boolean;
+}
+
+/** §4b crawl_idle_window */
+export interface CrawlIdleWindow {
+  start: string;
+  end: string;
+  label: string | null;
+}
+
+/** §4 content_item (pipeline object; published projection is question). */
+export interface ContentItem {
+  id: string;
+  source_layer: string;
+  source_url: string | null;
+  collected_at: string | null;
+  pipeline_status: string;
+  fingerprint: string;
+  l2_id: string | null;
+  l4_id: string | null;
+  incomplete_tag: boolean;
+  subject: string;
+  difficulty_est: number | null;
+  quality_reviewer: string | null;
+  created_at: string;
+}

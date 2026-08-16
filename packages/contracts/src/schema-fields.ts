@@ -144,6 +144,41 @@ export const LEARNING_EVENT_FIELDS = [
   "correlation_id",
 ] as const;
 
+/** §4b site_source (TP-21) */
+export const SITE_SOURCE_FIELDS = [
+  "id",
+  "name",
+  "base_url",
+  "enabled",
+  "created_at",
+  "notes",
+] as const;
+
+/** §4b crawl_policy (TP-21 / Amendment 003) */
+export const CRAWL_POLICY_FIELDS = [
+  "max_concurrent",
+  "request_interval_seconds",
+  "max_urls_per_run",
+  "enabled",
+] as const;
+
+/** §4 content_item core columns (existing schema; do not redefine). */
+export const CONTENT_ITEM_FIELDS = [
+  "id",
+  "source_layer",
+  "source_url",
+  "collected_at",
+  "pipeline_status",
+  "fingerprint",
+  "l2_id",
+  "l4_id",
+  "incomplete_tag",
+  "subject",
+  "difficulty_est",
+  "quality_reviewer",
+  "created_at",
+] as const;
+
 /** Forbidden gamification / false-mastery columns (T-GM1 + schema bans). */
 export const FORBIDDEN_SCHEMA_KEYS = [
   "points",

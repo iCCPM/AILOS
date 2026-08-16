@@ -16,6 +16,9 @@ import type {
   Skill,
   StudentProfile,
   TwinState,
+  SiteSource,
+  CrawlPolicy,
+  CrawlIdleWindow,
 } from "./schema.js";
 import type { GoalPortraitView } from "./goal-portrait.js";
 import type { TodayExtrasQuery } from "./today-extras.js";
@@ -62,6 +65,13 @@ export interface CompanionChatQuery {
   student_profile: StudentProfile;
   /** AIInteractionCreated (and related) events; envelope keys = learning_event. */
   interactions: LearningEvent[];
+}
+
+/** TP-21 Content Engine admin reads — no dedicated web page in Phase 1. */
+export interface ContentSourcesQuery {
+  site_sources: SiteSource[];
+  crawl_policy: CrawlPolicy;
+  idle_windows: CrawlIdleWindow[];
 }
 
 /** Data-source annotation required on every page. */

@@ -1,7 +1,8 @@
-"""Minimal FastAPI app — Companion / Teacher / Examiner HTTP slice (TP-19).
+"""Minimal FastAPI app — Companion / Teacher / Examiner / Content HTTP (TP-19/21).
 
 Wiring decision (TASK_PACKAGES TP-00B §接线裁决): first page-consuming write TP
 ships FastAPI routes + companion mock→API replacement.
+TP-21: Content sources API only (no dedicated web page).
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ailos_api import health
 from ailos_api.application.commands import CommandRejected, dispatch_command
+from ailos_api.content_runtime import get_content_engine, reset_content_engine
 from ailos_api.tutor_runtime import get_tutor_runtime, reset_tutor_runtime
 
 
@@ -39,6 +41,16 @@ def create_app() -> FastAPI:
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return runtime.companion_chat_query(sid)
 
+    @app.get("/queries/content-sources")
+    def content_sources() -> dict[str, Any]:
+        """ContentSourcesQuery — site registry + crawl_policy + idle windows."""
+        engine = get_content_engine()
+        return {
+            "site_sources": [s.to_dict() for s in engine.list_site_sources()],
+            "crawl_policy": engine.policy.to_dict(),
+            "idle_windows": [w.to_dict() for w in engine.idle_windows],
+        }
+
     @app.post("/commands")
     def post_command(payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -51,6 +63,12 @@ def create_app() -> FastAPI:
     def reset_tutor() -> dict[str, str]:
         """Test-only reset of in-memory tutor runtime."""
         reset_tutor_runtime()
+        return {"status": "ok"}
+
+    @app.post("/test/reset-content")
+    def reset_content() -> dict[str, str]:
+        """Test-only reset of in-memory content engine."""
+        reset_content_engine()
         return {"status": "ok"}
 
     return app

@@ -47,10 +47,46 @@ export interface RequestExamItemCommand {
   difficulty?: string;
 }
 
+/** TP-21 — register a crawl site source (no whitelist). */
+export interface AddSiteSourceCommand {
+  command_type: "AddSiteSource";
+  name: string;
+  base_url: string;
+  enabled?: boolean;
+  notes?: string | null;
+}
+
+/** TP-21 — remove a crawl site source. */
+export interface RemoveSiteSourceCommand {
+  command_type: "RemoveSiteSource";
+  site_source_id: string;
+}
+
+/** TP-21 — paste URL/text fallback into content pipeline (not auto-published). */
+export interface IngestContentPasteCommand {
+  command_type: "IngestContentPaste";
+  text: string;
+  source_url?: string | null;
+  source_layer?: "official" | "student" | "internet" | "ai";
+}
+
+/** TP-21 — update crawl_policy throttle (engineering, not compliance). */
+export interface UpdateCrawlPolicyCommand {
+  command_type: "UpdateCrawlPolicy";
+  max_concurrent?: number;
+  request_interval_seconds?: number;
+  max_urls_per_run?: number;
+  enabled?: boolean;
+}
+
 export type AilosCommand =
   | StartNextActionCommand
   | OpenMistakeCommand
   | SendCompanionMessageCommand
   | RequestTeachingCommand
   | RequestImageTeachingCommand
-  | RequestExamItemCommand;
+  | RequestExamItemCommand
+  | AddSiteSourceCommand
+  | RemoveSiteSourceCommand
+  | IngestContentPasteCommand
+  | UpdateCrawlPolicyCommand;

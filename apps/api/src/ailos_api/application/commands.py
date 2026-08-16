@@ -1,7 +1,8 @@
-"""Command dispatch — Interface envelopes → tutor handlers (TP-19) or deferred.
+"""Command dispatch — Interface envelopes → tutor / content handlers.
 
 Known ``command_type`` values align with ``packages/contracts`` commands.ts.
 Teacher / Examiner / Companion never write Mastery / Evidence.
+Content commands never auto-publish AI drafts.
 """
 
 from __future__ import annotations
@@ -10,6 +11,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
+
+from ailos_domain.content import CrawlPolicy, SourceLayer
 
 # Contract command_type literals (packages/contracts/src/commands.ts).
 KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
@@ -20,6 +23,10 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "RequestTeaching",
         "RequestImageTeaching",
         "RequestExamItem",
+        "AddSiteSource",
+        "RemoveSiteSource",
+        "IngestContentPaste",
+        "UpdateCrawlPolicy",
     }
 )
 
@@ -36,9 +43,29 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "RequestExamItem": frozenset(
         {"command_type", "student_id", "knowledge_point_ids"}
     ),
+    "AddSiteSource": frozenset({"command_type", "name", "base_url"}),
+    "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
+    "IngestContentPaste": frozenset({"command_type", "text"}),
+    "UpdateCrawlPolicy": frozenset({"command_type"}),
 }
 
 _DEFERRED = frozenset({"StartNextAction", "OpenMistake"})
+_CONTENT_COMMANDS = frozenset(
+    {
+        "AddSiteSource",
+        "RemoveSiteSource",
+        "IngestContentPaste",
+        "UpdateCrawlPolicy",
+    }
+)
+_TUTOR_COMMANDS = frozenset(
+    {
+        "SendCompanionMessage",
+        "RequestTeaching",
+        "RequestImageTeaching",
+        "RequestExamItem",
+    }
+)
 
 
 class CommandRejected(ValueError):
@@ -51,7 +78,7 @@ class CommandNotImplementedError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class CommandResult:
-    """Application acknowledgement — may include tutor payload; never Mastery."""
+    """Application acknowledgement — may include tutor/content payload."""
 
     status: str
     command_type: str
@@ -70,7 +97,7 @@ class CommandResult:
 
 
 def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
-    """Validate Command envelope; route TP-19 tutor commands; defer the rest."""
+    """Validate Command envelope; route TP-19 tutor / TP-21 content; defer rest."""
     if not isinstance(payload, Mapping):
         raise CommandRejected("command payload must be a mapping")
     command_type = payload.get("command_type")
@@ -89,6 +116,98 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
             "business handler deferred to a later TP"
         )
 
+    if command_type in _CONTENT_COMMANDS:
+        return _dispatch_content(command_type, payload)
+
+    if command_type in _TUTOR_COMMANDS:
+        return _dispatch_tutor(command_type, payload)
+
+    raise CommandNotImplementedError(f"unhandled command_type {command_type!r}")
+
+
+def _dispatch_content(
+    command_type: str, payload: Mapping[str, Any]
+) -> CommandResult:
+    from ailos_api.content_runtime import apply_crawl_policy, get_content_engine
+
+    engine = get_content_engine()
+
+    if command_type == "AddSiteSource":
+        src = engine.add_site_source(
+            name=str(payload["name"]),
+            base_url=str(payload["base_url"]),
+            enabled=bool(payload.get("enabled", True)),
+            notes=(
+                str(payload["notes"]) if payload.get("notes") is not None else None
+            ),
+        )
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="site_source_added",
+            payload=src.to_dict(),
+        )
+
+    if command_type == "RemoveSiteSource":
+        sid = UUID(str(payload["site_source_id"]))
+        engine.remove_site_source(sid)
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="site_source_removed",
+            payload={"site_source_id": str(sid)},
+        )
+
+    if command_type == "IngestContentPaste":
+        layer_raw = str(payload.get("source_layer") or "internet")
+        try:
+            layer = SourceLayer(layer_raw)
+        except ValueError as exc:
+            raise CommandRejected(f"invalid source_layer {layer_raw!r}") from exc
+        item = engine.ingest_paste(
+            text=str(payload["text"]),
+            source_url=(
+                str(payload["source_url"])
+                if payload.get("source_url") is not None
+                else None
+            ),
+            source_layer=layer,
+        )
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="ingested",
+            payload=item.to_dict(),
+        )
+
+    if command_type == "UpdateCrawlPolicy":
+        current = engine.policy
+        policy = CrawlPolicy(
+            max_concurrent=int(
+                payload.get("max_concurrent", current.max_concurrent)
+            ),
+            request_interval_seconds=float(
+                payload.get(
+                    "request_interval_seconds", current.request_interval_seconds
+                )
+            ),
+            max_urls_per_run=int(
+                payload.get("max_urls_per_run", current.max_urls_per_run)
+            ),
+            enabled=bool(payload.get("enabled", current.enabled)),
+        )
+        applied = apply_crawl_policy(policy)
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="crawl_policy_updated",
+            payload=applied.to_dict(),
+        )
+
+    raise CommandNotImplementedError(f"unhandled content command {command_type!r}")
+
+
+def _dispatch_tutor(command_type: str, payload: Mapping[str, Any]) -> CommandResult:
     from ailos_api.tutor_runtime import get_tutor_runtime
 
     runtime = get_tutor_runtime()
@@ -163,4 +282,4 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
             payload=exam.to_dict(),
         )
 
-    raise CommandNotImplementedError(f"unhandled command_type {command_type!r}")
+    raise CommandNotImplementedError(f"unhandled tutor command {command_type!r}")

@@ -1,0 +1,184 @@
+"""Content Engine service — crawl → pipeline → select (TP-21)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from uuid import UUID
+
+from ailos_domain.content.crawl_policy import CrawlPolicy, default_crawl_policy
+from ailos_domain.content.models import (
+    ContentItem,
+    ContentItemStore,
+    QuestionProjection,
+    SourceLayer,
+)
+from ailos_domain.content.pipeline import ContentPipeline, TaggingInput
+from ailos_domain.content.ports import ContentFetcher
+from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
+from ailos_domain.content.scheduler import (
+    CrawlScheduler,
+    IdleWindow,
+    default_idle_windows,
+)
+from ailos_domain.content.selector import ItemSelector
+from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.knowledge.graph import KnowledgeGraph
+from ailos_domain.subjects import Subject
+
+
+@dataclass
+class ContentEngine:
+    """Facade wiring registry + scheduler + pipeline + selector."""
+
+    graph: KnowledgeGraph
+    store: ContentItemStore = field(default_factory=ContentItemStore)
+    registry: SiteSourceRegistry = field(default_factory=SiteSourceRegistry)
+    event_store: InMemoryEventStore | None = None
+    fetcher: ContentFetcher | None = None
+    policy: CrawlPolicy = field(default_factory=default_crawl_policy)
+    idle_windows: tuple[IdleWindow, ...] = field(default_factory=default_idle_windows)
+    default_subject: str = Subject.MATHEMATICS.value
+
+    def __post_init__(self) -> None:
+        self.pipeline = ContentPipeline(
+            store=self.store,
+            graph=self.graph,
+            event_store=self.event_store,
+        )
+        self.selector = ItemSelector(store=self.store)
+        self.scheduler: CrawlScheduler | None = None
+        if self.fetcher is not None:
+            self.scheduler = CrawlScheduler(
+                registry=self.registry,
+                fetcher=self.fetcher,
+                policy=self.policy,
+                idle_windows=self.idle_windows,
+            )
+
+    # --- site source CRUD -------------------------------------------------------
+
+    def add_site_source(
+        self,
+        *,
+        name: str,
+        base_url: str,
+        enabled: bool = True,
+        notes: str | None = None,
+    ) -> SiteSource:
+        return self.registry.add(
+            name=name, base_url=base_url, enabled=enabled, notes=notes
+        )
+
+    def remove_site_source(self, source_id: UUID) -> None:
+        self.registry.remove(source_id)
+
+    def list_site_sources(self) -> tuple[SiteSource, ...]:
+        return self.registry.list_all()
+
+    def set_crawl_policy(self, policy: CrawlPolicy) -> None:
+        self.policy = policy
+        if self.scheduler is not None:
+            self.scheduler.set_policy(policy)
+
+    def set_idle_windows(self, windows: Sequence[IdleWindow]) -> None:
+        self.idle_windows = tuple(windows)
+        if self.scheduler is not None:
+            self.scheduler.set_idle_windows(windows)
+
+    # --- manual paste fallback --------------------------------------------------
+
+    def ingest_paste(
+        self,
+        *,
+        text: str,
+        source_url: str | None = None,
+        source_layer: SourceLayer = SourceLayer.INTERNET,
+        subject: str | None = None,
+    ) -> ContentItem:
+        return self.pipeline.ingest_text(
+            text=text,
+            source_layer=source_layer,
+            subject=subject or self.default_subject,
+            source_url=source_url,
+        )
+
+    def publish_with_tags(
+        self,
+        item_id: UUID,
+        tagging: TaggingInput,
+    ) -> tuple[ContentItem, QuestionProjection | None]:
+        return self.pipeline.run_to_publish(item_id, tagging)
+
+    # --- scheduled crawl --------------------------------------------------------
+
+    def crawl_and_ingest(
+        self,
+        *,
+        now: datetime,
+        tagging_for_url: dict[str, TaggingInput] | None = None,
+        default_tagging: TaggingInput | None = None,
+    ) -> list[ContentItem]:
+        """Run scheduler (idle-gated) then ingest each fetch into the pipeline.
+
+        Items stop at ingested unless tagging is supplied — callers typically
+        call ``publish_with_tags`` per item. When tagging is provided, runs
+        through publish (duplicates become DUPLICATE_REJECTED).
+        """
+        if self.scheduler is None:
+            raise RuntimeError("ContentEngine.fetcher required for crawl_and_ingest")
+        pages = self.scheduler.run_once(now=now)
+        created: list[ContentItem] = []
+        for page in pages:
+            # Resolve site_source_id from registry by URL prefix match.
+            site_id = None
+            for src in self.registry.list_enabled():
+                if page.url.startswith(src.base_url):
+                    site_id = src.id
+                    break
+            item = self.pipeline.ingest_text(
+                text=page.body_text,
+                source_layer=SourceLayer.INTERNET,
+                subject=self.default_subject,
+                source_url=page.url,
+                collected_at=now,
+                site_source_id=site_id,
+                created_at=now,
+            )
+            tagging = None
+            if tagging_for_url and page.url in tagging_for_url:
+                tagging = tagging_for_url[page.url]
+            elif default_tagging is not None:
+                tagging = default_tagging
+            if tagging is not None:
+                item, _q = self.pipeline.run_to_publish(item.id, tagging)
+            created.append(item)
+        return created
+
+    def select_item(
+        self,
+        *,
+        knowledge_point_ids: Sequence[str],
+        competency: str | None = None,
+    ) -> QuestionProjection | None:
+        return self.selector.select(
+            knowledge_point_ids=knowledge_point_ids,
+            competency=competency,
+        )
+
+    def park_ai_draft(
+        self,
+        *,
+        content_body: str,
+        knowledge_point_ids: Sequence[str],
+        competency: str = "apply",
+        subject: str | None = None,
+    ) -> ContentItem:
+        """Generating → ParkContentDraft only — never auto-publishes."""
+        return self.pipeline.park_ai_draft(
+            content_body=content_body,
+            subject=subject or self.default_subject,
+            knowledge_point_ids=knowledge_point_ids,
+            competency=competency,
+        )

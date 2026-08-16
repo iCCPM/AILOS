@@ -88,12 +88,14 @@
 |---|---|---|
 | id | uuid | 是 |
 | source_layer | text | 是 | official/student/internet/ai |
-| source_url | text | 否 |
+| source_url | text | 否 | Internet/粘贴保留来源 URL（Amendment 003） |
+| collected_at | timestamptz | 否 | 采集时间；Internet 层必填 |
 | raw_refs | jsonb | 否 |
 | pipeline_status | text | 是 | ingested…published/rejected |
-| fingerprint | text | 是 | UNIQUE |
+| fingerprint | text | 是 | UNIQUE（published 去重键） |
 | l2_id | text | published 时是 |
-| l4_id | text | 否 | P1 可 incomplete_tag |
+| l4_id | text | 否 | P1 可缺，但须 incomplete_tag |
+| incomplete_tag | boolean | 是 | 缺 L4 时必须 true；禁止静默缺省 |
 | subject | text | 是 |
 | difficulty_est | numeric | 否 |
 | quality_reviewer | text | 否 |
@@ -111,6 +113,51 @@
 | status | text | 是 |
 
 索引：`fingerprint`，`(subject, status)`，GIN `knowledge_point_ids`。
+
+---
+
+## 4b. Content Engine 采集（TP-21 / Amendment 003）
+
+`content_item` 字段权威仍见 §4；本节仅新增采集调度与站点源逻辑表。  
+不设 robots/ToS 前置门槛、无白名单；`crawl_policy` 为工程自我保护参数（防封 IP），默认保守，所有者可调高或关闭。
+
+| site_source | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| name | text | 是 |
+| base_url | text | 是 |
+| enabled | boolean | 是 |
+| notes | text | 否 |
+| created_at | timestamptz | 是 |
+
+| crawl_idle_window | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| start_local | time | 是 | 空闲窗起点（本地墙钟） |
+| end_local | time | 是 | 空闲窗终点（半开区间）；可跨日 |
+| label | text | 否 |
+| enabled | boolean | 是 |
+
+| crawl_policy | 类型 | 必填 | 默认 |
+|---|---|---|---|
+| id | text | 是 | 单行配置键，如 `default` |
+| max_concurrent | int | 是 | 1 |
+| request_interval_seconds | numeric | 是 | 5.0 |
+| max_urls_per_run | int | 是 | 20 |
+| enabled | boolean | 是 | true |
+
+| crawl_fetch_log | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| site_source_id | uuid | 是 |
+| url | text | 是 |
+| started_at | timestamptz | 是 |
+| finished_at | timestamptz | 是 |
+| status | text | 是 | ok / skipped_idle / skipped_policy / error / duplicate_skip |
+| detail | text | 否 |
+| content_item_id | uuid | 否 |
+
+索引：`site_source(base_url)`，`crawl_fetch_log(site_source_id, started_at)`。
 
 ---
 
@@ -292,3 +339,4 @@ L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允
 - mastery_state 重放与 DATA_EVIDENCE 黄金向量一致。
 - 无 `mastery_percent` 列。
 - emotion_state 无 AI 直接 UPDATE 路径（仅规则服务）。
+- content：未 Review 不可选题；空闲窗外调度拒绝；指纹去重不产生第二条 published；站点源可增删（TP-21）。
