@@ -55,6 +55,7 @@
 | 错题本 | TP-17、TP-22 |
 | Twin 面板 | TP-10、TP-16、TP-24；目标画像另标 TP-05、TP-10、TP-11、TP-20 |
 | 陪伴对话 | （TP-18/TP-19 已接线 HTTP；pending 清空） |
+| 采集控制台 | TP-26（owner 2026-08-16 裁决新增页） |
 
 **`pending_tps` / 待对接语义（权威）：**
 
@@ -329,6 +330,18 @@
 - **AC：** schema 测试；重放列齐全。
 - **Trace：** DATABASE_SCHEMA。
 
+### TP-26 Content 采集控制台 `[P1 构建]`（owner 2026-08-16 裁决新增）
+
+- **Objective：** 采集模块前端控制台：站点源管理（添加/删除 URL）、站点自动发现、采集计划视图、采集进度可视化。
+- **Dep：** TP-21。
+- **交付物：**
+  1. contracts：`ContentProgressQuery`（站点数、按状态/题型/学科聚合的 Item 计数、近 N 次抓取日志摘要）、`DiscoverSiteSources` Command + 发现结果 Query（可插拔 search provider，CI 用 stub）；修订 queries.ts 中"无前端页"注释。
+  2. api：进度聚合 Query + 发现端点（复用 TP-21 content runtime）。
+  3. web：采集控制台页——站点源增删表单、发现候选确认列表、空闲窗/`crawl_policy` 计划视图、进度可视化（按状态/题型的分布条、抓取时间线），视觉沿用现有墨绿单色相语言，禁游戏化元素（铁律 1）。
+- **预估：** ~12 文件，24h。
+- **AC：** 页面可添加/删除站点源并真实落 API（`mode: "api"`，API 不可达时本地草稿兜底）；进度数字与 `crawl_fetch_log`/`content_item` 聚合一致（有对账测试）；发现候选不确认不入注册表。
+- **Trace：** Content Engine（T-SS1）。
+
 ---
 
 ## 汇总
@@ -340,5 +353,5 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~318h |
-| TP-21–25 | 见上 | ~112h |
-| 合计粗估 | | ~478h（一人，不含内容生产） |
+| TP-21–26 | 见上 | ~136h |
+| 合计粗估 | | ~502h（一人，不含内容生产） |
