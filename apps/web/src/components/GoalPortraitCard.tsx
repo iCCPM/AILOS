@@ -12,7 +12,7 @@ import { SourceBadge } from "./SourceBadge";
 
 const portraitSource: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-04", "TP-05", "TP-10", "TP-11", "TP-20"],
+  pending_tps: ["TP-05", "TP-10", "TP-11", "TP-20"],
 };
 
 const DEFAULT_OPEN_L1 = "ALG";

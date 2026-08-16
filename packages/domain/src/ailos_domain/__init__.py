@@ -14,6 +14,17 @@ from ailos_domain.events import (
 )
 from ailos_domain.fixtures import load_student_a, load_student_b
 from ailos_domain.identity import Account
+from ailos_domain.knowledge import (
+    CANONICAL_EDGE_TYPES,
+    EdgeType,
+    KnowledgeEdge,
+    KnowledgeGraph,
+    KnowledgePoint,
+    dispatchable_nodes,
+    load_multi_subject_catalog,
+    load_sz_junior_math_graph,
+    mastery_attachment_grain,
+)
 from ailos_domain.student import (
     RegistrationResult,
     Student,
@@ -32,11 +43,16 @@ from ailos_domain.subjects import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "CANONICAL_EDGE_TYPES",
     "CONTENT_PACK_SZ_JUNIOR_MATH",
     "Account",
+    "EdgeType",
     "EventEnvelope",
     "EventMutationError",
     "InMemoryEventStore",
+    "KnowledgeEdge",
+    "KnowledgeGraph",
+    "KnowledgePoint",
     "ProjectionState",
     "RegistrationResult",
     "Stage",
@@ -46,8 +62,12 @@ __all__ = [
     "Subject",
     "SubjectNotEnabledError",
     "TargetExam",
+    "dispatchable_nodes",
+    "load_multi_subject_catalog",
     "load_student_a",
     "load_student_b",
+    "load_sz_junior_math_graph",
+    "mastery_attachment_grain",
     "register_student",
     "replay",
     "replay_twice_consistent",

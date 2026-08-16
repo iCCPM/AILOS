@@ -1,13 +1,782 @@
 [
-  { "from_id": "ALG", "to_id": "ALG-QUAD", "type": "Contains" },
-  { "from_id": "ALG-QUAD", "to_id": "ALG-QUAD-L3-solve", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-concept", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-complete-square", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-formula", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-factor", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-disc", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-vieta", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-graph", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-word", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L4-disc", "to_id": "ALG-QUAD-L4-formula", "type": "Prerequisite" }
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-RAT",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-EXP",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-MUL",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-FAC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-FRAC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-REAL",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-RAD",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-EQ1",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-EQ2",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-INEQ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-QUAD",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG",
+    "to_id": "ALG-REASON",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-VAR",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-CON",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-LIN",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-INV",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-QUAD",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-REL",
+    "type": "Contains"
+  },
+  {
+    "from_id": "FUN",
+    "to_id": "FUN-APP",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-3D",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-BASIC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-PAR",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-TRI",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-AX",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-PYTH",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-COORD",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-TRANS",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-QUAD",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-SQ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-SIM",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-PROOF",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-TRIG",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-CIRC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "GEO",
+    "to_id": "GEO-PROJ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "STP",
+    "to_id": "STP-COL",
+    "type": "Contains"
+  },
+  {
+    "from_id": "STP",
+    "to_id": "STP-ANA",
+    "type": "Contains"
+  },
+  {
+    "from_id": "STP",
+    "to_id": "STP-PR1",
+    "type": "Contains"
+  },
+  {
+    "from_id": "STP",
+    "to_id": "STP-PR2",
+    "type": "Contains"
+  },
+  {
+    "from_id": "STP",
+    "to_id": "STP-APP",
+    "type": "Contains"
+  },
+  {
+    "from_id": "MOD",
+    "to_id": "MOD-EQ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "MOD",
+    "to_id": "MOD-FUN",
+    "type": "Contains"
+  },
+  {
+    "from_id": "MOD",
+    "to_id": "MOD-GEO",
+    "type": "Contains"
+  },
+  {
+    "from_id": "MOD",
+    "to_id": "MOD-STA",
+    "type": "Contains"
+  },
+  {
+    "from_id": "MOD",
+    "to_id": "MOD-PRJ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-CALC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-EQ",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-FUN",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-PRF",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-CIRC",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-STP",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-DYN",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-NEW",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ZKS",
+    "to_id": "ZKS-CAP",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ALG-QUAD-L3-concept",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ALG-QUAD-L3-solve",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ALG-QUAD-L3-disc-roots",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ALG-QUAD-L3-graph-app",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-concept",
+    "to_id": "ALG-QUAD-L4-concept",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-solve",
+    "to_id": "ALG-QUAD-L4-complete-square",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-solve",
+    "to_id": "ALG-QUAD-L4-formula",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-solve",
+    "to_id": "ALG-QUAD-L4-factor",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-disc-roots",
+    "to_id": "ALG-QUAD-L4-disc",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-disc-roots",
+    "to_id": "ALG-QUAD-L4-vieta",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-graph-app",
+    "to_id": "ALG-QUAD-L4-graph",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-QUAD-L3-graph-app",
+    "to_id": "ALG-QUAD-L4-word",
+    "type": "Contains"
+  },
+  {
+    "from_id": "ALG-EXP",
+    "to_id": "ALG-MUL",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-MUL",
+    "to_id": "ALG-FAC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-FAC",
+    "to_id": "ALG-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "GEO-COORD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-COORD",
+    "to_id": "FUN-LIN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-LIN",
+    "to_id": "FUN-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "ALG-EXP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-FAC",
+    "to_id": "ALG-FRAC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "ALG-EQ1",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "ALG-EQ2",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "ALG-INEQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "ALG-REAL",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-REAL",
+    "to_id": "ALG-RAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "ALG-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-REAL",
+    "to_id": "ALG-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-MUL",
+    "to_id": "ALG-REASON",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "ZKS-EQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ2",
+    "to_id": "ZKS-EQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-INEQ",
+    "to_id": "ZKS-EQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ZKS-EQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "FUN-VAR",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-VAR",
+    "to_id": "FUN-CON",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-CON",
+    "to_id": "FUN-LIN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "FUN-LIN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-CON",
+    "to_id": "FUN-INV",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-FRAC",
+    "to_id": "FUN-INV",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-COORD",
+    "to_id": "FUN-INV",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "FUN-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-COORD",
+    "to_id": "FUN-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-QUAD",
+    "to_id": "FUN-REL",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "FUN-REL",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-LIN",
+    "to_id": "FUN-APP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-INV",
+    "to_id": "FUN-APP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-QUAD",
+    "to_id": "FUN-APP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-APP",
+    "to_id": "ZKS-FUN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-QUAD",
+    "to_id": "ZKS-CAP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-3D",
+    "to_id": "GEO-BASIC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-BASIC",
+    "to_id": "GEO-PAR",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PAR",
+    "to_id": "GEO-TRI",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-PROOF",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-BASIC",
+    "to_id": "GEO-AX",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-PYTH",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-REAL",
+    "to_id": "GEO-PYTH",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-BASIC",
+    "to_id": "GEO-COORD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "GEO-COORD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-AX",
+    "to_id": "GEO-TRANS",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-TRANS",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PAR",
+    "to_id": "GEO-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PROOF",
+    "to_id": "GEO-QUAD",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-QUAD",
+    "to_id": "GEO-SQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-SIM",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PROOF",
+    "to_id": "GEO-SIM",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PYTH",
+    "to_id": "GEO-TRIG",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-SIM",
+    "to_id": "GEO-TRIG",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRI",
+    "to_id": "GEO-CIRC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PROOF",
+    "to_id": "GEO-CIRC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PYTH",
+    "to_id": "GEO-CIRC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-3D",
+    "to_id": "GEO-PROJ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PROOF",
+    "to_id": "ZKS-PRF",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-SQ",
+    "to_id": "ZKS-PRF",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-CIRC",
+    "to_id": "ZKS-PRF",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-CIRC",
+    "to_id": "ZKS-CIRC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRIG",
+    "to_id": "ZKS-CIRC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRANS",
+    "to_id": "ZKS-DYN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-SQ",
+    "to_id": "ZKS-DYN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "STP-COL",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "STP-COL",
+    "to_id": "STP-ANA",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "STP-ANA",
+    "to_id": "STP-APP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "STP-PR1",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "STP-PR1",
+    "to_id": "STP-PR2",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "STP-APP",
+    "to_id": "ZKS-STP",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EQ1",
+    "to_id": "MOD-EQ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-LIN",
+    "to_id": "MOD-FUN",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-PYTH",
+    "to_id": "MOD-GEO",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "GEO-TRIG",
+    "to_id": "MOD-GEO",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "STP-ANA",
+    "to_id": "MOD-STA",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "MOD-EQ",
+    "to_id": "MOD-PRJ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "MOD-FUN",
+    "to_id": "MOD-PRJ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "MOD-GEO",
+    "to_id": "MOD-PRJ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "MOD-STA",
+    "to_id": "MOD-PRJ",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD-L4-disc",
+    "to_id": "ALG-QUAD-L4-formula",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD-L4-concept",
+    "to_id": "ALG-QUAD-L4-complete-square",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD-L4-concept",
+    "to_id": "ALG-QUAD-L4-formula",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-QUAD-L4-concept",
+    "to_id": "ALG-QUAD-L4-factor",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "FUN-LIN",
+    "to_id": "ALG-RAT",
+    "type": "Transfer"
+  },
+  {
+    "from_id": "ALG-RAT",
+    "to_id": "FUN-LIN",
+    "type": "Transfer"
+  },
+  {
+    "from_id": "FUN-CON",
+    "to_id": "FUN-LIN",
+    "type": "Equivalent"
+  },
+  {
+    "from_id": "GEO-PYTH",
+    "to_id": "ALG-RAD",
+    "type": "Related"
+  },
+  {
+    "from_id": "ALG-QUAD",
+    "to_id": "ALG-QUAD-L4-mixed",
+    "type": "Derived"
+  },
+  {
+    "from_id": "ALG-FAC",
+    "to_id": "ALG-QUAD",
+    "type": "Successor"
+  }
 ]

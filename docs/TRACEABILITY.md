@@ -27,7 +27,7 @@ Product Constitution
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
-| T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-00D：全景 L1/L2 对齐权威清单；前置闭包测试见 TP-04 |
+| T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | Recall 高 Apply 低合法 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | 官方样例 |
@@ -41,7 +41,7 @@ Product Constitution
 | T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | 完成任务不降消耗 |
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
 | T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用 |
-| T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B `enabled_subjects=[]` 不能激活任何学科 Goal；派发过滤见 TP-04 |
+| T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B 空科目不能激活 Goal；TP-04：启用过滤——Physics 等节点可存，不可对学生 A/B 派发（只看 `enabled_subjects` / packs，无硬编码学科禁令） |
 | T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | 无事件时提案不落库 |
 | T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | 冲突夹具 |
 | T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
