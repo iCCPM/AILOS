@@ -23,7 +23,7 @@ Product Constitution
 | T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | TP-00C：目标画像覆盖式展示；无 Goal 时 Next Action = 设定目标 |
 | T-P2 | Knowledge First | Task/Question/Mistake 必须绑定已发布 KnowledgePoint | Knowledge, Learning | R-KG-01 | 无绑定对象无法 Assigned |
 | T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TaskCompleted 不变 Mastery |
-| T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | 重放无证据日志快照不变 |
+| T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | TP-07：Proposed→Committed 状态机；权重表 `evidence-weights:v1` 确定性（TimeOnTask=0）；无 commit 时 Mastery/mastery_competency 门禁拒绝；事件仅经 TP-03 append-only store |
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
@@ -60,3 +60,4 @@ Product Constitution
 | T-G1 / T-SCP1 | TP-04 | sz_junior_math L1/L2 + 7 边；启用过滤只看 profile |
 | T-C1 | TP-05 | Skill + KP×Skill 矩阵；`mastery_competency` Bloom 向量；Recall≠Apply 独立 |
 | T-W1 | TP-06 | 应用层 Command/Query 边界；UI 不得 import domain；架构测试执法 |
+| T-P4 | TP-07 | Evidence 状态机 + 权重表；无 commit 不碰 Mastery；事件走统一信封 |
