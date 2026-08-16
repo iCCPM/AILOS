@@ -9,14 +9,13 @@ import {
   leafToneFor,
 } from "../pages/knowledgeMapHelpers";
 import {
+  EGO_NODE_H,
+  EGO_NODE_W,
   STUDENT_EDGE_LABEL_ZH,
   type EgoEdge,
   type EgoLayout,
   type StudentEdgeType,
 } from "../pages/egoGraph";
-
-const NODE_W = 118;
-const NODE_H = 44;
 
 const EDGE_DASH: Record<StudentEdgeType, string | undefined> = {
   Contains: undefined,
@@ -50,25 +49,39 @@ function truncate(name: string, max = 8): string {
   return name.length > max ? `${name.slice(0, max)}…` : name;
 }
 
+function pairKey(a: string, b: string): string {
+  return a < b ? `${a}||${b}` : `${b}||${a}`;
+}
+
 function edgePath(
   from: { x: number; y: number },
   to: { x: number; y: number },
+  bend: number,
 ): string {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const mx = (from.x + to.x) / 2;
   const my = (from.y + to.y) / 2;
-  // Mild curve so overlapping lines separate a bit.
-  const cx = mx - dy * 0.08;
-  const cy = my + dx * 0.08;
+  const cx = mx - dy * (0.06 + bend * 0.04);
+  const cy = my + dx * (0.06 + bend * 0.04);
   return `M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
 }
 
-function midpoint(
+/** Perpendicular offset so co-terminal edge labels do not stack. */
+function labelOffset(
   from: { x: number; y: number },
   to: { x: number; y: number },
+  index: number,
+  total: number,
 ): { x: number; y: number } {
-  return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const mid = (total - 1) / 2;
+  const o = (index - mid) * 16;
+  return { x: nx * o, y: ny * o };
 }
 
 export function EgoGraphPanel({
@@ -89,6 +102,23 @@ export function EgoGraphPanel({
   onSelectNode: (id: string) => void;
 }) {
   const pos = new Map(layout.nodes.map((n) => [n.id, n]));
+
+  const pairGroups = new Map<string, EgoEdge[]>();
+  for (const e of edges) {
+    const key = pairKey(e.from_id, e.to_id);
+    const list = pairGroups.get(key) ?? [];
+    list.push(e);
+    pairGroups.set(key, list);
+  }
+  const edgeIndex = new Map<string, { index: number; total: number }>();
+  for (const group of pairGroups.values()) {
+    group.forEach((e, index) => {
+      edgeIndex.set(`${e.from_id}|${e.to_id}|${e.type}`, {
+        index,
+        total: group.length,
+      });
+    });
+  }
 
   return (
     <div className="panel ego-panel">
@@ -123,11 +153,19 @@ export function EgoGraphPanel({
           const a = pos.get(e.from_id);
           const b = pos.get(e.to_id);
           if (!a || !b) return null;
-          const mid = midpoint(a, b);
+          const meta = edgeIndex.get(`${e.from_id}|${e.to_id}|${e.type}`) ?? {
+            index: 0,
+            total: 1,
+          };
+          const midX = (a.x + b.x) / 2;
+          const midY = (a.y + b.y) / 2;
+          const off = labelOffset(a, b, meta.index, meta.total);
+          const lx = midX + off.x;
+          const ly = midY + off.y;
           return (
             <g key={`${e.from_id}-${e.to_id}-${e.type}`} className="ego-edge">
               <path
-                d={edgePath(a, b)}
+                d={edgePath(a, b, meta.index - (meta.total - 1) / 2)}
                 fill="none"
                 stroke="rgba(28, 47, 41, 0.4)"
                 strokeWidth={e.type === "Contains" ? 1.6 : 1.35}
@@ -135,8 +173,8 @@ export function EgoGraphPanel({
                 markerEnd="url(#ego-arrow)"
               />
               <rect
-                x={mid.x - 16}
-                y={mid.y - 9}
+                x={lx - 16}
+                y={ly - 9}
                 width={32}
                 height={16}
                 rx={4}
@@ -144,8 +182,8 @@ export function EgoGraphPanel({
                 stroke="rgba(28, 47, 41, 0.12)"
               />
               <text
-                x={mid.x}
-                y={mid.y + 3.5}
+                x={lx}
+                y={ly + 3.5}
                 textAnchor="middle"
                 className="ego-edge-label"
               >
@@ -167,7 +205,7 @@ export function EgoGraphPanel({
             <g
               key={n.id}
               className={`ego-node${selected ? " is-center" : ""}`}
-              transform={`translate(${n.x - NODE_W / 2}, ${n.y - NODE_H / 2})`}
+              transform={`translate(${n.x - EGO_NODE_W / 2}, ${n.y - EGO_NODE_H / 2})`}
               onClick={() => onSelectNode(n.id)}
               role="button"
               tabIndex={0}
@@ -181,15 +219,15 @@ export function EgoGraphPanel({
             >
               <title>{name}</title>
               <rect
-                width={NODE_W}
-                height={NODE_H}
+                width={EGO_NODE_W}
+                height={EGO_NODE_H}
                 rx={10}
                 className={`ego-node-fill tone-${visual.tone}`}
                 stroke={selected ? "var(--accent)" : "rgba(28, 47, 41, 0.14)"}
                 strokeWidth={selected ? 2.4 : 1}
               />
               <text
-                x={NODE_W / 2}
+                x={EGO_NODE_W / 2}
                 y={visual.subtitle ? 17 : 26}
                 textAnchor="middle"
                 fill={textFill}
@@ -199,7 +237,7 @@ export function EgoGraphPanel({
               </text>
               {visual.subtitle ? (
                 <text
-                  x={NODE_W / 2}
+                  x={EGO_NODE_W / 2}
                   y={34}
                   textAnchor="middle"
                   fill={textFill}

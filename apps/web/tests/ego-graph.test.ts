@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildEgoGraph,
   drillSelectionForNode,
+  EGO_NODE_H,
+  EGO_NODE_W,
+  EGO_VIEW_PAD,
   layoutEgoGraph,
   STUDENT_EDGE_TYPES,
 } from "../src/pages/egoGraph";
@@ -31,13 +34,22 @@ describe("knowledge map ego graph", () => {
     expect(types.has("Successor")).toBe(false);
   });
 
-  it("layout places center and keeps all model nodes", () => {
+  it("layout places center and fits all nodes inside padded viewBox", () => {
     const model = buildEgoGraph("ALG-QUAD", points, edges, 2);
     const layout = layoutEgoGraph(model, points, edges);
     expect(layout.nodes).toHaveLength(model.node_ids.length);
     const center = layout.nodes.find((n) => n.id === "ALG-QUAD");
     expect(center?.role).toBe("center");
-    expect(center?.x).toBe(layout.width / 2);
+    for (const n of layout.nodes) {
+      expect(n.x - EGO_NODE_W / 2).toBeGreaterThanOrEqual(EGO_VIEW_PAD - 0.5);
+      expect(n.y - EGO_NODE_H / 2).toBeGreaterThanOrEqual(EGO_VIEW_PAD - 0.5);
+      expect(n.x + EGO_NODE_W / 2).toBeLessThanOrEqual(
+        layout.width - EGO_VIEW_PAD + 0.5,
+      );
+      expect(n.y + EGO_NODE_H / 2).toBeLessThanOrEqual(
+        layout.height - EGO_VIEW_PAD + 0.5,
+      );
+    }
   });
 
   it("drillSelectionForNode syncs L1–L4 path", () => {

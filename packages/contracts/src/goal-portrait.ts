@@ -79,25 +79,25 @@ export function summarizeBloomTone(
 
 /**
  * PRODUCT_MODEL §7b.6 — aggregate coverage → same green ramp as leaf Bloom tones.
- * Bands: 0% none; 1–25% recall; 26–50% understand; 51–75% apply; 76–100% analyze.
- * Must render with 「已达标 x/y」; never invent a separate opacity ramp.
+ * Bands: 0% none; 1–33% recall; 34–66% understand; 67–99% apply; **100% only** analyze.
+ * 墨绿（analyze）= 全部叶子达标（排他）；must render with 「已达标 x/y」.
  */
 export function coverageToColorTone(litCount: number, totalCount: number): BloomColorTone {
   if (totalCount <= 0 || litCount <= 0) return "none";
   const pct = (litCount / totalCount) * 100;
-  if (pct <= 25) return "recall";
-  if (pct <= 50) return "understand";
-  if (pct <= 75) return "apply";
+  if (pct <= 33) return "recall";
+  if (pct <= 66) return "understand";
+  if (pct < 100) return "apply";
   return "analyze";
 }
 
 /** Student-facing labels for §7b.6 coverage bands (same tones as Bloom ramp). */
 export const COVERAGE_TONE_LABEL_ZH: Record<BloomColorTone, string> = {
   none: "0%",
-  recall: "1–25%",
-  understand: "26–50%",
-  apply: "51–75%",
-  analyze: "76–100%",
+  recall: "1–33%",
+  understand: "34–66%",
+  apply: "67–99%",
+  analyze: "100%",
 };
 
 export interface TopicTarget {

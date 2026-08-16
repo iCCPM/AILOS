@@ -79,14 +79,21 @@ describe("@ailos/contracts field catalogs", () => {
     expect(summarizeBloomTone([])).toBe("none");
   });
 
-  it("coverageToColorTone follows §7b.6 quartile bands", async () => {
+  it("coverageToColorTone follows §7b.6 bands (100% exclusive analyze)", async () => {
     const { coverageToColorTone } = await import("../src/index");
     expect(coverageToColorTone(0, 8)).toBe("none");
     expect(coverageToColorTone(1, 8)).toBe("recall"); // 12.5%
     expect(coverageToColorTone(3, 8)).toBe("understand"); // 37.5%
-    expect(coverageToColorTone(5, 8)).toBe("apply"); // 62.5%
-    expect(coverageToColorTone(7, 8)).toBe("analyze"); // 87.5%
+    expect(coverageToColorTone(5, 8)).toBe("understand"); // 62.5%
+    expect(coverageToColorTone(7, 8)).toBe("apply"); // 87.5%
     expect(coverageToColorTone(8, 8)).toBe("analyze"); // 100%
     expect(coverageToColorTone(0, 0)).toBe("none");
+    // Explicit boundaries 33/34, 66/67, 99/100
+    expect(coverageToColorTone(33, 100)).toBe("recall");
+    expect(coverageToColorTone(34, 100)).toBe("understand");
+    expect(coverageToColorTone(66, 100)).toBe("understand");
+    expect(coverageToColorTone(67, 100)).toBe("apply");
+    expect(coverageToColorTone(99, 100)).toBe("apply");
+    expect(coverageToColorTone(100, 100)).toBe("analyze");
   });
 });

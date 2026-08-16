@@ -211,7 +211,7 @@ export function KnowledgeMapPage() {
 
       <div className="panel soft">
         <h3>色例</h3>
-        <p className="muted tight">叶子：已验证最高能力层级 · 聚合：达标覆盖率四分位（同一绿阶）</p>
+        <p className="muted tight">叶子：已验证最高能力层级 · 聚合：达标覆盖率分档（同一绿阶；墨绿仅 100%）</p>
         <BloomLegend />
         <ul className="bloom-legend" aria-label="聚合覆盖率色例">
           {(
@@ -229,6 +229,12 @@ export function KnowledgeMapPage() {
             </li>
           ))}
         </ul>
+        <div className="coverage-sample" aria-label="聚合 100% 墨绿样例">
+          <button type="button" className="node-btn bloom-edge tone-analyze" disabled>
+            <strong>全部达标（样例）</strong>
+            <span className="chip tone-analyze">已达标 8/8</span>
+          </button>
+        </div>
       </div>
 
       {selectedLeaf ? (

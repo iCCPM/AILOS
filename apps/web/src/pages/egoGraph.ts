@@ -153,6 +153,11 @@ export type EgoLayout = {
   nodes: EgoLayoutNode[];
 };
 
+/** Half-extents used when fitting node rects into the viewBox. */
+export const EGO_NODE_W = 118;
+export const EGO_NODE_H = 44;
+export const EGO_VIEW_PAD = 28;
+
 function classifyRole(
   id: string,
   centerId: string,
@@ -201,8 +206,6 @@ export function layoutEgoGraph(
   height = 400,
 ): EgoLayout {
   const byId = new Map(points.map((p) => [p.id, p]));
-  const cx = width / 2;
-  const cy = height / 2;
 
   const buckets: Record<Exclude<EgoLayoutNode["role"], "center">, string[]> = {
     parent: [],
@@ -224,6 +227,27 @@ export function layoutEgoGraph(
     buckets[key].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "zh"));
   }
 
+  const rowGap = EGO_NODE_H + 10;
+  const colGap = EGO_NODE_W + 16;
+  const needH = Math.max(
+    height,
+    EGO_VIEW_PAD * 2 +
+      Math.max(buckets.prereq.length, buckets.other.length, 1) * rowGap +
+      80,
+  );
+  const needW = Math.max(
+    width,
+    EGO_VIEW_PAD * 2 +
+      Math.max(buckets.parent.length, buckets.child.length, 1) * (EGO_NODE_W * 0.55) +
+      160,
+  );
+  // Prefer taller canvas for side stacks so fit-scale doesn't crush labels together.
+  height = needH;
+  width = needW;
+
+  const cx = width / 2;
+  const cy = height / 2;
+
   const nodes: EgoLayoutNode[] = [
     {
       id: model.center_id,
@@ -234,8 +258,8 @@ export function layoutEgoGraph(
     },
   ];
 
-  const padX = 90;
-  const padY = 50;
+  const padX = EGO_NODE_W / 2 + EGO_VIEW_PAD;
+  const padY = EGO_NODE_H / 2 + EGO_VIEW_PAD;
 
   const parentXs = distribute(buckets.parent.length, padX, width - padX);
   buckets.parent.forEach((id, i) => {
@@ -264,28 +288,68 @@ export function layoutEgoGraph(
   const prereqYs = distribute(buckets.prereq.length, padY + 40, height - padY - 40);
   buckets.prereq.forEach((id, i) => {
     const hop = model.hops.get(id) ?? 1;
+    const col = Math.floor(i / Math.max(buckets.prereq.length, 1));
     nodes.push({
       id,
-      x: padX + (hop - 1) * 36,
+      x: padX + (hop - 1) * 36 + col * colGap * 0,
       y: prereqYs[i]!,
       hop,
       role: "prereq",
     });
   });
 
-  const otherYs = distribute(buckets.other.length, padY + 40, height - padY - 40);
+  // Stack "other" in one or two columns when many successors fan out.
+  const otherCols = buckets.other.length > 10 ? 2 : 1;
+  const perCol = Math.ceil(buckets.other.length / otherCols);
   buckets.other.forEach((id, i) => {
     const hop = model.hops.get(id) ?? 1;
+    const col = Math.floor(i / perCol);
+    const row = i % perCol;
+    const colYs = distribute(perCol, padY + 40, height - padY - 40);
     nodes.push({
       id,
-      x: width - padX - (hop - 1) * 36,
-      y: otherYs[i]!,
+      x: width - padX - (hop - 1) * 36 - col * colGap,
+      y: colYs[row]!,
       hop,
       role: "other",
     });
   });
 
+  fitNodesIntoView(nodes, width, height, EGO_VIEW_PAD);
   return { width, height, nodes };
+}
+
+/** Scale + translate so every node rect sits inside the viewBox with padding. */
+export function fitNodesIntoView(
+  nodes: EgoLayoutNode[],
+  width: number,
+  height: number,
+  pad: number,
+  nodeW = EGO_NODE_W,
+  nodeH = EGO_NODE_H,
+): void {
+  if (nodes.length === 0) return;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const n of nodes) {
+    minX = Math.min(minX, n.x - nodeW / 2);
+    maxX = Math.max(maxX, n.x + nodeW / 2);
+    minY = Math.min(minY, n.y - nodeH / 2);
+    maxY = Math.max(maxY, n.y + nodeH / 2);
+  }
+  const contentW = Math.max(maxX - minX, 1);
+  const contentH = Math.max(maxY - minY, 1);
+  const targetW = Math.max(width - pad * 2, 1);
+  const targetH = Math.max(height - pad * 2, 1);
+  const scale = Math.min(1, targetW / contentW, targetH / contentH);
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+  for (const n of nodes) {
+    n.x = width / 2 + (n.x - midX) * scale;
+    n.y = height / 2 + (n.y - midY) * scale;
+  }
 }
 
 /** Resolve Miller-column selection path for a clicked graph node. */

@@ -29,7 +29,24 @@ describe("knowledge map §7b drill helpers", () => {
       total_count: 8,
       tone: coverageToColorTone(3, 8),
     });
-    expect(cov.tone).toBe("understand");
+    expect(cov.tone).toBe("understand"); // 37.5% → 34–66%
+  });
+
+  it("100% coverage maps exclusively to analyze (墨绿)", () => {
+    expect(coverageToColorTone(1, 1)).toBe("analyze");
+    expect(coverageToColorTone(8, 8)).toBe("analyze");
+    expect(coverageToColorTone(7, 8)).toBe("apply"); // 87.5% ≠ 墨绿
+  });
+
+  it("coverageToColorTone aggregate boundaries 33/34 66/67 99/100", () => {
+    expect(coverageToColorTone(33, 100)).toBe("recall");
+    expect(coverageToColorTone(34, 100)).toBe("understand");
+    expect(coverageToColorTone(66, 100)).toBe("understand");
+    expect(coverageToColorTone(67, 100)).toBe("apply");
+    expect(coverageToColorTone(99, 100)).toBe("apply");
+    expect(coverageToColorTone(100, 100)).toBe("analyze");
+    expect(coverageToColorTone(1, 1)).toBe("analyze"); // 100% exclusive
+    expect(coverageToColorTone(2, 3)).toBe("apply"); // ≈66.67% → 67–99
   });
 
   it("structural L4 under ALG-QUAD includes mixed; countable excludes non-target", () => {
