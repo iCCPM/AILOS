@@ -1,6 +1,7 @@
-"""In-process tutor runtime — Companion / Teacher / Examiner (TP-19/22).
+"""In-process tutor runtime — Companion / Teacher / Examiner (TP-19/22/28).
 
 Examiner selects from Content Engine published QuestionProjection only.
+Model routing is owned by SettingsRuntime (TP-28); CI remains stub-only.
 """
 
 from __future__ import annotations
@@ -9,27 +10,23 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
-from ailos_domain.ai import (
-    AICapability,
-    AIOrchestrator,
-    CapabilityAwareStubRouter,
-    StubOcrTool,
-)
+from ailos_domain.ai import AIOrchestrator, StubOcrTool
 from ailos_domain.content import ItemSelector, seed_phase1_published_questions
 from ailos_domain.events import EventStore
-from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
+from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.tutor import CompanionService, ExaminerService, TeacherService
 
 from ailos_api.content_runtime import get_content_engine
 from ailos_api.event_store import get_event_store
+from ailos_api.settings_runtime import get_settings_runtime
 
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 
 
 @dataclass
 class TutorRuntime:
-    """Singleton-ish app state: one event store + stub AI for CI/local."""
+    """Singleton-ish app state: one event store + configurable stub AI for CI/local."""
 
     store: EventStore = field(default_factory=get_event_store)
     orch: AIOrchestrator = field(init=False)
@@ -40,31 +37,11 @@ class TutorRuntime:
 
     def __post_init__(self) -> None:
         graph = load_sz_junior_math_graph()
-        router = CapabilityAwareStubRouter(
-            responses={
-                "dialogue": {
-                    "message": (
-                        "我在呢。今天要是有点累，我们也可以先只看"
-                        "「判别式」里最容易混的那一点。"
-                    ),
-                    "knowledge_point_ids": [_KP_FORMULA],
-                },
-                AICapability.OCR_ANALYSIS.value: {
-                    "text": "图上是求根公式的讲解草稿",
-                    "confidence": 0.92,
-                    "knowledge_point_ids": [_KP_FORMULA],
-                },
-                AICapability.GENERATING.value: {
-                    "draft_type": "variant_question",
-                    "content_body": "解方程 x² − 4 = 0，写出两根。",
-                    "knowledge_point_ids": ["ALG-QUAD-L4-disc"],
-                },
-            }
-        )
+        settings = get_settings_runtime()
         self.orch = AIOrchestrator(
             store=self.store,
             graph=graph,
-            model_router=router,
+            model_router=settings.router,
             ocr=StubOcrTool(
                 text="图上是求根公式的讲解草稿",
                 confidence=0.92,
@@ -73,7 +50,6 @@ class TutorRuntime:
             twin_version_in="twin:api-v1",
             producer_context="AI.Tutor",
         )
-        # Shared Content Engine store — Examiner and Mistake variants are同源.
         engine = get_content_engine()
         seed_phase1_published_questions(engine.store)
         self.selector = ItemSelector(store=engine.store)
@@ -84,7 +60,7 @@ class TutorRuntime:
     def companion_chat_query(self, student_id: UUID | None = None) -> dict[str, Any]:
         """CompanionChatQuery shape — packages/contracts queries.ts."""
         sid = student_id or STUDENT_A_ID
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(sid)
         interactions: list[dict[str, Any]] = []
         for event in self.store.list_for_student(sid):
             if event.event_type != "AIInteractionCreated":

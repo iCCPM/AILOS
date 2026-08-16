@@ -47,9 +47,15 @@ from ailos_domain.planning.recall import (
     list_due_from_mastery_fields,
     recall_suppresses_new_lessons,
 )
+from ailos_domain.planning.planning_policy import (
+    DEFAULT_EXAM_PRIORITY_HOURS,
+    DEFAULT_HOMEWORK_DUE_HOURS,
+    PlanningPolicy,
+    get_planning_policy,
+    reset_planning_policy,
+    set_planning_policy,
+)
 from ailos_domain.planning.school_priority import (
-    EXAM_PRIORITY_HORIZON,
-    HOMEWORK_DUE_HORIZON,
     PRIORITY_RANK_NOTE,
     SchoolPriorityDecision,
     allows_system_new_lesson,
@@ -82,9 +88,13 @@ __all__ = [
     "EVENT_CRITICAL_CHAIN_BUILT",
     "EVENT_PLAN_ADAPTED",
     "EVENT_PLAN_GENERATED",
-    "EXAM_PRIORITY_HORIZON",
-    "HOMEWORK_DUE_HORIZON",
+    "DEFAULT_EXAM_PRIORITY_HOURS",
+    "DEFAULT_HOMEWORK_DUE_HOURS",
     "PRIORITY_RANK_NOTE",
+    "PlanningPolicy",
+    "get_planning_policy",
+    "reset_planning_policy",
+    "set_planning_policy",
     "PLAN_EVENT_TYPES",
     "PLAN_ITEM_KINDS",
     "QUAD_CHAIN_MIN_PATH",

@@ -2,6 +2,7 @@
 
 import type {
   AilosCommand,
+  AppSettingsQuery,
   CompanionChatQuery,
   ContentProgressQuery,
   ContentSourcesQuery,
@@ -100,6 +101,14 @@ export async function queryCrawlScheduler() {
   const res = await fetch(new URL("/queries/crawl-scheduler", API_BASE));
   if (!res.ok) throw new Error(`crawl-scheduler ${res.status}`);
   return res.json() as Promise<CrawlSchedulerQuery>;
+}
+
+export async function queryAppSettings(studentId: string) {
+  const url = new URL("/queries/app-settings", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`app-settings ${res.status}`);
+  return res.json() as Promise<AppSettingsQuery>;
 }
 
 export async function uploadImage(file: File) {

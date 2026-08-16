@@ -24,7 +24,7 @@ from ailos_api.event_store import get_event_store
 _engine: ContentEngine | None = None
 
 
-def _fetcher_mode() -> str:
+def fetcher_mode() -> str:
     """``stub`` for CI; ``httpx`` is the runtime default."""
     raw = os.environ.get("AILOS_CONTENT_FETCHER", "").strip().lower()
     if raw in {"stub", "recorded", "fixture"}:
@@ -34,6 +34,10 @@ def _fetcher_mode() -> str:
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return "stub"
     return "httpx"
+
+
+def _fetcher_mode() -> str:
+    return fetcher_mode()
 
 
 def _search_mode() -> str:

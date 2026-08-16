@@ -161,6 +161,37 @@
 
 ---
 
+## 4c. App Settings（TP-28 — 基础设施配置，非领域状态）
+
+配置变更**不写**领域事件、**不进** Evidence。API key 仅本地表存储；Query 回显脱敏（前后各 4 位）；禁止写入日志 / 审计哈希原文。
+
+| api_key_store | 类型 | 必填 |
+|---|---|---|
+| key_ref | text PK | 是 |
+| secret_value | text | 是 | 本地密钥；禁止日志/事件 |
+| created_at | timestamptz | 是 |
+
+| model_route | 类型 | 必填 | 默认 |
+|---|---|---|---|
+| role | text | 是 | 与 AIRole 对齐 |
+| capability | text | 是 | 空串 = dialogue |
+| provider | text | 是 | stub |
+| model_id | text | 是 | stub-model:v1 |
+| endpoint | text | 否 | |
+| api_key_ref | text FK | 否 | → api_key_store |
+
+复合主键：`(role, capability)`。
+
+| planning_policy | 类型 | 必填 | 默认 |
+|---|---|---|---|
+| id | text PK | 是 | `default` |
+| exam_priority_hours | numeric | 是 | 48 |
+| homework_due_hours | numeric | 是 | 24 |
+
+`crawl_policy` / `crawl_idle_window` 编辑入口唯一为设置中心（控制台只读）。
+
+---
+
 ## 5. Mastery / Snapshot（对齐 BKT + FSRS）
 
 **挂载键：** `(student_id, knowledge_point_id)` 且 `knowledge_point.level=4`。  

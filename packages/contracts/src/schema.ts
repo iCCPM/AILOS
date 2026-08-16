@@ -341,9 +341,33 @@ export interface ClassScheduleSyncPlaceholder {
 export interface SchoolPrioritySummary {
   exam_within_48h: boolean;
   nearest_exam_id: string | null;
-  /** TP-29: due or within HOMEWORK_DUE_HORIZON. */
+  /** TP-29/28: due or within configured homework_due_hours (default 24). */
   homework_due_or_imminent: boolean;
   nearest_homework_id: string | null;
   suppress_unrelated_new_lessons: boolean;
   priority_rank_note: string;
+}
+
+/** TP-28 §4c — model route row (role × capability); key masked in queries. */
+export interface ModelRoute {
+  role: string;
+  capability: string | null;
+  provider: string;
+  model_id: string;
+  endpoint: string | null;
+  api_key_ref: string | null;
+  /** Masked key preview (e.g. abcd…wxyz); never full secret. */
+  api_key_masked: string | null;
+}
+
+/** TP-28 §4c — planning policy windows (hours). */
+export interface PlanningPolicy {
+  exam_priority_hours: number;
+  homework_due_hours: number;
+}
+
+/** TP-28 student time budget summary (via TimeProfile; not a subject gate). */
+export interface StudentTimeBudget {
+  weekly_budget_minutes: number | null;
+  time_policy_id: string | null;
 }

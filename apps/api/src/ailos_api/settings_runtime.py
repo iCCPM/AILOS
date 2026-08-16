@@ -1,0 +1,303 @@
+"""Settings runtime — AppSettingsQuery + config mutation (TP-28).
+
+Config is infrastructure: no domain events, no Evidence.
+"""
+
+from __future__ import annotations
+
+import os
+from datetime import time
+from typing import Any
+from uuid import UUID
+
+from ailos_domain.ai import (
+    CapabilityAwareStubRouter,
+    ConfigurableModelRouter,
+    ModelRouteStore,
+)
+from ailos_domain.ai.registry import AICapability
+from ailos_domain.content import CrawlPolicy, IdleWindow
+from ailos_domain.fixtures import STUDENT_A_ID, load_student_a, load_student_b
+from ailos_domain.planning.planning_policy import (
+    PlanningPolicy,
+    get_planning_policy,
+    reset_planning_policy,
+    set_planning_policy,
+)
+from ailos_domain.student import Student, StudentProfile
+from ailos_domain.time.profile import TimeProfile, WeeklyRule
+
+from ailos_api.content_runtime import (
+    apply_crawl_policy,
+    fetcher_mode,
+    get_content_engine,
+    reset_content_engine,
+)
+from ailos_api.settings_persist import (
+    load_model_routes_into,
+    persist_crawl_policy,
+    persist_idle_windows,
+    persist_model_route,
+    persist_planning_policy,
+    persist_student_profile,
+)
+
+_KP_FORMULA = "ALG-QUAD-L4-formula"
+_DEFAULT_TIME_POLICY = "settings-weekly-budget"
+
+
+class SettingsRuntime:
+    """Process-local settings + configurable AI router."""
+
+    def __init__(self) -> None:
+        self.route_store = ModelRouteStore()
+        load_model_routes_into(self.route_store)
+        stub = CapabilityAwareStubRouter(
+            responses={
+                "dialogue": {
+                    "message": (
+                        "我在呢。今天要是有点累，我们也可以先只看"
+                        "「判别式」里最容易混的那一点。"
+                    ),
+                    "knowledge_point_ids": [_KP_FORMULA],
+                },
+                AICapability.OCR_ANALYSIS.value: {
+                    "text": "图上是求根公式的讲解草稿",
+                    "confidence": 0.92,
+                    "knowledge_point_ids": [_KP_FORMULA],
+                },
+                AICapability.GENERATING.value: {
+                    "draft_type": "variant_question",
+                    "content_body": "解方程 x² − 4 = 0，写出两根。",
+                    "knowledge_point_ids": ["ALG-QUAD-L4-disc"],
+                },
+            }
+        )
+        force_stub = os.environ.get("AILOS_AI_PROVIDER", "stub").strip().lower() in {
+            "",
+            "stub",
+        } or bool(os.environ.get("CI")) or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+        self.router = ConfigurableModelRouter(
+            store=self.route_store,
+            stub=stub,
+            force_stub=force_stub,
+        )
+        self._profiles: dict[UUID, StudentProfile] = {}
+        self._budgets: dict[UUID, int] = {}
+        self._fetcher_override: str | None = None
+
+    def resolve_student(self, student_id: UUID | None = None) -> Student:
+        sid = student_id or STUDENT_A_ID
+        base = load_student_a() if sid == STUDENT_A_ID else load_student_b()
+        if sid != base.student_id:
+            # Unknown id — still return A fixture shell with requested id only for profile ops.
+            base = load_student_a()
+            base.student_id = sid
+        if sid in self._profiles:
+            base.profile = self._profiles[sid]
+        budget = self._budgets.get(sid)
+        if budget is not None:
+            base.attach_time_profile(_budget_time_profile(sid, budget))
+        return base
+
+    def app_settings_query(self, student_id: UUID | None = None) -> dict[str, Any]:
+        sid = student_id or STUDENT_A_ID
+        student = self.resolve_student(sid)
+        engine = get_content_engine()
+        budget_min = self._budgets.get(sid)
+        time_policy_id = None
+        if student.time_profiles:
+            time_policy_id = student.time_profiles[0].time_policy_id
+            if budget_min is None:
+                budget_min = sum(r.duration_minutes for r in student.time_profiles[0].weekly_rules)
+        fetcher = self._fetcher_override or fetcher_mode()
+        return {
+            "model_routes": self.route_store.list_public(),
+            "crawl_policy": engine.policy.to_dict(),
+            "idle_windows": [w.to_dict() for w in engine.idle_windows],
+            "fetcher_mode": fetcher,
+            "student_profile": student.to_profile_dict(),
+            "time_budget": {
+                "weekly_budget_minutes": budget_min,
+                "time_policy_id": time_policy_id,
+            },
+            "planning_policy": get_planning_policy().to_dict(),
+        }
+
+    def update_model_route(self, payload: dict[str, Any]) -> dict[str, Any]:
+        capability = payload.get("capability")
+        if capability is not None and str(capability).strip() == "":
+            capability = None
+        elif capability is not None:
+            capability = str(capability)
+        raw_key = payload.get("api_key")
+        secret = str(raw_key) if raw_key is not None and str(raw_key).strip() else None
+        entry = self.route_store.upsert(
+            role=str(payload["role"]),
+            capability=capability,
+            provider=str(payload["provider"]),
+            model_id=str(payload["model_id"]),
+            endpoint=(
+                str(payload["endpoint"])
+                if payload.get("endpoint") is not None
+                else None
+            ),
+            api_key=secret,
+            api_key_ref=(
+                str(payload["api_key_ref"])
+                if payload.get("api_key_ref") is not None
+                else None
+            ),
+        )
+        persist_model_route(entry, secret=secret)
+        return entry.to_public_dict(
+            api_key_masked=self.route_store.keys.masked(entry.api_key_ref)
+        )
+
+    def test_model_route(self, payload: dict[str, Any]) -> dict[str, Any]:
+        capability = payload.get("capability")
+        if capability is not None and str(capability).strip() == "":
+            capability = None
+        elif capability is not None:
+            capability = str(capability)
+        return self.router.test_connection(
+            role=str(payload["role"]), capability=capability
+        )
+
+    def update_planning_policy(self, payload: dict[str, Any]) -> dict[str, Any]:
+        current = get_planning_policy()
+        policy = PlanningPolicy(
+            exam_priority_hours=float(
+                payload.get("exam_priority_hours", current.exam_priority_hours)
+            ),
+            homework_due_hours=float(
+                payload.get("homework_due_hours", current.homework_due_hours)
+            ),
+        )
+        set_planning_policy(policy)
+        persist_planning_policy(policy)
+        return policy.to_dict()
+
+    def update_student_profile(self, payload: dict[str, Any]) -> dict[str, Any]:
+        sid = UUID(str(payload["student_id"]))
+        student = self.resolve_student(sid)
+        cur = student.profile
+        profile = StudentProfile(
+            enabled_subjects=frozenset(
+                str(s)
+                for s in payload.get(
+                    "enabled_subjects", sorted(cur.enabled_subjects)
+                )
+            ),
+            target_exam=str(payload.get("target_exam", cur.target_exam)),
+            stage=str(payload.get("stage", cur.stage)),
+            content_packs_enabled=frozenset(
+                str(s)
+                for s in payload.get(
+                    "content_packs_enabled", sorted(cur.content_packs_enabled)
+                )
+            ),
+        )
+        self._profiles[sid] = profile
+        if "weekly_budget_minutes" in payload and payload["weekly_budget_minutes"] is not None:
+            self._budgets[sid] = int(payload["weekly_budget_minutes"])
+        student = self.resolve_student(sid)
+        out = student.to_profile_dict()
+        persist_student_profile(out)
+        budget = self._budgets.get(sid)
+        return {
+            "student_profile": out,
+            "time_budget": {
+                "weekly_budget_minutes": budget,
+                "time_policy_id": _DEFAULT_TIME_POLICY if budget is not None else None,
+            },
+        }
+
+    def update_crawl_settings(self, payload: dict[str, Any]) -> dict[str, Any]:
+        engine = get_content_engine()
+        current = engine.policy
+        policy = CrawlPolicy(
+            max_concurrent=int(payload.get("max_concurrent", current.max_concurrent)),
+            request_interval_seconds=float(
+                payload.get(
+                    "request_interval_seconds", current.request_interval_seconds
+                )
+            ),
+            max_urls_per_run=int(
+                payload.get("max_urls_per_run", current.max_urls_per_run)
+            ),
+            enabled=bool(payload.get("enabled", current.enabled)),
+        )
+        applied = apply_crawl_policy(policy)
+        persist_crawl_policy(applied.to_dict())
+
+        if "idle_windows" in payload and payload["idle_windows"] is not None:
+            windows = tuple(_parse_idle_window(w) for w in payload["idle_windows"])
+            engine.set_idle_windows(windows)
+            persist_idle_windows([w.to_dict() for w in windows])
+
+        if payload.get("fetcher_mode") in {"stub", "httpx"}:
+            self._fetcher_override = str(payload["fetcher_mode"])
+            os.environ["AILOS_CONTENT_FETCHER"] = self._fetcher_override
+            # Rebuild engine so fetcher binding matches mode.
+            reset_content_engine()
+            engine = get_content_engine()
+            engine.set_crawl_policy(applied)
+            if "idle_windows" in payload and payload["idle_windows"] is not None:
+                engine.set_idle_windows(
+                    tuple(_parse_idle_window(w) for w in payload["idle_windows"])
+                )
+
+        return {
+            **engine.policy.to_dict(),
+            "idle_windows": [w.to_dict() for w in engine.idle_windows],
+            "fetcher_mode": self._fetcher_override or fetcher_mode(),
+        }
+
+
+def _parse_idle_window(raw: dict[str, Any]) -> IdleWindow:
+    start = _parse_hhmm(str(raw["start"]))
+    end = _parse_hhmm(str(raw["end"]))
+    label = raw.get("label")
+    return IdleWindow(
+        start=start,
+        end=end,
+        label=str(label) if label is not None else None,
+    )
+
+
+def _parse_hhmm(value: str) -> time:
+    parts = value.strip().split(":")
+    hour = int(parts[0])
+    minute = int(parts[1]) if len(parts) > 1 else 0
+    return time(hour, minute)
+
+
+def _budget_time_profile(student_id: UUID, weekly_minutes: int) -> TimeProfile:
+    """Spread weekly minutes across Mon–Fri evening slots (declared, not hard-coded hours gate)."""
+    per_day = max(1, weekly_minutes // 5)
+    rules = tuple(
+        WeeklyRule(weekday=d, start_minute=19 * 60, end_minute=19 * 60 + per_day)
+        for d in range(5)
+    )
+    return TimeProfile(
+        time_policy_id=_DEFAULT_TIME_POLICY,
+        student_id=student_id,
+        weekly_rules=rules,
+    )
+
+
+_RUNTIME: SettingsRuntime | None = None
+
+
+def get_settings_runtime() -> SettingsRuntime:
+    global _RUNTIME
+    if _RUNTIME is None:
+        _RUNTIME = SettingsRuntime()
+    return _RUNTIME
+
+
+def reset_settings_runtime() -> None:
+    global _RUNTIME
+    reset_planning_policy()
+    _RUNTIME = None

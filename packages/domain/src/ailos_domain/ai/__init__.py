@@ -43,6 +43,14 @@ from ailos_domain.ai.orchestrator import (
     require_role_declared,
 )
 from ailos_domain.ai.paddle_ocr import PaddleOcrTool, resolve_ocr_tool
+from ailos_domain.ai.model_routes import (
+    ApiKeyStore,
+    ConfigurableModelRouter,
+    ModelRouteEntry,
+    ModelRouteStore,
+    default_model_routes,
+    mask_api_key,
+)
 from ailos_domain.ai.ports import (
     CapabilityAwareStubRouter,
     ModelRouter,
@@ -107,12 +115,18 @@ __all__ = [
     "ProposalRegistry",
     "ProposalStatus",
     "RoleCapabilityRequiredError",
+    "ApiKeyStore",
     "CapabilityAwareStubRouter",
+    "ConfigurableModelRouter",
+    "ModelRouteEntry",
+    "ModelRouteStore",
     "StubModelRouter",
     "StubOcrTool",
     "StubPolicy",
     "StubSttTool",
     "SttTool",
+    "default_model_routes",
+    "mask_api_key",
     "UnknownCapabilityError",
     "UnknownRoleError",
     "ValidationResult",

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from ailos_domain.content import CrawlPolicy, SiteSourceError, SourceLayer
+from ailos_domain.content import SiteSourceError, SourceLayer
 
 # Contract command_type literals (packages/contracts/src/commands.ts).
 KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
@@ -28,6 +28,10 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "RemoveSiteSource",
         "IngestContentPaste",
         "UpdateCrawlPolicy",
+        "UpdateModelRoute",
+        "UpdateStudentProfile",
+        "UpdatePlanningPolicy",
+        "TestModelRoute",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
         "SetCrawlSchedulerEnabled",
@@ -56,6 +60,12 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
     "IngestContentPaste": frozenset({"command_type", "text"}),
     "UpdateCrawlPolicy": frozenset({"command_type"}),
+    "UpdateModelRoute": frozenset(
+        {"command_type", "role", "provider", "model_id"}
+    ),
+    "UpdateStudentProfile": frozenset({"command_type", "student_id"}),
+    "UpdatePlanningPolicy": frozenset({"command_type"}),
+    "TestModelRoute": frozenset({"command_type", "role"}),
     "DiscoverSiteSources": frozenset({"command_type", "query"}),
     "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
     "SetCrawlSchedulerEnabled": frozenset({"command_type", "enabled"}),
@@ -92,6 +102,14 @@ _CONTENT_COMMANDS = frozenset(
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
         "SetCrawlSchedulerEnabled",
+    }
+)
+_SETTINGS_COMMANDS = frozenset(
+    {
+        "UpdateModelRoute",
+        "UpdateStudentProfile",
+        "UpdatePlanningPolicy",
+        "TestModelRoute",
     }
 )
 _TUTOR_COMMANDS = frozenset(
@@ -178,6 +196,9 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
 
     if command_type in _CONTENT_COMMANDS:
         return _dispatch_content(command_type, payload)
+
+    if command_type in _SETTINGS_COMMANDS:
+        return _dispatch_settings(command_type, payload)
 
     if command_type in _TUTOR_COMMANDS:
         return _dispatch_tutor(command_type, payload)
@@ -385,7 +406,7 @@ def _dispatch_emotion(
 def _dispatch_content(
     command_type: str, payload: Mapping[str, Any]
 ) -> CommandResult:
-    from ailos_api.content_runtime import apply_crawl_policy, get_content_engine
+    from ailos_api.content_runtime import get_content_engine
 
     engine = get_content_engine()
 
@@ -438,27 +459,14 @@ def _dispatch_content(
         )
 
     if command_type == "UpdateCrawlPolicy":
-        current = engine.policy
-        policy = CrawlPolicy(
-            max_concurrent=int(
-                payload.get("max_concurrent", current.max_concurrent)
-            ),
-            request_interval_seconds=float(
-                payload.get(
-                    "request_interval_seconds", current.request_interval_seconds
-                )
-            ),
-            max_urls_per_run=int(
-                payload.get("max_urls_per_run", current.max_urls_per_run)
-            ),
-            enabled=bool(payload.get("enabled", current.enabled)),
-        )
-        applied = apply_crawl_policy(policy)
+        from ailos_api.settings_runtime import get_settings_runtime
+
+        applied = get_settings_runtime().update_crawl_settings(dict(payload))
         return CommandResult(
             status="ok",
             command_type=command_type,
             detail="crawl_policy_updated",
-            payload=applied.to_dict(),
+            payload=applied,
         )
 
     if command_type == "DiscoverSiteSources":
@@ -510,6 +518,52 @@ def _dispatch_content(
         )
 
     raise CommandNotImplementedError(f"unhandled content command {command_type!r}")
+
+
+def _dispatch_settings(
+    command_type: str, payload: Mapping[str, Any]
+) -> CommandResult:
+    from ailos_api.settings_runtime import get_settings_runtime
+
+    runtime = get_settings_runtime()
+
+    if command_type == "UpdateModelRoute":
+        updated = runtime.update_model_route(dict(payload))
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="model_route_updated",
+            payload=updated,
+        )
+
+    if command_type == "TestModelRoute":
+        result = runtime.test_model_route(dict(payload))
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="model_route_tested",
+            payload=result,
+        )
+
+    if command_type == "UpdatePlanningPolicy":
+        updated = runtime.update_planning_policy(dict(payload))
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="planning_policy_updated",
+            payload=updated,
+        )
+
+    if command_type == "UpdateStudentProfile":
+        updated = runtime.update_student_profile(dict(payload))
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="student_profile_updated",
+            payload=updated,
+        )
+
+    raise CommandNotImplementedError(f"unhandled settings command {command_type!r}")
 
 
 def _dispatch_tutor(command_type: str, payload: Mapping[str, Any]) -> CommandResult:

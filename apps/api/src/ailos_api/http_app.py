@@ -137,6 +137,14 @@ def create_app() -> FastAPI:
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return get_twin_runtime().knowledge_map_full_query(sid)
 
+    @app.get("/queries/app-settings")
+    def app_settings(student_id: str | None = None) -> dict[str, Any]:
+        """AppSettingsQuery — TP-28 settings center (infra config, not Evidence)."""
+        from ailos_api.settings_runtime import get_settings_runtime
+
+        sid = UUID(student_id) if student_id else STUDENT_A_ID
+        return get_settings_runtime().app_settings_query(sid)
+
     @app.post("/uploads/images")
     def upload_image(payload: dict[str, Any]) -> dict[str, Any]:
         """TP-23: store image (JSON base64); return image_ref for OCR / homework."""
@@ -188,6 +196,15 @@ def create_app() -> FastAPI:
     def reset_school() -> dict[str, str]:
         """Test-only reset of in-memory school runtime."""
         reset_school_runtime()
+        return {"status": "ok"}
+
+    @app.post("/test/reset-settings")
+    def reset_settings() -> dict[str, str]:
+        """Test-only reset of settings + planning policy + tutor router."""
+        from ailos_api.settings_runtime import reset_settings_runtime
+
+        reset_settings_runtime()
+        reset_tutor_runtime()
         return {"status": "ok"}
 
     return app

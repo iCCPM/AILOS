@@ -70,13 +70,57 @@ export interface IngestContentPasteCommand {
   source_layer?: "official" | "student" | "internet" | "ai";
 }
 
-/** TP-21 — update crawl_policy throttle (engineering, not compliance). */
+/** TP-21/28 — update crawl_policy (+ idle windows / fetcher; settings sole editor). */
 export interface UpdateCrawlPolicyCommand {
   command_type: "UpdateCrawlPolicy";
   max_concurrent?: number;
   request_interval_seconds?: number;
   max_urls_per_run?: number;
   enabled?: boolean;
+  /** Optional idle windows replace; omit to leave unchanged. */
+  idle_windows?: Array<{ start: string; end: string; label?: string | null }>;
+  /** Optional fetcher mode: stub | httpx. */
+  fetcher_mode?: "stub" | "httpx";
+}
+
+/** TP-28 — role × capability → provider/model/endpoint/key_ref (infra, not Evidence). */
+export interface UpdateModelRouteCommand {
+  command_type: "UpdateModelRoute";
+  role: string;
+  /** Null/omit = dialogue-only route key. */
+  capability?: string | null;
+  provider: string;
+  model_id: string;
+  endpoint?: string | null;
+  /** Raw API key (stored locally); never echoed verbatim / never in events. */
+  api_key?: string | null;
+  api_key_ref?: string | null;
+}
+
+/** TP-28 — student_profile enablement (Amendment 002 A1); optional time budget. */
+export interface UpdateStudentProfileCommand {
+  command_type: "UpdateStudentProfile";
+  student_id: string;
+  enabled_subjects?: string[];
+  target_exam?: string;
+  stage?: string;
+  content_packs_enabled?: string[];
+  /** Weekly available minutes — TimeProfile VO; not a new subject gate. */
+  weekly_budget_minutes?: number;
+}
+
+/** TP-28 — planning school-priority windows (infra config, not domain events). */
+export interface UpdatePlanningPolicyCommand {
+  command_type: "UpdatePlanningPolicy";
+  exam_priority_hours?: number;
+  homework_due_hours?: number;
+}
+
+/** TP-28 — connection test for a model route (CI always stub; no real LLM). */
+export interface TestModelRouteCommand {
+  command_type: "TestModelRoute";
+  role: string;
+  capability?: string | null;
 }
 
 /** TP-26 — run pluggable search provider; results stay in discovery buffer only. */
@@ -162,6 +206,10 @@ export type AilosCommand =
   | RemoveSiteSourceCommand
   | IngestContentPasteCommand
   | UpdateCrawlPolicyCommand
+  | UpdateModelRouteCommand
+  | UpdateStudentProfileCommand
+  | UpdatePlanningPolicyCommand
+  | TestModelRouteCommand
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand
   | SetCrawlSchedulerEnabledCommand

@@ -514,7 +514,7 @@ export function ContentConsolePage() {
         <p className="muted">
           crawl_policy 只读展示。
           <Link to="/settings">前往设置中心编辑</Link>
-          （TP-28；策略编辑单一入口）。
+          （策略编辑单一入口）。
         </p>
         <dl className="meta-grid">
           <div>

@@ -1,0 +1,42 @@
+/** TP-28 — settings page is the sole crawl_policy editor; console stays read-only. */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const webRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
+describe("TP-28 settings center", () => {
+  it("App routes SettingsPage (not placeholder)", () => {
+    const app = readFileSync(join(webRoot, "src/App.tsx"), "utf8");
+    expect(app).toContain("SettingsPage");
+    expect(app).not.toContain("SettingsPlaceholderPage");
+    expect(app).toContain('path="/settings"');
+  });
+
+  it("Content console keeps crawl_policy read-only + link to settings", () => {
+    const consoleSrc = readFileSync(
+      join(webRoot, "src/pages/ContentConsolePage.tsx"),
+      "utf8",
+    );
+    expect(consoleSrc).toContain("前往设置中心编辑");
+    expect(consoleSrc).toContain('to="/settings"');
+    expect(consoleSrc).toContain("只读");
+    // Must not post UpdateCrawlPolicy from console.
+    expect(consoleSrc).not.toMatch(/UpdateCrawlPolicy/);
+  });
+
+  it("SettingsPage edits four zones including planning + connection test", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("AI 模型路由");
+    expect(page).toContain("采集策略");
+    expect(page).toContain("学生档案");
+    expect(page).toContain("规划策略");
+    expect(page).toContain("连接测试");
+    expect(page).toContain("UpdateCrawlPolicy");
+    expect(page).toContain("UpdateModelRoute");
+    expect(page).toContain("UpdateStudentProfile");
+    expect(page).toContain("UpdatePlanningPolicy");
+    expect(page).toContain("TestModelRoute");
+  });
+});

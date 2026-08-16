@@ -429,6 +429,36 @@ body {
   font-size: 0.92rem;
 }
 
+.settings-form {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  max-width: 28rem;
+}
+
+.settings-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.settings-form input,
+.settings-form select {
+  font: inherit;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid rgba(28, 47, 41, 0.18);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: inherit;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .notice {
   margin-top: 0.8rem;
   color: var(--accent);

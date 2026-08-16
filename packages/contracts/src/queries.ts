@@ -16,11 +16,14 @@ import type {
   MasteryCompetency,
   MasteryState,
   Mistake,
+  ModelRoute,
   NextActionDecision,
+  PlanningPolicy,
   SchoolCalendar,
   SchoolPrioritySummary,
   Skill,
   StudentProfile,
+  StudentTimeBudget,
   TwinState,
   SiteSource,
   CrawlPolicy,
@@ -147,6 +150,20 @@ export interface SchoolContextQuery {
   homework_queue: HomeworkQueueEntry[];
   planning_priority: SchoolPrioritySummary;
   class_schedule_sync: ClassScheduleSyncPlaceholder;
+}
+
+/**
+ * TP-28 Settings Center — AI routes / crawl / student profile / planning.
+ * Config is infrastructure (no domain events / no Evidence).
+ */
+export interface AppSettingsQuery {
+  model_routes: ModelRoute[];
+  crawl_policy: CrawlPolicy;
+  idle_windows: CrawlIdleWindow[];
+  fetcher_mode: "stub" | "httpx";
+  student_profile: StudentProfile;
+  time_budget: StudentTimeBudget;
+  planning_policy: PlanningPolicy;
 }
 
 /** Data-source annotation required on every page. */

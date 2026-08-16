@@ -87,7 +87,7 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
 
     first = apply_migrations(dsn)
     second = apply_migrations(dsn)
-    assert first == ["0001_initial_schema"]
+    assert first == ["0001_initial_schema", "0002_app_settings"]
     assert second == []
 
     with psycopg.connect(dsn) as c:
@@ -97,7 +97,7 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
                 "SELECT version FROM schema_migrations ORDER BY version"
             ).fetchall()
         ]
-    assert versions == ["0001_initial_schema"]
+    assert versions == ["0001_initial_schema", "0002_app_settings"]
 
 
 def test_schema_has_no_mastery_percent_column(pg_store: PostgresEventStore) -> None:

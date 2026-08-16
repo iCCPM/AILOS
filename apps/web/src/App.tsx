@@ -4,7 +4,7 @@ import { ContentConsolePage } from "./pages/ContentConsolePage";
 import { KnowledgeMapPage } from "./pages/KnowledgeMapPage";
 import { MistakesPage } from "./pages/MistakesPage";
 import { SchoolPage } from "./pages/SchoolPage";
-import { SettingsPlaceholderPage } from "./pages/SettingsPlaceholderPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { TodayPage } from "./pages/TodayPage";
 import { TwinPage } from "./pages/TwinPage";
 
@@ -16,6 +16,7 @@ const nav = [
   { to: "/twin", label: "画像" },
   { to: "/companion", label: "陪伴" },
   { to: "/crawl", label: "采集" },
+  { to: "/settings", label: "设置" },
 ];
 
 export function App() {
@@ -48,7 +49,7 @@ export function App() {
           <Route path="/twin" element={<TwinPage />} />
           <Route path="/companion" element={<CompanionPage />} />
           <Route path="/crawl" element={<ContentConsolePage />} />
-          <Route path="/settings" element={<SettingsPlaceholderPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>
     </div>
