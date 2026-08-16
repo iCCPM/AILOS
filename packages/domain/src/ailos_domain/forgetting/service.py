@@ -35,16 +35,36 @@ class FsrsServiceError(ValueError):
     """Invalid FSRS attachment, rating, or evidence binding."""
 
 
-# Deterministic Evidence.type → FSRS Rating (Assessment rules refine later; not LLM).
+# Deterministic Evidence.type → FSRS Rating (TP-15 refined; not LLM).
+# Authority crosswalk:
+#   Blueprint §1.1 Retrieval / §1.2 Spaced — successful spaced retrieval strengthens schedule
+#   Blueprint §1.4 Desirable Difficulties — failure → restudy soon (Again)
+#   Blueprint §3.3 Scaffolding — hint≥1 correct is weak positive (Hard, not Good)
+#   Blueprint §3.5 Feedback — explanation-alone weaker than unaided performance
+#   DATA_EVIDENCE §3 weights — CarelessError soft negative; Application/Transfer strong
+#
+# TP-15 mapping changes vs TP-08 placeholder (see TRACEABILITY / TP-15 gate report):
+#   SpacedCorrect:       Good → Easy  (§1.2 spaced success = strong retention signal)
+#   TransferCorrect:     Good → Easy  (transfer ≥ independent application)
+#   ExplanationAdequate: Good → Hard  (§3.5 explanation without unaided item success)
 _EVIDENCE_TYPE_TO_RATING: Mapping[str, Rating] = {
+    # Full retrieval miss → schedule again soon (Blueprint §1.1 / §1.4).
     "Failure": Rating.Again,
+    # Rule-confirmed slip (careless:v1) — soft negative, not full Again (DATA §3).
     "CarelessError": Rating.Hard,
+    # hint_level≥1 correct; IndependentCorrect unavailable (Blueprint §3.3).
     "ScaffoldedCorrect": Rating.Hard,
+    # hint_level=0 unaided correct (Blueprint §3.3).
     "IndependentCorrect": Rating.Good,
-    "SpacedCorrect": Rating.Good,
-    "TransferCorrect": Rating.Good,
+    # Successful spaced retrieval (Blueprint §1.1 Testing Effect / §1.2 Spaced).
+    "SpacedCorrect": Rating.Easy,
+    # Transfer success — stronger than blocked practice (Blueprint §1.3 / deliberate).
+    "TransferCorrect": Rating.Easy,
+    # Near-transfer / variant success — solid Good (Mistake Engine variant path).
     "VariantCorrect": Rating.Good,
-    "ExplanationAdequate": Rating.Good,
+    # Explanation without unaided performance — weak positive (Blueprint §3.5).
+    "ExplanationAdequate": Rating.Hard,
+    # Apply-layer success — strong schedule push (Bloom apply / Blueprint practice).
     "ApplicationSuccess": Rating.Easy,
 }
 

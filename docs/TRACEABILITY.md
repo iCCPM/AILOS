@@ -26,7 +26,7 @@ Product Constitution
 | T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | TP-07：Proposed→Committed 状态机；权重表 `evidence-weights:v1` 确定性（TimeOnTask=0）；无 commit 时 Mastery/mastery_competency 门禁拒绝；事件仅经 TP-03 append-only store |
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
-| T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | **TP-13：** 读 TP-08 `fsrs_due_at` 组到期队列；非空时压制 `ChainLearn` 入计划（不重实现 FSRS 调度） |
+| T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | **TP-13：** 读 TP-08 `fsrs_due_at` 组到期队列；非空时压制 `ChainLearn` 入计划（不重实现 FSRS 调度）；**TP-15（科学蓝图 §1.4/§3.2/§3.3）：** Assessment 状态机 Created→Started→Submitted→Evaluated（+Expired/Disputed）；hint≥1 正确→ScaffoldedCorrect；summative 默认 scaffold=0，违规降权并写入 `validity`；`validity.assessment_purpose` 对接 TP-11 `is_summative_evidence`/Achieved；客观题规则判分、开放题 Hybrid（proposed→规则 commit + EvidenceDisputed）；FSRS EvidenceType→Rating 按蓝图细化 |
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`）黄金作答序列 + 不可变 Snapshot；TP-10：`mastery-blend:v1` 展示 scalar（OD-MASTERY-BLEND）写入 Snapshot 元数据；L2 上卷为读模型均值；连续值与证据数同屏 |
@@ -68,3 +68,4 @@ Product Constitution
 | T-T1 | TP-12 | TimeProfile + OR-Tools 窗装载；DeclaredSchoolOccupancy 夹具；禁区执法 |
 | T-CCPM1 / T-P7 / T-BUF1 / T-SCH1 | TP-13 | 关键链 + 四缓冲 + Plan（Recall 优先、考试 48h）；排程只调 TP-12；事件 PlanGenerated/PlanAdapted |
 | T-P3 | TP-14 | LearningTask/Session 状态机；Completed 不写 Mastery；Skip 需确认；Session 时长不驱动 FSRS/BKT；事件严格 EVENT_MODEL Task/Session 目录 |
+| T-P7 | TP-15 | Assessment 状态机 + 脚手架证据规则；客观判分/Hybrid；summative→Achieved 联动；FSRS Rating 映射按科学蓝图细化 |

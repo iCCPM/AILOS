@@ -127,7 +127,7 @@ def test_fsrs_update_requires_committed_evidence() -> None:
     )
     assert updated.key.grain == "l4"
     assert updated.algorithm_fsrs == ALGORITHM_FSRS
-    assert updated.last_rating == int(Rating.Good)
+    assert updated.last_rating == int(Rating.Easy)  # TP-15: SpacedCorrect → Easy
     assert updated.stability_days is not None
     assert updated.fsrs_due_at is not None
 
