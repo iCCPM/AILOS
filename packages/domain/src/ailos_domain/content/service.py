@@ -185,16 +185,24 @@ class ContentEngine:
         now: datetime,
         tagging_for_url: dict[str, TaggingInput] | None = None,
         default_tagging: TaggingInput | None = None,
+        skip_idle_check: bool = False,
+        trigger_source: str = "auto",
     ) -> list[ContentItem]:
-        """Run scheduler (idle-gated) then ingest each fetch into the pipeline.
+        """Run scheduler then ingest each fetch into the pipeline.
 
+        Auto path is idle-gated. TP-30 manual path may set ``skip_idle_check``
+        and ``trigger_source="manual"`` while still honouring crawl_policy.
         Items stop at ingested unless tagging is supplied — callers typically
         call ``publish_with_tags`` per item. When tagging is provided, runs
         through publish (duplicates become DUPLICATE_REJECTED).
         """
         if self.scheduler is None:
             raise RuntimeError("ContentEngine.fetcher required for crawl_and_ingest")
-        pages = self.scheduler.run_once(now=now)
+        pages = self.scheduler.run_once(
+            now=now,
+            skip_idle_check=skip_idle_check,
+            trigger_source=trigger_source,
+        )
         created: list[ContentItem] = []
         for page in pages:
             # Resolve site_source_id from registry by URL prefix match.

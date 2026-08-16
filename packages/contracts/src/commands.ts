@@ -144,6 +144,14 @@ export interface SetCrawlSchedulerEnabledCommand {
   enabled: boolean;
 }
 
+/**
+ * TP-30 — operator manual crawl round (skips idle window; still crawl_policy + robots).
+ * Response payload is CrawlRunSummary.
+ */
+export interface TriggerCrawlOnceCommand {
+  command_type: "TriggerCrawlOnce";
+}
+
 /** TP-24 — deterministic behavior → emotion_state (rule writer). */
 export interface ApplyEmotionBehaviorCommand {
   command_type: "ApplyEmotionBehavior";
@@ -213,6 +221,7 @@ export type AilosCommand =
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand
   | SetCrawlSchedulerEnabledCommand
+  | TriggerCrawlOnceCommand
   | ApplyEmotionBehaviorCommand
   | CommitEmotionProposalCommand
   | CaptureMistakePhotoCommand

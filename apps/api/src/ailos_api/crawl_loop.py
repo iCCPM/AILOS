@@ -109,11 +109,19 @@ async def run_crawl_tick(*, now: datetime | None = None) -> CrawlLoopState:
         state.last_status = "running"
         state.last_started_at = clock
         state.last_error = None
+        log_before = len(engine.scheduler.fetch_log) if engine.scheduler else 0
         try:
-            items = await asyncio.to_thread(engine.crawl_and_ingest, now=clock)
+            items = await asyncio.to_thread(
+                engine.crawl_and_ingest,
+                now=clock,
+                trigger_source="auto",
+            )
             state.last_ingest_count = len(items)
-            logs = engine.scheduler.fetch_log
-            # Count ok fetches since last start (approx: all logs in this run are appended).
+            logs = (
+                engine.scheduler.fetch_log[log_before:]
+                if engine.scheduler
+                else ()
+            )
             state.last_fetch_count = sum(1 for e in logs if e.status == "ok")
             state.last_status = "ok"
         except SchedulerIdleError as exc:
@@ -127,6 +135,104 @@ async def run_crawl_tick(*, now: datetime | None = None) -> CrawlLoopState:
         finally:
             state.last_finished_at = datetime.now(UTC)
         return state
+
+
+def run_manual_crawl_once_sync(*, now: datetime | None = None) -> dict[str, Any]:
+    """TP-30 operator trigger — skips idle window; still respects crawl_policy.
+
+    Sync entry for Command dispatch. Does not change TP-27 auto-loop AC:
+    ``run_crawl_tick`` remains idle-gated. Live httpx still applies robots.txt.
+    """
+    from ailos_api.content_runtime import get_content_engine
+
+    state = get_crawl_loop_state()
+    engine = get_content_engine()
+    clock = now or datetime.now(UTC)
+    if engine.scheduler is None:
+        return {
+            "trigger_source": "manual",
+            "status": "error",
+            "fetch_count": 0,
+            "ingest_count": 0,
+            "error_count": 1,
+            "errors": [
+                {
+                    "url": "",
+                    "detail": "no scheduler (fetcher missing)",
+                    "status": "error",
+                }
+            ],
+            "started_at": None,
+            "finished_at": datetime.now(UTC).isoformat(),
+        }
+    if not engine.policy.enabled:
+        return {
+            "trigger_source": "manual",
+            "status": "skipped_policy",
+            "fetch_count": 0,
+            "ingest_count": 0,
+            "error_count": 0,
+            "errors": [],
+            "started_at": None,
+            "finished_at": datetime.now(UTC).isoformat(),
+        }
+
+    started = clock
+    log_before = len(engine.scheduler.fetch_log)
+    try:
+        items = engine.crawl_and_ingest(
+            now=clock,
+            skip_idle_check=True,
+            trigger_source="manual",
+        )
+        new_logs = engine.scheduler.fetch_log[log_before:]
+        errors = [
+            {"url": e.url, "detail": e.detail, "status": e.status}
+            for e in new_logs
+            if e.status == "error"
+        ]
+        summary = {
+            "trigger_source": "manual",
+            "status": "ok",
+            "fetch_count": sum(1 for e in new_logs if e.status == "ok"),
+            "ingest_count": len(items),
+            "error_count": len(errors),
+            "errors": errors,
+            "started_at": started.isoformat(),
+            "finished_at": datetime.now(UTC).isoformat(),
+        }
+        state.last_started_at = started
+        state.last_finished_at = datetime.now(UTC)
+        state.last_status = "ok"
+        state.last_fetch_count = int(summary["fetch_count"])
+        state.last_ingest_count = int(summary["ingest_count"])
+        state.last_error = None
+        return summary
+    except Exception as exc:  # noqa: BLE001
+        finished = datetime.now(UTC)
+        state.last_started_at = started
+        state.last_finished_at = finished
+        state.last_status = "error"
+        state.last_error = str(exc)
+        state.last_fetch_count = 0
+        state.last_ingest_count = 0
+        return {
+            "trigger_source": "manual",
+            "status": "error",
+            "fetch_count": 0,
+            "ingest_count": 0,
+            "error_count": 1,
+            "errors": [{"url": "", "detail": str(exc), "status": "error"}],
+            "started_at": started.isoformat(),
+            "finished_at": finished.isoformat(),
+        }
+
+
+async def run_manual_crawl_once(*, now: datetime | None = None) -> dict[str, Any]:
+    """Async wrapper — holds the crawl-loop lock when available."""
+    state = get_crawl_loop_state()
+    async with state._lock:
+        return await asyncio.to_thread(run_manual_crawl_once_sync, now=now)
 
 
 async def _loop_forever() -> None:

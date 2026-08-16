@@ -35,6 +35,7 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
         "SetCrawlSchedulerEnabled",
+        "TriggerCrawlOnce",
         "ApplyEmotionBehavior",
         "CommitEmotionProposal",
         "CaptureMistakePhoto",
@@ -69,6 +70,7 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "DiscoverSiteSources": frozenset({"command_type", "query"}),
     "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
     "SetCrawlSchedulerEnabled": frozenset({"command_type", "enabled"}),
+    "TriggerCrawlOnce": frozenset({"command_type"}),
     "ApplyEmotionBehavior": frozenset(
         {"command_type", "student_id", "signals", "behavior_event_ids"}
     ),
@@ -102,6 +104,7 @@ _CONTENT_COMMANDS = frozenset(
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
         "SetCrawlSchedulerEnabled",
+        "TriggerCrawlOnce",
     }
 )
 _SETTINGS_COMMANDS = frozenset(
@@ -515,6 +518,17 @@ def _dispatch_content(
             command_type=command_type,
             detail="crawl_scheduler_updated",
             payload=state.to_dict(),
+        )
+
+    if command_type == "TriggerCrawlOnce":
+        from ailos_api.crawl_loop import run_manual_crawl_once_sync
+
+        summary = run_manual_crawl_once_sync()
+        return CommandResult(
+            status="ok" if summary.get("status") != "error" else "error",
+            command_type=command_type,
+            detail="crawl_once_triggered",
+            payload=summary,
         )
 
     raise CommandNotImplementedError(f"unhandled content command {command_type!r}")

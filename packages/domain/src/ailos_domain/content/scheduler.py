@@ -59,6 +59,8 @@ class CrawlFetchLogEntry:
     status: str  # ok / skipped_idle / skipped_policy / error / duplicate_skip
     detail: str | None = None
     content_item_id: UUID | None = None
+    # TP-30: operator manual vs auto scheduler (infrastructure provenance).
+    trigger_source: str = "auto"  # manual | auto
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -72,6 +74,7 @@ class CrawlFetchLogEntry:
             "content_item_id": (
                 str(self.content_item_id) if self.content_item_id else None
             ),
+            "trigger_source": self.trigger_source,
         }
 
 
@@ -134,7 +137,12 @@ class CrawlScheduler:
         )
 
     def _fetch_one(
-        self, *, src: SiteSource, url: str, now: datetime
+        self,
+        *,
+        src: SiteSource,
+        url: str,
+        now: datetime,
+        trigger_source: str = "auto",
     ) -> tuple[FetchResult | None, CrawlFetchLogEntry]:
         started = now
         try:
@@ -153,6 +161,7 @@ class CrawlScheduler:
                 started_at=started,
                 finished_at=finished,
                 status="ok",
+                trigger_source=trigger_source,
             )
             return page, entry
         except SchedulerIdleError as exc:
@@ -164,6 +173,7 @@ class CrawlScheduler:
                 finished_at=now,
                 status="skipped_policy",
                 detail=str(exc),
+                trigger_source=trigger_source,
             )
         except Exception as exc:  # noqa: BLE001 — log and continue
             return None, CrawlFetchLogEntry(
@@ -174,6 +184,7 @@ class CrawlScheduler:
                 finished_at=now,
                 status="error",
                 detail=str(exc),
+                trigger_source=trigger_source,
             )
 
     def run_once(
@@ -181,16 +192,23 @@ class CrawlScheduler:
         *,
         now: datetime,
         site_source: SiteSource | None = None,
+        skip_idle_check: bool = False,
+        trigger_source: str = "auto",
     ) -> list[FetchResult]:
         """Fetch candidate URLs for one (or all enabled) sources if idle.
 
         Returns raw FetchResults — caller feeds ContentPipeline.ingest_*.
         Fetcher is injectable (StubFetcher in CI; httpx at runtime).
         Honours crawl_policy.max_concurrent and request_interval_seconds.
+        TP-30: ``skip_idle_check=True`` for operator manual trigger only;
+        auto scheduler must keep the default (idle-gated).
         """
-        self.assert_idle(now)
+        if not skip_idle_check:
+            self.assert_idle(now)
         if not self.policy.enabled:
             return []
+
+        source_tag = trigger_source if trigger_source in {"manual", "auto"} else "auto"
 
         sources: Sequence[SiteSource]
         if site_source is not None:
@@ -207,7 +225,9 @@ class CrawlScheduler:
                 urls = urls[: self.policy.max_urls_per_run]
             if workers == 1 or not self.live_throttle:
                 for url in urls:
-                    page, entry = self._fetch_one(src=src, url=url, now=now)
+                    page, entry = self._fetch_one(
+                        src=src, url=url, now=now, trigger_source=source_tag
+                    )
                     self.fetch_log.append(entry)
                     if entry.status == "skipped_policy":
                         break
@@ -218,7 +238,13 @@ class CrawlScheduler:
             # Live concurrent path — semaphore via thread pool size.
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = {
-                    pool.submit(self._fetch_one, src=src, url=url, now=now): url
+                    pool.submit(
+                        self._fetch_one,
+                        src=src,
+                        url=url,
+                        now=now,
+                        trigger_source=source_tag,
+                    ): url
                     for url in urls
                 }
                 for fut in as_completed(futures):

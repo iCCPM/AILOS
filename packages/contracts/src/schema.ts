@@ -242,7 +242,7 @@ export interface CrawlIdleWindow {
   label: string | null;
 }
 
-/** §4b crawl_fetch_log — per-URL crawl attempt (TP-21/26 progress timeline). */
+/** §4b crawl_fetch_log — per-URL crawl attempt (TP-21/26/30 progress timeline). */
 export interface CrawlFetchLog {
   id: string;
   site_source_id: string;
@@ -252,6 +252,20 @@ export interface CrawlFetchLog {
   status: string;
   detail: string | null;
   content_item_id: string | null;
+  /** TP-30: manual operator trigger vs auto scheduler. */
+  trigger_source: "manual" | "auto";
+}
+
+/** TP-30 — summary returned by TriggerCrawlOnce. */
+export interface CrawlRunSummary {
+  trigger_source: "manual" | "auto";
+  status: string;
+  fetch_count: number;
+  ingest_count: number;
+  error_count: number;
+  errors: Array<{ url: string; detail: string | null; status: string }>;
+  started_at: string | null;
+  finished_at: string | null;
 }
 
 /** TP-26 discovery candidate — not in site_source registry until confirmed. */

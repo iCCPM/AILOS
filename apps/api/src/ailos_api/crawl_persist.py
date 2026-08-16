@@ -50,15 +50,16 @@ def upsert_fetch_logs(entries: Sequence[CrawlFetchLogEntry]) -> int:
                 """
                 INSERT INTO crawl_fetch_log (
                     id, site_source_id, url, started_at, finished_at,
-                    status, detail, content_item_id
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    status, detail, content_item_id, trigger_source
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (id) DO UPDATE SET
                     status = EXCLUDED.status,
                     detail = EXCLUDED.detail,
                     finished_at = EXCLUDED.finished_at,
                     content_item_id = COALESCE(
                         EXCLUDED.content_item_id, crawl_fetch_log.content_item_id
-                    )
+                    ),
+                    trigger_source = EXCLUDED.trigger_source
                 """,
                 (
                     entry.id,
@@ -69,6 +70,7 @@ def upsert_fetch_logs(entries: Sequence[CrawlFetchLogEntry]) -> int:
                     entry.status,
                     entry.detail,
                     entry.content_item_id,
+                    getattr(entry, "trigger_source", None) or "auto",
                 ),
             )
             written += 1

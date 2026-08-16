@@ -16,6 +16,8 @@ import type {
   SetCrawlSchedulerEnabledCommand,
   SiteDiscoveryQuery,
   SiteSource,
+  TriggerCrawlOnceCommand,
+  CrawlRunSummary,
 } from "@ailos/contracts";
 import {
   postCommand,
@@ -169,6 +171,8 @@ export function ContentConsolePage() {
   const [apiLive, setApiLive] = useState(false);
   const [drafts, setDrafts] = useState<LocalDraft[]>(() => loadDrafts());
   const [tick, setTick] = useState(0);
+  const [manualRunning, setManualRunning] = useState(false);
+  const [manualSummary, setManualSummary] = useState<CrawlRunSummary | null>(null);
 
   const countdown = useMemo(
     () => nextIdleCountdown(sources.idle_windows),
@@ -324,6 +328,40 @@ export function ContentConsolePage() {
       setNotice(scheduler.enabled ? "已停止自动采集。" : "已启动自动采集。");
     } catch (err) {
       setNotice(`调度切换失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onTriggerCrawlOnce() {
+    if (!apiLive) {
+      setNotice("API 不可达，无法立即采集。请确认 apps/api 已启动后刷新。");
+      return;
+    }
+    const command: TriggerCrawlOnceCommand = { command_type: "TriggerCrawlOnce" };
+    setManualRunning(true);
+    setManualSummary(null);
+    try {
+      const res = await postCommand(command);
+      const summary = (res.payload ?? null) as CrawlRunSummary | null;
+      setManualSummary(summary);
+      await refreshAll();
+      if (summary) {
+        setNotice(
+          `本轮采集完成：抓取 ${summary.fetch_count}，入库 ${summary.ingest_count}` +
+            (summary.error_count ? `，错误 ${summary.error_count}` : "") +
+            "。",
+        );
+      } else {
+        setNotice("本轮采集已触发。");
+      }
+    } catch (err) {
+      setApiLive(false);
+      setNotice(
+        `立即采集失败（API 不可达或执行错误）：${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+    } finally {
+      setManualRunning(false);
     }
   }
 
@@ -503,10 +541,54 @@ export function ContentConsolePage() {
           </div>
         </dl>
         {scheduler.last_error ? <p className="muted">错误：{scheduler.last_error}</p> : null}
-        <button type="button" className="btn primary" onClick={() => void onToggleScheduler()}>
-          {scheduler.enabled ? "停止自动采集" : "启动自动采集"}
-        </button>
-        <p className="muted">仅在配置的空闲窗内调用 run_once；窗外不发起抓取。</p>
+        <div className="btn-row">
+          <button type="button" className="btn primary" onClick={() => void onToggleScheduler()}>
+            {scheduler.enabled ? "停止自动采集" : "启动自动采集"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={manualRunning}
+            onClick={() => void onTriggerCrawlOnce()}
+          >
+            {manualRunning ? "采集中…" : "立即采集一轮"}
+          </button>
+        </div>
+        <p className="muted">
+          自动环仅在空闲窗内 run_once；「立即采集一轮」为 operator 手动触发（跳过空闲窗，仍遵守
+          crawl_policy）。策略编辑请前往设置中心。
+        </p>
+        {manualSummary ? (
+          <dl className="meta-grid">
+            <div>
+              <dt>本轮来源</dt>
+              <dd>{manualSummary.trigger_source}</dd>
+            </div>
+            <div>
+              <dt>本轮状态</dt>
+              <dd>{manualSummary.status}</dd>
+            </div>
+            <div>
+              <dt>抓取 / 入库</dt>
+              <dd>
+                {manualSummary.fetch_count} / {manualSummary.ingest_count}
+              </dd>
+            </div>
+            <div>
+              <dt>错误数</dt>
+              <dd>{manualSummary.error_count}</dd>
+            </div>
+          </dl>
+        ) : null}
+        {manualSummary && manualSummary.errors.length > 0 ? (
+          <ul className="crawl-windows">
+            {manualSummary.errors.map((e, i) => (
+              <li key={`${e.url}-${i}`}>
+                {e.status}: {e.url || "(n/a)"} {e.detail ? `— ${e.detail}` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       <section className="panel soft">
@@ -586,6 +668,7 @@ export function ContentConsolePage() {
             {progress.recent_fetch_logs.map((log) => (
               <li key={log.id}>
                 <span className="chip">{log.status}</span>
+                <span className="chip quiet">{log.trigger_source ?? "auto"}</span>
                 <span>{log.url}</span>
                 <span className="muted">
                   {log.content_item_id

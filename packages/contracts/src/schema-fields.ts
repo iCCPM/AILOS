@@ -162,7 +162,7 @@ export const CRAWL_POLICY_FIELDS = [
   "enabled",
 ] as const;
 
-/** §4b crawl_fetch_log (TP-21/26) */
+/** §4b crawl_fetch_log (TP-21/26/30) */
 export const CRAWL_FETCH_LOG_FIELDS = [
   "id",
   "site_source_id",
@@ -172,6 +172,7 @@ export const CRAWL_FETCH_LOG_FIELDS = [
   "status",
   "detail",
   "content_item_id",
+  "trigger_source",
 ] as const;
 
 /** TP-26 discovery candidate (not a schema table; buffer only). */

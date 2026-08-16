@@ -156,6 +156,7 @@
 | status | text | 是 | ok / skipped_idle / skipped_policy / error / duplicate_skip |
 | detail | text | 否 |
 | content_item_id | uuid | 否 |
+| trigger_source | text | 是 | `manual` / `auto`（TP-30；默认 `auto`） |
 
 索引：`site_source(base_url)`，`crawl_fetch_log(site_source_id, started_at)`。
 
