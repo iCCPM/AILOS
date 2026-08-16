@@ -132,7 +132,7 @@ describe("mock keys vs DATABASE_SCHEMA", () => {
     }
     const ctx = loadSchoolContext();
     for (const q of ctx.homework_queue) {
-      assertExactKeys(q as Record<string, unknown>, HOMEWORK_QUEUE_FIELDS);
+      assertExactKeys(q as unknown as Record<string, unknown>, HOMEWORK_QUEUE_FIELDS);
     }
     expect(ctx.class_schedule_sync.status).toBe("architecture_placeholder");
   });
