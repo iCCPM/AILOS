@@ -33,3 +33,25 @@ class CapabilityBoundaryError(AIOrchestratorError):
 
 class ProposalLifecycleError(AIOrchestratorError):
     """Illegal proposal transition or unknown proposal id."""
+
+
+class ProviderError(AIOrchestratorError):
+    """Live LLM provider failure — never silently fall back to stub (TP-31).
+
+    ``detail`` must be sanitized (no raw API key). Categories:
+    ``network`` / ``auth`` / ``rate_limit`` / ``format`` / ``config``.
+    """
+
+    def __init__(
+        self,
+        detail: str,
+        *,
+        category: str,
+        http_status: int | None = None,
+        provider: str | None = None,
+    ) -> None:
+        super().__init__(detail)
+        self.detail = detail
+        self.category = category
+        self.http_status = http_status
+        self.provider = provider

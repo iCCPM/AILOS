@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -58,6 +58,7 @@ version = "0.1.0"
 source = { editable = "../../packages/domain" }
 dependencies = [
     { name = "fsrs" },
+    { name = "httpx" },
     { name = "ortools" },
     { name = "psycopg", extra = ["binary"] },
 ]
@@ -65,6 +66,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fsrs", specifier = ">=6.0,<7" },
+    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "ortools", specifier = ">=9.15,<9.16" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },

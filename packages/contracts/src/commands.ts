@@ -116,7 +116,7 @@ export interface UpdatePlanningPolicyCommand {
   homework_due_hours?: number;
 }
 
-/** TP-28 — connection test for a model route (CI always stub; no real LLM). */
+/** TP-28/31 — connection test for a model route (stub mode in CI; live when configured). */
 export interface TestModelRouteCommand {
   command_type: "TestModelRoute";
   role: string;

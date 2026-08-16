@@ -16,6 +16,8 @@ dependencies = [
   "ortools>=9.15,<9.16",
   # TP-25 / OD-DEPLOY: Postgres EventStore (owner-approved; no alembic).
   "psycopg[binary]>=3.2,<4",
+  # TP-31: OpenAI-compatible chat completions (reuse monorepo httpx; no vendor SDK).
+  "httpx>=0.27,<1",
 ]
 
 [project.optional-dependencies]

@@ -1,4 +1,4 @@
-/** TP-28 — settings page is the sole crawl_policy editor; console stays read-only. */
+/** TP-28 settings center — sole crawl_policy editor; TP-31 route grouping. */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,5 +38,14 @@ describe("TP-28 settings center", () => {
     expect(page).toContain("UpdateStudentProfile");
     expect(page).toContain("UpdatePlanningPolicy");
     expect(page).toContain("TestModelRoute");
+  });
+
+  it("TP-31 groups routes by role and allows adding capability routes", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("groupRoutesByRole");
+    expect(page).toContain("新增能力域路由");
+    expect(page).toContain("openai_compatible");
+    expect(page).toContain("CAPABILITY_DOMAINS");
+    expect(page).toContain("能力域 ·");
   });
 });

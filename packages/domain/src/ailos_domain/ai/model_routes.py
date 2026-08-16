@@ -1,8 +1,11 @@
-"""Model route config — role × capability → provider/model (TP-28).
+"""Model route config — role × capability → provider/model (TP-28 / TP-31).
 
 Infrastructure only: no domain events, no Evidence. API keys live in a separate
 key store; routes hold ``api_key_ref`` only. Masked previews never include the
 full secret. Audit hashes must never hash the raw key as prompt/output.
+
+TP-31: non-stub providers call OpenAI-compatible chat completions; failures
+raise ``ProviderError`` (no silent stub fallback). CI keeps ``force_stub=True``.
 """
 
 from __future__ import annotations
@@ -12,7 +15,13 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
-from ailos_domain.ai.ports import CapabilityAwareStubRouter, ModelRouter
+from ailos_domain.ai.errors import ProviderError
+from ailos_domain.ai.openai_compatible import (
+    PROVIDER_OPENAI_COMPATIBLE,
+    OpenAICompatibleClient,
+    sanitize_secret,
+)
+from ailos_domain.ai.ports import CapabilityAwareStubRouter
 from ailos_domain.ai.registry import AICapability, AIRole
 
 DEFAULT_PROVIDER = "stub"
@@ -177,10 +186,11 @@ class ModelRouteStore:
 
 @dataclass
 class ConfigurableModelRouter:
-    """ModelRouter that reads ModelRouteStore on every ``complete`` (TP-28).
+    """ModelRouter that reads ModelRouteStore on every ``complete`` (TP-28/31).
 
-    CI / stub provider: never opens a network socket; returns canned stub output.
-    ``model_id`` always reflects the *active* route so audit trails show config changes.
+    Default / CI (``force_stub=True``): never opens a network socket.
+    Live: ``provider=openai_compatible`` + ``force_stub=False`` → real call.
+    Failures raise ``ProviderError`` — never silently fall back to stub.
     """
 
     store: ModelRouteStore
@@ -188,6 +198,7 @@ class ConfigurableModelRouter:
         default_factory=lambda: CapabilityAwareStubRouter(model_id=DEFAULT_MODEL_ID)
     )
     force_stub: bool = True
+    live: OpenAICompatibleClient = field(default_factory=OpenAICompatibleClient)
     _last_model_id: str = DEFAULT_MODEL_ID
 
     @property
@@ -203,32 +214,117 @@ class ConfigurableModelRouter:
     ) -> Mapping[str, Any] | str:
         route = self.store.resolve(role, capability)
         self._last_model_id = route.model_id
-        # Never pass api_key into stub/complete paths or logs.
-        _ = self.store.keys.get(route.api_key_ref)
         if self.force_stub or route.provider == DEFAULT_PROVIDER:
-            # Align stub's reported model_id with active route for this call.
             self.stub.model_id = route.model_id
             return self.stub.complete(role=role, capability=capability, prompt=prompt)
-        # Non-stub providers are out of P1 CI scope — still refuse live calls.
-        self.stub.model_id = route.model_id
-        return self.stub.complete(role=role, capability=capability, prompt=prompt)
+
+        if route.provider != PROVIDER_OPENAI_COMPATIBLE:
+            raise ProviderError(
+                f"unsupported provider {route.provider!r}",
+                category="config",
+                provider=route.provider,
+            )
+
+        secret = self.store.keys.get(route.api_key_ref)
+        if not route.endpoint or not str(route.endpoint).strip():
+            raise ProviderError(
+                "openai_compatible route requires endpoint",
+                category="config",
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            )
+        if not secret:
+            raise ProviderError(
+                "openai_compatible route requires api key",
+                category="config",
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            )
+        try:
+            return self.live.complete(
+                endpoint=str(route.endpoint),
+                model_id=route.model_id,
+                api_key=secret,
+                prompt=prompt,
+                role=role,
+                capability=capability,
+            )
+        except ProviderError:
+            raise
+        except Exception as exc:  # noqa: BLE001 — surface as provider failure
+            raise ProviderError(
+                sanitize_secret(f"provider call failed: {exc}", secret),
+                category="network",
+                provider=PROVIDER_OPENAI_COMPATIBLE,
+            ) from exc
 
     def test_connection(
         self, *, role: str, capability: str | None
     ) -> dict[str, Any]:
-        """Settings「连接测试」— stub-only; never dials a real LLM in CI."""
+        """Settings「连接测试」— stub mode when forced/stub provider; else live probe."""
         route = self.store.resolve(role, capability)
         masked = self.store.keys.masked(route.api_key_ref)
-        # Intentionally do not include raw key or put it in any hash input.
-        return {
-            "ok": True,
+        base = {
             "provider": route.provider,
             "model_id": route.model_id,
             "endpoint": route.endpoint,
             "api_key_masked": masked,
-            "mode": "stub",
-            "detail": "connection_test_stub_ok",
         }
+        if self.force_stub or route.provider == DEFAULT_PROVIDER:
+            return {
+                **base,
+                "ok": True,
+                "mode": "stub",
+                "detail": "connection_test_stub_ok",
+            }
+
+        if route.provider != PROVIDER_OPENAI_COMPATIBLE:
+            return {
+                **base,
+                "ok": False,
+                "mode": "live",
+                "error_category": "config",
+                "detail": f"unsupported provider {route.provider!r}",
+            }
+
+        secret = self.store.keys.get(route.api_key_ref)
+        if not route.endpoint or not str(route.endpoint).strip():
+            return {
+                **base,
+                "ok": False,
+                "mode": "live",
+                "error_category": "config",
+                "detail": "openai_compatible route requires endpoint",
+            }
+        if not secret:
+            return {
+                **base,
+                "ok": False,
+                "mode": "live",
+                "error_category": "config",
+                "detail": "openai_compatible route requires api key",
+            }
+        try:
+            probe = self.live.probe(
+                endpoint=str(route.endpoint),
+                model_id=route.model_id,
+                api_key=secret,
+            )
+            return {
+                **base,
+                "ok": True,
+                "mode": "live",
+                "http_status": probe.get("http_status"),
+                "latency_ms": probe.get("latency_ms"),
+                "detail": probe.get("detail", "connection_test_live_ok"),
+            }
+        except ProviderError as exc:
+            return {
+                **base,
+                "ok": False,
+                "mode": "live",
+                "http_status": exc.http_status,
+                "error_category": exc.category,
+                "detail": sanitize_secret(exc.detail, secret),
+            }
 
 
 def assert_no_secret_in_text(text: str, secrets: Mapping[str, str]) -> None:

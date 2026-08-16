@@ -1,9 +1,12 @@
 /**
- * TP-28 Settings Center — sole editor for crawl_policy / AI routes /
+ * TP-28 / TP-31 Settings Center — sole editor for crawl_policy / AI routes /
  * student_profile / planning windows. Console remains read-only.
+ *
+ * TP-31: routes grouped by role with capability labels; add capability-domain
+ * route for the same role via upsert.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
   AppSettingsQuery,
   ModelRoute,
@@ -16,11 +19,58 @@ import { postCommand, queryAppSettings } from "../api/client";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
 
+/** Constitution personas — display order (AI_ARCHITECTURE §2). */
+const ROLE_ORDER = [
+  "Teacher",
+  "Coach",
+  "Examiner",
+  "Planner",
+  "Companion",
+  "Psychologist",
+] as const;
+
+/** Phase 0.6 capability domains (AI_ARCHITECTURE §2.9). */
+const CAPABILITY_DOMAINS = [
+  "Diagnosing",
+  "Reviewing",
+  "Generating",
+  "Curating",
+  "OCR Analysis",
+] as const;
+
+function routeKey(route: Pick<ModelRoute, "role" | "capability">): string {
+  return `${route.role}|${route.capability ?? ""}`;
+}
+
+function groupRoutesByRole(routes: ModelRoute[]) {
+  const byRole = new Map<string, ModelRoute[]>();
+  for (const route of routes) {
+    const list = byRole.get(route.role) ?? [];
+    list.push(route);
+    byRole.set(route.role, list);
+  }
+  const orderedRoles = [
+    ...ROLE_ORDER.filter((role) => byRole.has(role)),
+    ...[...byRole.keys()].filter(
+      (role) => !(ROLE_ORDER as readonly string[]).includes(role),
+    ),
+  ];
+  return orderedRoles.map((role) => ({
+    role,
+    routes: (byRole.get(role) ?? []).slice().sort((a, b) => {
+      const ac = a.capability ?? "";
+      const bc = b.capability ?? "";
+      return ac.localeCompare(bc);
+    }),
+  }));
+}
+
 export function SettingsPage() {
   const [data, setData] = useState<AppSettingsQuery | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [selectedRoute, setSelectedRoute] = useState<ModelRoute | null>(null);
+  const [addCapability, setAddCapability] = useState<string>(CAPABILITY_DOMAINS[0]);
   const [routeDraft, setRouteDraft] = useState({
     provider: "stub",
     model_id: "stub-model:v1",
@@ -49,16 +99,39 @@ export function SettingsPage() {
     homework_due_hours: "24",
   });
 
-  async function reload() {
+  const groupedRoutes = useMemo(
+    () => (data ? groupRoutesByRole(data.model_routes) : []),
+    [data],
+  );
+
+  const missingCapabilities = useMemo(() => {
+    if (!selectedRoute || !data) return [...CAPABILITY_DOMAINS];
+    const existing = new Set(
+      data.model_routes
+        .filter((r) => r.role === selectedRoute.role && r.capability)
+        .map((r) => r.capability as string),
+    );
+    return CAPABILITY_DOMAINS.filter((c) => !existing.has(c));
+  }, [data, selectedRoute]);
+
+  async function reload(preferKey?: string) {
     const q = await queryAppSettings(STUDENT_A);
     setData(q);
-    const first = q.model_routes[0] ?? null;
-    setSelectedRoute(first);
-    if (first) {
+    const preferred =
+      (preferKey
+        ? q.model_routes.find((r) => routeKey(r) === preferKey)
+        : null) ??
+      (selectedRoute
+        ? q.model_routes.find((r) => routeKey(r) === routeKey(selectedRoute))
+        : null) ??
+      q.model_routes[0] ??
+      null;
+    setSelectedRoute(preferred);
+    if (preferred) {
       setRouteDraft({
-        provider: first.provider,
-        model_id: first.model_id,
-        endpoint: first.endpoint ?? "",
+        provider: preferred.provider,
+        model_id: preferred.model_id,
+        endpoint: preferred.endpoint ?? "",
         api_key: "",
       });
     }
@@ -90,6 +163,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     void reload().catch((e: Error) => setError(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, []);
 
   function pickRoute(route: ModelRoute) {
@@ -116,7 +190,25 @@ export function SettingsPage() {
     };
     await postCommand(body);
     setStatus("模型路由已保存（下一次 AI 调用生效）");
-    await reload();
+    await reload(routeKey(selectedRoute));
+  }
+
+  async function addCapabilityRoute() {
+    if (!selectedRoute || !addCapability) return;
+    setStatus(null);
+    const body: UpdateModelRouteCommand = {
+      command_type: "UpdateModelRoute",
+      role: selectedRoute.role,
+      capability: addCapability,
+      provider: "stub",
+      model_id: "stub-model:v1",
+      endpoint: null,
+      api_key: null,
+    };
+    await postCommand(body);
+    const key = `${selectedRoute.role}|${addCapability}`;
+    setStatus(`已为 ${selectedRoute.role} 新增能力域路由：${addCapability}`);
+    await reload(key);
   }
 
   async function testRoute() {
@@ -127,7 +219,26 @@ export function SettingsPage() {
       role: selectedRoute.role,
       capability: selectedRoute.capability,
     });
-    setStatus(`连接测试：${String(res.payload?.detail ?? res.detail)}`);
+    const payload = res.payload as
+      | {
+          ok?: boolean;
+          mode?: string;
+          detail?: string;
+          error_category?: string;
+          http_status?: number;
+          latency_ms?: number;
+        }
+      | undefined;
+    const ok = payload?.ok;
+    const parts = [
+      ok === false ? "失败" : "成功",
+      payload?.mode ? `mode=${payload.mode}` : null,
+      payload?.error_category ? `category=${payload.error_category}` : null,
+      payload?.http_status != null ? `HTTP ${payload.http_status}` : null,
+      payload?.latency_ms != null ? `${payload.latency_ms}ms` : null,
+      String(payload?.detail ?? res.detail),
+    ].filter(Boolean);
+    setStatus(`连接测试：${parts.join(" · ")}`);
   }
 
   async function saveCrawl() {
@@ -214,25 +325,47 @@ export function SettingsPage() {
 
       <section className="panel soft">
         <h2>AI 模型路由</h2>
-        <p className="muted">角色 × 能力域 → provider / model；CI 全 stub，连接测试不触发真实 LLM。</p>
-        <ul className="crawl-windows">
-          {data.model_routes.map((r) => (
-            <li key={`${r.role}|${r.capability ?? ""}`}>
-              <button type="button" className="btn ghost tiny" onClick={() => pickRoute(r)}>
-                {r.role}
-                {r.capability ? ` / ${r.capability}` : " / dialogue"} — {r.model_id}
-                {r.api_key_masked ? ` · key ${r.api_key_masked}` : ""}
-              </button>
-            </li>
+        <p className="muted">
+          按角色分组（× 能力域）。默认 stub；provider=
+          <code>openai_compatible</code> 时走真实 Chat Completions（CI 仍
+          force_stub，零外网）。
+        </p>
+        <div className="route-groups">
+          {groupedRoutes.map((group) => (
+            <div key={group.role} className="route-group">
+              <h3 className="route-group-title">{group.role}</h3>
+              <ul className="crawl-windows">
+                {group.routes.map((r) => (
+                  <li key={routeKey(r)}>
+                    <button
+                      type="button"
+                      className="btn ghost tiny"
+                      onClick={() => pickRoute(r)}
+                    >
+                      {r.capability ? `能力域 · ${r.capability}` : "对话 · dialogue"}{" "}
+                      — {r.provider}/{r.model_id}
+                      {r.api_key_masked ? ` · key ${r.api_key_masked}` : ""}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
         {selectedRoute ? (
           <div className="settings-form">
+            <p className="muted">
+              编辑：{selectedRoute.role}
+              {selectedRoute.capability
+                ? ` / ${selectedRoute.capability}`
+                : " / dialogue"}
+            </p>
             <label>
               provider
               <input
                 value={routeDraft.provider}
                 onChange={(e) => setRouteDraft({ ...routeDraft, provider: e.target.value })}
+                placeholder="stub | openai_compatible"
               />
             </label>
             <label>
@@ -247,6 +380,7 @@ export function SettingsPage() {
               <input
                 value={routeDraft.endpoint}
                 onChange={(e) => setRouteDraft({ ...routeDraft, endpoint: e.target.value })}
+                placeholder="https://api.deepseek.com"
               />
             </label>
             <label>
@@ -266,6 +400,38 @@ export function SettingsPage() {
                 连接测试
               </button>
             </div>
+            {missingCapabilities.length > 0 ? (
+              <div className="btn-row" style={{ marginTop: "0.75rem" }}>
+                <label>
+                  为 {selectedRoute.role} 新增能力域路由
+                  <select
+                    value={
+                      missingCapabilities.includes(
+                        addCapability as (typeof CAPABILITY_DOMAINS)[number],
+                      )
+                        ? addCapability
+                        : missingCapabilities[0]
+                    }
+                    onChange={(e) => setAddCapability(e.target.value)}
+                  >
+                    {missingCapabilities.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void addCapabilityRoute()}
+                >
+                  新增能力域路由
+                </button>
+              </div>
+            ) : (
+              <p className="muted">该角色已覆盖全部能力域路由。</p>
+            )}
           </div>
         ) : null}
       </section>
