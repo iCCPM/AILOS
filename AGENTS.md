@@ -10,8 +10,8 @@
 ## 1. 当前阶段
 
 **PHASE 1 施工中。** Architecture Freeze v2 已批准生效（Amendment 002）。
-任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-00B、TP-00C、TP-01–25，含 Dep / AC / 预估）。
-推荐开工序：TP-01 → TP-00B → TP-00C → 其余按 Dep。前端契约在 `packages/contracts`（由 TP-00B/00C 建立）。
+任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-00B–00D、TP-01–25，含 Dep / AC / 预估）。
+推荐开工序：TP-01 → TP-00B → TP-00C → TP-00D → 其余按 Dep。前端契约在 `packages/contracts`（由 TP-00B/00C/00D 建立）。
 
 ## 2. 永久铁律（违反即返工，无例外）
 

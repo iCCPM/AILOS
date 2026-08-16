@@ -46,14 +46,14 @@
 | 14 Mistake | DOMAIN 实体 + MISTAKE_ENGINE |
 | 15 AI Tutor | AI_ARCHITECTURE 角色 + 能力域 |
 | 内容策略 | CONTENT_ENGINE |
-| 任务拆解 | TASK_PACKAGES（TP-00B、TP-00C、TP-01–25） |
-| 前端契约 | TP-00B/00C → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA / Goal 画像 |
-| 目标画像 | PRODUCT_MODEL §7b；DOMAIN LearningGoal 扩展字段 |
+| 任务拆解 | TASK_PACKAGES（TP-00B–00D、TP-01–25） |
+| 前端契约 | TP-00B/00C/00D → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA / Goal 画像 |
+| 目标画像 | PRODUCT_MODEL §7b；DOMAIN LearningGoal 扩展字段；全景层 TP-00D |
 
 ---
 
 ## 3. 仓库现状
 
-单体仓库骨架（TP-01）+ 前端契约与 Mock 原型（TP-00B）+ 目标画像 Mock（TP-00C）：  
-`apps/api`（Python）、`apps/web`（五页 mock + 目标画像）、`packages/domain`、`packages/contracts` + CI。  
+单体仓库骨架（TP-01）+ 前端契约与 Mock 原型（TP-00B）+ 目标画像 Mock（TP-00C/00D）：  
+`apps/api`（Python）、`apps/web`（五页 mock + 目标画像全景）、`packages/domain`、`packages/contracts` + CI。  
 边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。

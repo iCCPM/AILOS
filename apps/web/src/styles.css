@@ -565,3 +565,99 @@ body {
 .node-btn.bloom-edge {
   border-color: transparent;
 }
+
+.portrait-layer {
+  margin-top: 1rem;
+}
+
+.portrait-layer h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+}
+
+.portrait-domain + .portrait-domain {
+  margin-top: 0.85rem;
+}
+
+.panorama-mosaic {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr));
+  gap: 0.4rem;
+}
+
+.panorama-tile {
+  width: 100%;
+  min-height: 4.6rem;
+  border: 1px solid rgba(28, 47, 41, 0.12);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.55rem;
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.panorama-tile:hover {
+  transform: translateY(-1px);
+}
+
+.panorama-tile.selected {
+  box-shadow: inset 0 0 0 2px rgba(31, 95, 76, 0.4);
+}
+
+.panorama-tile.pending {
+  opacity: 0.92;
+}
+
+.panorama-tile .tile-id {
+  font-size: 0.68rem;
+  color: rgba(28, 47, 41, 0.55);
+  word-break: break-all;
+}
+
+.panorama-tile.tone-none,
+.panorama-tile.tone-recall,
+.panorama-tile.tone-understand,
+.panorama-tile.tone-apply,
+.panorama-tile.tone-analyze {
+  /* reuse bloom ramp vars */
+}
+
+.panorama-tile.tone-none {
+  background: var(--bloom-none);
+}
+.panorama-tile.tone-recall {
+  background: var(--bloom-recall);
+}
+.panorama-tile.tone-understand {
+  background: var(--bloom-understand);
+}
+.panorama-tile.tone-apply {
+  background: var(--bloom-apply);
+  color: #f4fbf7;
+}
+.panorama-tile.tone-analyze {
+  background: var(--bloom-analyze);
+  color: #f4fbf7;
+}
+
+.panorama-tile.tone-apply .tile-id,
+.panorama-tile.tone-analyze .tile-id {
+  color: rgba(244, 251, 247, 0.75);
+}
+
+.subjects-note {
+  margin: 0.9rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
+  font-size: 0.9rem;
+}

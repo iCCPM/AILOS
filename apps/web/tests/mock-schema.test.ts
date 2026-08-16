@@ -109,6 +109,34 @@ describe("TP-00C goal portrait mock", () => {
   });
 });
 
+describe("TP-00D panorama layer", () => {
+  const AUTHORITATIVE_L1 = ["ALG", "FUN", "GEO", "STP", "MOD", "ZKS"] as const;
+  const AUTHORITATIVE_L2_COUNT = 53;
+
+  it("covers all 6 L1 domains and 53 L2 topics from math KG", () => {
+    const panorama = goalPortraitRaw.panorama;
+    expect(panorama.map((d) => d.l1_id)).toEqual([...AUTHORITATIVE_L1]);
+    const l2Ids = panorama.flatMap((d) => d.topics.map((t) => t.l2_id));
+    expect(l2Ids).toHaveLength(AUTHORITATIVE_L2_COUNT);
+    expect(new Set(l2Ids).size).toBe(AUTHORITATIVE_L2_COUNT);
+  });
+
+  it("only ALG-QUAD is expanded; others are pending gray", () => {
+    const tiles = goalPortraitRaw.panorama.flatMap((d) => d.topics);
+    const expanded = tiles.filter((t) => t.l4_status === "expanded");
+    expect(expanded.map((t) => t.l2_id)).toEqual(["ALG-QUAD"]);
+    expect(tiles.filter((t) => t.l4_status === "pending")).toHaveLength(52);
+    for (const tile of tiles.filter((t) => t.l4_status === "pending")) {
+      expect(tile.summary_tone).toBe("none");
+      expect(tile.total_count).toBe(0);
+    }
+  });
+
+  it("includes gaokao/other-subjects placeholder copy", () => {
+    expect(goalPortraitRaw.other_subjects_note).toContain("enabled_subjects");
+  });
+});
+
 describe("T-GM1 no gamification keys", () => {
   it("forbids points/badge/checkin/mastery_percent anywhere in mocks", () => {
     const bag = new Set<string>();

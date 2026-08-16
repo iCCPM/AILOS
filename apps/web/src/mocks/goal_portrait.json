@@ -6,7 +6,14 @@
     "title": "冲刺深圳中学",
     "success_criteria": "ALG-QUAD 目标 L4 达到考纲目标 Bloom 层级",
     "deadline": "2027-06-15T00:00:00Z",
-    "domain_ids": ["ALG"],
+    "domain_ids": [
+      "ALG",
+      "FUN",
+      "GEO",
+      "STP",
+      "MOD",
+      "ZKS"
+    ],
     "time_policy_ref": null,
     "target_school": "深圳中学",
     "reference_cutoff": 585,
@@ -99,8 +106,480 @@
     }
   ],
   "week_trends": [
-    { "week_label": "本周", "newly_lit_count": 2 },
-    { "week_label": "上周", "newly_lit_count": 1 },
-    { "week_label": "两周前", "newly_lit_count": 0 }
-  ]
+    {
+      "week_label": "本周",
+      "newly_lit_count": 2
+    },
+    {
+      "week_label": "上周",
+      "newly_lit_count": 1
+    },
+    {
+      "week_label": "两周前",
+      "newly_lit_count": 0
+    }
+  ],
+  "panorama": [
+    {
+      "l1_id": "ALG",
+      "name": "数与代数",
+      "topics": [
+        {
+          "l2_id": "ALG-RAT",
+          "name": "有理数及其运算",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-EXP",
+          "name": "整式（字母表示数、加减）",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-MUL",
+          "name": "整式的乘除与乘法公式",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-FAC",
+          "name": "因式分解",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-FRAC",
+          "name": "分式",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-REAL",
+          "name": "实数",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-RAD",
+          "name": "二次根式",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-EQ1",
+          "name": "一元一次方程",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-EQ2",
+          "name": "二元一次方程组",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-INEQ",
+          "name": "一元一次不等式（组）",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ALG-QUAD",
+          "name": "一元二次方程",
+          "l4_status": "expanded",
+          "lit_count": 3,
+          "total_count": 8,
+          "summary_tone": "analyze"
+        },
+        {
+          "l2_id": "ALG-REASON",
+          "name": "代数推理与恒等变形",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    },
+    {
+      "l1_id": "FUN",
+      "name": "函数",
+      "topics": [
+        {
+          "l2_id": "FUN-VAR",
+          "name": "变量之间的关系",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-CON",
+          "name": "函数概念与表示",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-LIN",
+          "name": "一次函数",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-INV",
+          "name": "反比例函数",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-QUAD",
+          "name": "二次函数",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-REL",
+          "name": "函数与方程/不等式的关系",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "FUN-APP",
+          "name": "函数应用",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    },
+    {
+      "l1_id": "GEO",
+      "name": "图形与几何",
+      "topics": [
+        {
+          "l2_id": "GEO-3D",
+          "name": "立体图形与展开/三视图入门",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-BASIC",
+          "name": "基本平面图形（线、角、多边形初识）",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-PAR",
+          "name": "相交线与平行线",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-TRI",
+          "name": "三角形与全等",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-AX",
+          "name": "轴对称",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-PYTH",
+          "name": "勾股定理",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-COORD",
+          "name": "平面直角坐标系与位置",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-TRANS",
+          "name": "平移与旋转",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-QUAD",
+          "name": "平行四边形",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-SQ",
+          "name": "特殊平行四边形",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-SIM",
+          "name": "图形的相似",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-PROOF",
+          "name": "几何证明（推理格式）",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-TRIG",
+          "name": "锐角三角函数",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-CIRC",
+          "name": "圆",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "GEO-PROJ",
+          "name": "投影与视图",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    },
+    {
+      "l1_id": "STP",
+      "name": "统计与概率",
+      "topics": [
+        {
+          "l2_id": "STP-COL",
+          "name": "数据的收集与表示",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "STP-ANA",
+          "name": "数据的分析（集中/离散）",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "STP-PR1",
+          "name": "频率与概率初步",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "STP-PR2",
+          "name": "概率的进一步认识",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "STP-APP",
+          "name": "统计决策与图表综合",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    },
+    {
+      "l1_id": "MOD",
+      "name": "数学建模",
+      "topics": [
+        {
+          "l2_id": "MOD-EQ",
+          "name": "方程/不等式建模",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "MOD-FUN",
+          "name": "函数建模",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "MOD-GEO",
+          "name": "几何度量建模",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "MOD-STA",
+          "name": "统计建模",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "MOD-PRJ",
+          "name": "综合与实践课题",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    },
+    {
+      "l1_id": "ZKS",
+      "name": "中考专题",
+      "topics": [
+        {
+          "l2_id": "ZKS-CALC",
+          "name": "计算与化简专练",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-EQ",
+          "name": "方程与不等式综合",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-FUN",
+          "name": "函数图象与性质综合",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-PRF",
+          "name": "几何证明专题",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-CIRC",
+          "name": "圆与三角综合",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-STP",
+          "name": "统计概率应用",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-DYN",
+          "name": "动态几何 / 存在性",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-NEW",
+          "name": "新定义 / 阅读理解",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        },
+        {
+          "l2_id": "ZKS-CAP",
+          "name": "压轴综合",
+          "l4_status": "pending",
+          "lit_count": 0,
+          "total_count": 0,
+          "summary_tone": "none"
+        }
+      ]
+    }
+  ],
+  "other_subjects_note": "其他学科随 enabled_subjects 启用后自动出现"
 }

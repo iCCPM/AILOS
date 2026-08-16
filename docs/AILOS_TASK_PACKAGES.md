@@ -8,9 +8,9 @@
 
 ---
 
-## 修订后的 TP-00B、TP-00C、TP-01–20
+## 修订后的 TP-00B、TP-00C、TP-00D、TP-01–20
 
-推荐顺序：TP-01 → **TP-00B** → **TP-00C** → 其后按各包 Dep。后端实现 Command/Query 时以 TP-00B/00C 契约为准，并把对应 mock 换成真实 API。
+推荐顺序：TP-01 → **TP-00B** → **TP-00C** → **TP-00D** → 其后按各包 Dep。后端实现 Command/Query 时以 TP-00B/00C/00D 契约为准，并把对应 mock 换成真实 API。
 
 ### TP-01 单体仓库与工程骨架 `[P1 构建]`
 
@@ -72,6 +72,23 @@
 - **AC：** Twin 可见深圳中学 + ALG-QUAD 马赛克；地图 L4 同色阶；无分数差距数字；无游戏化。
 - **Tests：** 契约 Bloom 枚举 + mock 画像字段静态检查。
 - **Trace：** T-P1, T-GM1, PRODUCT_MODEL §7b。
+
+### TP-00D 目标画像全景层 Mock `[P1 构建]`
+
+- **Objective：** Twin 目标画像升级为全景层（数学 6×L1 及全部 L2）+ ALG-QUAD 钻取层。
+- **Rules：**
+  1. L1/L2 ID 与名称以 [SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md](./SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md) §1–§2 为权威，禁止编造。
+  2. 无 L4 的板块灰态「L4 待展开」；展开板块显示「已达标 x/y」。
+  3. 色阶沿用 PRODUCT_MODEL §7b；禁止红色表掌握不足；anxiety 弱化保持。
+  4. 文案注明其他学科随 `enabled_subjects` 启用后出现。
+  5. 页内标注待对接 TP-04、TP-05、TP-10、TP-11、TP-20。
+- **Dep：** TP-00C。
+- **Modules：** `apps/web`、`packages/contracts`。
+- **交付物：** panorama mock、两层 Twin 卡、契约字段。
+- **预估：** ~6 文件，6h。
+- **AC：** 6 个 L1、53 个 L2 全覆盖；仅 ALG-QUAD 可钻取 L4；无编造节点；无分数缺口。
+- **Tests：** panorama L1/L2 计数与权威清单对照。
+- **Trace：** T-P1, T-G1, PRODUCT_MODEL §7b。
 
 ### TP-02 Identity 与 Student 聚合 `[P1 构建]`
 
@@ -299,6 +316,7 @@
 |---|---|---|
 | TP-00B | `[P1 构建]` | ~24h |
 | TP-00C | `[P1 构建]` | ~8h |
+| TP-00D | `[P1 构建]` | ~6h |
 | TP-01–20 修订 | `[P1 构建]` | ~318h |
 | TP-21–25 | 见上 | ~100h |
-| 合计粗估 | | ~450h（一人，不含内容生产） |
+| 合计粗估 | | ~456h（一人，不含内容生产） |

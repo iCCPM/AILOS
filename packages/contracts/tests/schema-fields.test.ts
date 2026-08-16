@@ -8,6 +8,7 @@ import {
   KNOWLEDGE_POINT_FIELDS,
   MISTAKE_FIELDS,
   STUDENT_PROFILE_FIELDS,
+  summarizeBloomTone,
   TWIN_STATE_FIELDS,
 } from "../src/index";
 
@@ -32,5 +33,10 @@ describe("@ailos/contracts field catalogs", () => {
     expect(bloomToColorTone(null)).toBe("none");
     expect(bloomToColorTone("understand")).toBe("understand");
     expect(bloomToColorTone("create")).toBe("analyze");
+  });
+
+  it("summarizeBloomTone picks the highest verified level", () => {
+    expect(summarizeBloomTone([null, "recall", "apply"])).toBe("apply");
+    expect(summarizeBloomTone([])).toBe("none");
   });
 });

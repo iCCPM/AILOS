@@ -19,8 +19,10 @@ import twinState from "./twin_state.json";
 const goalPortraitFixture = goalPortraitRaw as unknown as {
   anxiety_threshold: number;
   goal: GoalPortraitView["goal"];
+  panorama: GoalPortraitView["panorama"];
   topics: GoalPortraitView["topics"];
   week_trends: GoalPortraitView["week_trends"];
+  other_subjects_note: string;
 };
 
 function buildGoalPortrait(): GoalPortraitView {
@@ -28,10 +30,12 @@ function buildGoalPortrait(): GoalPortraitView {
   const threshold = goalPortraitFixture.anxiety_threshold;
   return {
     goal: goalPortraitFixture.goal,
+    panorama: goalPortraitFixture.panorama,
     topics: goalPortraitFixture.topics,
     week_trends: goalPortraitFixture.week_trends,
     anxiety_threshold: threshold,
     anxiety_softened: anxiety > threshold,
+    other_subjects_note: goalPortraitFixture.other_subjects_note,
   };
 }
 

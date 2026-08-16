@@ -27,7 +27,7 @@ Product Constitution
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
-| T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | 前置闭包测试 |
+| T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-00D：全景 L1/L2 对齐权威清单；前置闭包测试见 TP-04 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | Recall 高 Apply 低合法 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | 官方样例 |
