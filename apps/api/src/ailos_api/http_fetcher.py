@@ -82,6 +82,21 @@ class RobotsDisallowed(RuntimeError):
     """Raised when robots.txt disallows the requested path."""
 
 
+class ContentFetchError(RuntimeError):
+    """Transport failure with a stable detail code for console / Command results."""
+
+    def __init__(self, detail: str, message: str) -> None:
+        self.detail = detail
+        super().__init__(f"{detail}: {message}")
+
+
+def _raise_classified_fetch(exc: BaseException, *, url: str) -> None:
+    from ailos_api.network_errors import classify_network_error
+
+    detail, message = classify_network_error(exc, kind="fetch")
+    raise ContentFetchError(detail, f"{message} ({url})") from exc
+
+
 class HttpxContentFetcher:
     """Live open-page fetcher — respects crawl_policy throttling + robots.txt."""
 
@@ -130,7 +145,17 @@ class HttpxContentFetcher:
     def fetch(self, url: str) -> FetchResult:
         if not self._robots_allows(url):
             raise RobotsDisallowed(f"robots.txt disallows {url}")
-        res = self._client.get(url)
+        try:
+            res = self._client.get(url)
+        except Exception as exc:  # noqa: BLE001
+            if isinstance(exc, (httpx.HTTPError, OSError)):
+                _raise_classified_fetch(exc, url=url)
+            raise
+        if res.status_code < 200 or res.status_code >= 300:
+            raise ContentFetchError(
+                f"fetch_http_{res.status_code}",
+                f"HTTP {res.status_code} for {url}",
+            )
         ctype = res.headers.get("content-type", "text/plain")
         raw = res.text
         if "html" in ctype.lower() or "<html" in raw[:200].lower():
@@ -149,7 +174,17 @@ class HttpxContentFetcher:
     def list_candidate_urls(self, base_url: str) -> Sequence[str]:
         if not self._robots_allows(base_url):
             return ()
-        res = self._client.get(base_url)
+        try:
+            res = self._client.get(base_url)
+        except Exception as exc:  # noqa: BLE001
+            if isinstance(exc, (httpx.HTTPError, OSError)):
+                _raise_classified_fetch(exc, url=base_url)
+            raise
+        if res.status_code < 200 or res.status_code >= 300:
+            raise ContentFetchError(
+                f"fetch_http_{res.status_code}",
+                f"HTTP {res.status_code} for {base_url}",
+            )
         ctype = res.headers.get("content-type", "")
         if "html" not in ctype.lower() and "<html" not in res.text[:200].lower():
             return (base_url,)

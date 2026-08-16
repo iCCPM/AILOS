@@ -82,6 +82,15 @@ def set_crawl_loop_enabled(enabled: bool) -> CrawlLoopState:
     return state
 
 
+def note_console_error(detail: str, message: str | None = None) -> CrawlLoopState:
+    """Surface discover/fetch failures in the console scheduler status panel."""
+    state = get_crawl_loop_state()
+    state.last_status = "error"
+    state.last_error = f"{detail}: {message}" if message else detail
+    state.last_finished_at = datetime.now(UTC)
+    return state
+
+
 async def run_crawl_tick(*, now: datetime | None = None) -> CrawlLoopState:
     """One scheduler tick — used by the loop and by tests."""
     from ailos_api.content_runtime import get_content_engine
@@ -129,8 +138,15 @@ async def run_crawl_tick(*, now: datetime | None = None) -> CrawlLoopState:
             state.last_error = str(exc)
             state.last_ingest_count = 0
         except Exception as exc:  # noqa: BLE001
+            from ailos_api.http_fetcher import ContentFetchError
+            from ailos_api.network_errors import classify_network_error
+
+            if isinstance(exc, ContentFetchError):
+                state.last_error = str(exc)
+            else:
+                detail, message = classify_network_error(exc, kind="fetch")
+                state.last_error = f"{detail}: {message}"
             state.last_status = "error"
-            state.last_error = str(exc)
             state.last_ingest_count = 0
         finally:
             state.last_finished_at = datetime.now(UTC)
@@ -209,11 +225,20 @@ def run_manual_crawl_once_sync(*, now: datetime | None = None) -> dict[str, Any]
         state.last_error = None
         return summary
     except Exception as exc:  # noqa: BLE001
+        from ailos_api.http_fetcher import ContentFetchError
+        from ailos_api.network_errors import classify_network_error
+
         finished = datetime.now(UTC)
+        if isinstance(exc, ContentFetchError):
+            detail = exc.detail
+            err_text = str(exc)
+        else:
+            detail, message = classify_network_error(exc, kind="fetch")
+            err_text = f"{detail}: {message}"
         state.last_started_at = started
         state.last_finished_at = finished
         state.last_status = "error"
-        state.last_error = str(exc)
+        state.last_error = err_text
         state.last_fetch_count = 0
         state.last_ingest_count = 0
         return {
@@ -222,7 +247,9 @@ def run_manual_crawl_once_sync(*, now: datetime | None = None) -> dict[str, Any]
             "fetch_count": 0,
             "ingest_count": 0,
             "error_count": 1,
-            "errors": [{"url": "", "detail": str(exc), "status": "error"}],
+            "errors": [
+                {"url": "", "detail": detail, "status": "error", "message": err_text}
+            ],
             "started_at": started.isoformat(),
             "finished_at": finished.isoformat(),
         }

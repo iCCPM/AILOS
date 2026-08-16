@@ -493,7 +493,33 @@ def _dispatch_content(
 
     if command_type == "DiscoverSiteSources":
         limit = int(payload.get("limit", 10))
-        hits = engine.discover_site_sources(str(payload["query"]), limit=limit)
+        try:
+            hits = engine.discover_site_sources(str(payload["query"]), limit=limit)
+        except Exception as exc:  # noqa: BLE001 — never bubble as HTTP 500
+            from ailos_api.crawl_loop import note_console_error
+            from ailos_api.network_errors import (
+                classify_network_error,
+                network_error_payload,
+            )
+
+            detail, message = classify_network_error(exc, kind="search")
+            note_console_error(detail, message)
+            return CommandResult(
+                status="error",
+                command_type=command_type,
+                detail=detail,
+                payload=network_error_payload(
+                    detail=detail,
+                    message=message,
+                    extra={
+                        "candidates": [],
+                        "provider": getattr(
+                            engine.discovery.provider, "provider_id", "unknown"
+                        ),
+                        "site_source_count": len(engine.list_site_sources()),
+                    },
+                ),
+            )
         return CommandResult(
             status="ok",
             command_type=command_type,
@@ -543,10 +569,17 @@ def _dispatch_content(
         from ailos_api.crawl_loop import run_manual_crawl_once_sync
 
         summary = run_manual_crawl_once_sync()
+        detail = "crawl_once_triggered"
+        if summary.get("status") == "error":
+            errs = summary.get("errors") or []
+            if errs and isinstance(errs[0], Mapping):
+                detail = str(errs[0].get("detail") or "fetch_error")
+            else:
+                detail = "fetch_error"
         return CommandResult(
             status="ok" if summary.get("status") != "error" else "error",
             command_type=command_type,
-            detail="crawl_once_triggered",
+            detail=detail,
             payload=summary,
         )
 

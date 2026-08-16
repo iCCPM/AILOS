@@ -287,8 +287,17 @@ export function ContentConsolePage() {
       return;
     }
     try {
-      await postCommand(command);
+      const res = await postCommand(command);
       await refreshAll();
+      if (res.status === "error") {
+        const detail = res.detail || "search_error";
+        const msg =
+          typeof res.payload?.error === "string"
+            ? res.payload.error
+            : "站点发现失败";
+        setNotice(`发现失败（${detail}）：${msg}`);
+        return;
+      }
       setNotice("已写入发现候选；未确认前不会进入站点源注册表。");
     } catch (err) {
       setNotice(`发现失败：${err instanceof Error ? err.message : String(err)}`);

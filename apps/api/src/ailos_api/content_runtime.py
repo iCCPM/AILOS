@@ -1,6 +1,6 @@
-"""In-memory Content Engine runtime for API (TP-21/26/27).
+"""In-memory Content Engine runtime for API (TP-21/26/27/33).
 
-Runtime default: httpx fetcher + DuckDuckGo HTML search + live throttle.
+Runtime default: httpx fetcher + Bing HTML search + live throttle.
 CI / tests: ``AILOS_CONTENT_FETCHER=stub`` / ``AILOS_CONTENT_SEARCH=stub``.
 """
 
@@ -40,26 +40,46 @@ def _fetcher_mode() -> str:
     return fetcher_mode()
 
 
-def _search_mode() -> str:
-    """``stub`` for CI; ``duckduckgo_html`` is the runtime default."""
+def search_mode() -> str:
+    """Runtime default ``bing_html``; CI/pytest → ``stub``.
+
+    ``AILOS_CONTENT_SEARCH`` values:
+    - stub / recorded / fixture → stub
+    - bing / bing_html → bing_html (default)
+    - ddg / duckduckgo / duckduckgo_html → duckduckgo_html
+    """
     raw = os.environ.get("AILOS_CONTENT_SEARCH", "").strip().lower()
     if raw in {"stub", "recorded", "fixture"}:
         return "stub"
-    if raw in {"duckduckgo", "duckduckgo_html", "ddg", "live"}:
+    if raw in {"bing", "bing_html"}:
+        return "bing_html"
+    if raw in {"duckduckgo", "duckduckgo_html", "ddg"}:
         return "duckduckgo_html"
+    # Legacy alias: live previously meant DDG; TP-33 maps live → bing.
+    if raw == "live":
+        return "bing_html"
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return "stub"
     if os.environ.get("CI"):
         return "stub"
-    return "duckduckgo_html"
+    return "bing_html"
+
+
+def _search_mode() -> str:
+    return search_mode()
 
 
 def _search_provider():
-    if _search_mode() == "stub":
+    mode = _search_mode()
+    if mode == "stub":
         return StubSiteSearchProvider()
-    from ailos_api.html_search_provider import DuckDuckGoHtmlSearchProvider
+    if mode == "duckduckgo_html":
+        from ailos_api.html_search_provider import DuckDuckGoHtmlSearchProvider
 
-    return DuckDuckGoHtmlSearchProvider()
+        return DuckDuckGoHtmlSearchProvider()
+    from ailos_api.bing_html_search_provider import BingHtmlSearchProvider
+
+    return BingHtmlSearchProvider()
 
 
 def _build_engine() -> ContentEngine:
