@@ -1,0 +1,266 @@
+# 逻辑数据库 Schema
+
+**Status:** Phase 0.6 Canonical  
+**标签：** 表结构 `[P1 构建]`；迁移实现属 TP-25  
+**对齐：** [AILOS_DATA_EVIDENCE_STATE_MODEL.md](./AILOS_DATA_EVIDENCE_STATE_MODEL.md) 的 BKT/FSRS 字段。禁止另造 `mastery_score` 单列真相。
+
+本文件是逻辑模型（类型/必填/索引/事件溯源），不是 migration SQL。
+
+约定：`id` 均为 UUID。时间 `timestamptz`。枚举用文本 + 检查约束。
+
+---
+
+## 1. 事件溯源
+
+`learning_event` 为追加日志。投影表可重建。  
+`causation_event_id` 指向导致本次写投影的事件。
+
+| 列 | 类型 | 必填 | 索引 |
+|---|---|---|---|
+| event_id | uuid PK | 是 | PK |
+| event_type | text | 是 | (student_id, occurred_at) |
+| occurred_at | timestamptz | 是 | 同上 |
+| student_id | uuid | 是 | 是 |
+| session_id | uuid | 否 | 是 |
+| task_id | uuid | 否 | 是 |
+| producer_context | text | 是 | |
+| schema_version | text | 是 | |
+| payload | jsonb | 是 | GIN 可选 |
+| content_refs | jsonb | 否 | |
+| causation_id | uuid | 否 | |
+| correlation_id | uuid | 否 | |
+
+对应 EVENT_MODEL 信封。禁止 UPDATE。
+
+---
+
+## 2. KnowledgePoint（L1–L4）
+
+| 列 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| id | text PK | 是 | 如 `ALG-QUAD-L4-disc` |
+| subject | text | 是 | Mathematics / Chinese / English / Physics / Chemistry |
+| stage | text | 是 | junior_7_9 / senior_10_12 |
+| level | smallint | 是 | 1–4 |
+| parent_id | text | L2+ | Contains 父节点；图边另存 |
+| name | text | 是 | |
+| description | text | 是 | |
+| grade | text | 是 | 7/8/9/10/11/12 |
+| difficulty | numeric(3,2) | 是 | 0–1 |
+| importance | numeric(3,2) | 是 | 0–1 |
+| estimated_learning_time_min | int | 是 | |
+| exam_weight | numeric(4,3) | 否 | |
+| content_pack | text | 否 | 如 sz_junior_math，**配置不是禁令** |
+| status | text | 是 | draft/published/deprecated |
+| bnup_ref | jsonb | 否 | |
+| curriculum_ref | text | 否 | |
+
+索引：`(subject, stage, level, status)`，`parent_id`。
+
+`knowledge_edge`：`from_id, to_id, type, UNIQUE(from_id,to_id,type)`。
+
+---
+
+## 3. Skill 与矩阵
+
+| 列 | 类型 | 必填 |
+|---|---|---|
+| skill_id | text PK | 是 |
+| bloom_level | text | 是 | recall/understand/apply/analyze/evaluate/create |
+| description | text | 是 |
+| subject | text | 否 | 学科专项技能可空=通用 Bloom |
+
+`knowledge_point_skill`（矩阵，不是树）：
+
+| 列 | 必填 |
+|---|---|
+| knowledge_point_id | 是 |
+| skill_id | 是 |
+| PK (knowledge_point_id, skill_id) | |
+
+---
+
+## 4. Question / ContentItem
+
+`content_item` 是入库流水线对象；`question` 是可评估投影（1:1 或 1:n 子问）。
+
+| content_item | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| source_layer | text | 是 | official/student/internet/ai |
+| source_url | text | 否 |
+| raw_refs | jsonb | 否 |
+| pipeline_status | text | 是 | ingested…published/rejected |
+| fingerprint | text | 是 | UNIQUE |
+| l2_id | text | published 时是 |
+| l4_id | text | 否 | P1 可 incomplete_tag |
+| subject | text | 是 |
+| difficulty_est | numeric | 否 |
+| quality_reviewer | text | 否 |
+| created_at | timestamptz | 是 |
+
+| question | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| content_item_id | uuid | 是 |
+| stem | text | 是 |
+| spec | jsonb | 是 | 选项/答案 schema |
+| competency | text | 是 | Bloom |
+| knowledge_point_ids | text[] | 是 |
+| skill_ids | text[] | 是 |
+| status | text | 是 |
+
+索引：`fingerprint`，`(subject, status)`，GIN `knowledge_point_ids`。
+
+---
+
+## 5. Mastery / Snapshot（对齐 BKT + FSRS）
+
+**挂载键：** `(student_id, knowledge_point_id)` 且 `knowledge_point.level=4`。  
+L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允许临时挂 L2 并 `grain='l2_fallback'`。
+
+| mastery_state | 类型 | 必填 | 来源 |
+|---|---|---|---|
+| student_id | uuid | 是 | |
+| knowledge_point_id | text | 是 | L4 |
+| p_know | numeric(6,5) | 是 | BKT |
+| p_init, p_learn, p_slip, p_guess | numeric | 是 | BKT 参数（可默认） |
+| retrievability | numeric(6,5) | 是 | FSRS R |
+| stability_days | numeric | 是 | FSRS S |
+| difficulty | numeric | 是 | FSRS D |
+| fsrs_due_at | timestamptz | 否 | |
+| last_rating | smallint | 否 | 1–4 |
+| transfer_readiness | numeric | 是 | 默认 0 |
+| confidence_of_estimate | numeric | 是 | |
+| grain | text | 是 | l4 / l2_fallback |
+| algorithm_bkt | text | 是 | bkt:v1 |
+| algorithm_fsrs | text | 是 | fsrs:v6 |
+| updated_at | timestamptz | 是 | |
+| last_event_id | uuid | 是 | 溯源 |
+| PK | (student_id, knowledge_point_id) | | |
+
+`mastery_snapshot`：同上字段快照 + `snapshot_id` + `taken_at` + `twin_version`。不可变。
+
+`mastery_competency`：`(student_id, knowledge_point_id, bloom_level, value)` — Bloom 向量，不塞进单一 mastery 列。
+
+禁止列：`mastery_percent`、`completed` 作为掌握真相。
+
+---
+
+## 6. Evidence
+
+与 DATA_EVIDENCE 最小字段一致：
+
+| 列 | 类型 | 必填 |
+|---|---|---|
+| evidence_id | uuid | 是 |
+| student_id | uuid | 是 |
+| event_ids | uuid[] | 是 |
+| knowledge_point_ids | text[] | 是 |
+| competency | text | 是 |
+| type | text | 是 |
+| polarity | text | 是 |
+| weight | numeric | 是 |
+| validity | jsonb | 是 |
+| confidence | numeric | 是 |
+| status | text | 是 | proposed/committed/disputed/superseded |
+| algorithm | text | 是 |
+| created_at | timestamptz | 是 |
+
+索引：`(student_id, status, created_at)`。
+
+---
+
+## 7. Mistake
+
+| 列 | 类型 | 必填 |
+|---|---|---|
+| id | uuid | 是 |
+| student_id | uuid | 是 |
+| source_attempt_id | uuid | 否 |
+| image_ref | text | 否 |
+| ocr_text | text | 否 |
+| error_type | text | 分类后是 | 8 类 |
+| root_family | text | 否 | 5 族 |
+| kp_ids | text[] | 分类后是 |
+| state | text | 是 | DOMAIN 生命周期 |
+| pattern_id | uuid | 否 |
+| last_event_id | uuid | 是 |
+
+---
+
+## 8. TwinState / EmotionState
+
+`twin_state`：版本化投影头。
+
+| 列 | 必填 |
+|---|---|
+| twin_version | 是 PK with student |
+| student_id | 是 |
+| goal_id | 否 |
+| drum_constraint_id | 否 |
+| taken_at | 是 |
+| payload | 是 jsonb（各层只读摘要） |
+| rebuilt_from_event_id | 是 |
+
+`emotion_state`：
+
+| 列 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| student_id | uuid | 是 | PK 当前行 |
+| confidence | numeric(3,2) | 是 | 0–1 |
+| frustration | numeric(3,2) | 是 | |
+| anxiety | numeric(3,2) | 是 | |
+| boredom | numeric(3,2) | 是 | |
+| engagement | numeric(3,2) | 是 | |
+| source | text | 是 | rule / hybrid_commit |
+| ai_proposal | jsonb | 否 | 未 commit 不写五维 |
+| updated_at | timestamptz | 是 | |
+| last_event_id | uuid | 是 | |
+
+深度情感模型特征列：`[仅架构占位]` 不建。
+
+---
+
+## 9. Student Profile（配置）
+
+| 列 | 必填 | 例 |
+|---|---|---|
+| student_id | 是 | |
+| enabled_subjects | text[] | 是 | `{Mathematics}` |
+| target_exam | text | 是 | shenzhen_zhongkao / guangdong_gaokao |
+| stage | text | 是 | junior_7_9 |
+| content_packs_enabled | text[] | 是 | `{sz_junior_math}` |
+
+学生 B：`enabled_subjects={}`，`target_exam=guangdong_gaokao`，packs 空。`[P1 构建]` 占位行可建。
+
+---
+
+## 10. School
+
+`school_calendar`、`semester`、`class_schedule`、`teaching_progress`、`exam_schedule`、`homework_item`：字段见 SCHOOL_CONTEXT。  
+`homework_item.content_item_id` FK 可选。  
+`teaching_progress` **无** mastery 外键。
+
+---
+
+## 11. 事件 → 表
+
+| 事件 | 写入 |
+|---|---|
+| *（全部） | learning_event 追加 |
+| EvidenceCreated | evidence |
+| MasteryUpdated | mastery_state + mastery_snapshot |
+| Mistake* | mistake |
+| EmotionStateUpdated | emotion_state |
+| ConstraintRecalculated | twin_state.payload.constraint |
+| HomeworkCaptured | homework_item + content_item |
+| ContentPublished | content_item/question |
+
+---
+
+## 12. 测试
+
+- mastery_state 重放与 DATA_EVIDENCE 黄金向量一致。
+- 无 `mastery_percent` 列。
+- emotion_state 无 AI 直接 UPDATE 路径（仅规则服务）。

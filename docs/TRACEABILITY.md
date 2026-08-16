@@ -1,0 +1,53 @@
+# 可追溯矩阵
+
+**Status:** Phase 0 Canonical
+
+```text
+Product Constitution
+  → Product Principle
+    → Business Rule
+      → Domain Model
+        → Requirement
+          → Implementation (future)
+            → Test
+```
+
+任何未来代码必须能回答：为什么存在？对应哪条原则与规则？
+
+---
+
+## 原则 → 规则 → 模型 → 需求 → 测试（MVP）
+
+| ID | 原则 | 业务规则 | 领域 | 需求 | 测试 |
+|---|---|---|---|---|---|
+| T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | 无 Goal 时 Next Action = 设定目标 |
+| T-P2 | Knowledge First | Task/Question/Mistake 必须绑定已发布 KnowledgePoint | Knowledge, Learning | R-KG-01 | 无绑定对象无法 Assigned |
+| T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TaskCompleted 不变 Mastery |
+| T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | 重放无证据日志快照不变 |
+| T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
+| T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
+| T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
+| T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | 前置闭包测试 |
+| T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | Recall 高 Apply 低合法 |
+| T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
+| T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | 官方样例 |
+| T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
+| T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
+| T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | schema 不含 points/badge/checkin |
+| T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | 重放不调用模型 |
+| T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | 架构测试/code owners |
+| T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | 黄金 Twin → 固定 Drum |
+| T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | 计划项 ⊆ 链 ∪ 缓冲 |
+| T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | 完成任务不降消耗 |
+| T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
+| T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用 |
+| T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | 学生 A 不派发英语任务；英语节点可 published |
+| T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | 无事件时提案不落库 |
+| T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | 冲突夹具 |
+| T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
+
+---
+
+## 实现阶段索引
+
+需求在 Phase 1+ 的 Task Package 中落地，见 [PHASE0_COMPLETION_REPORT.md](./PHASE0_COMPLETION_REPORT.md) §Task Packages。每个 Package 必须引用上表 ID。

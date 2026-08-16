@@ -1,0 +1,251 @@
+# Task Packages（Phase 0.6 修订）
+
+**Status:** Phase 0.6 Canonical  
+**取代细节：** [PHASE0_COMPLETION_REPORT.md](./PHASE0_COMPLETION_REPORT.md) §6 的 TP 正文（该节标 SUPERSEDED，包号保留）。  
+**不执行：** 本阶段只修订，不开工。
+
+工时为单人文档+实现粗估（小时）。文件数为预期新增/大改源文件，不含测试夹具细目。
+
+---
+
+## 修订后的 TP-01–20
+
+### TP-01 单体仓库与工程骨架 `[P1 构建]`
+
+- **Objective：** `apps/api` `apps/web` `packages/domain` + CI。
+- **Rules：** 无积分模块。
+- **Dep：** OD-STACK。
+- **Modules：** repo、CI。
+- **交付物：** 仓库骨架、CI 配置、边界 README。
+- **预估：** ~8 文件，8h。
+- **AC：** CI 绿灯；目录符合边界。
+- **Tests：** CI。
+- **Trace：** T-W1。
+
+### TP-02 Identity 与 Student 聚合 `[P1 构建]`
+
+- **Objective：** Account ≠ Student；profile 含 `enabled_subjects` / `target_exam`。
+- **Rules：** 注册不写掌握。
+- **Dep：** TP-01。
+- **交付物：** Student 聚合、学生 A 配置（sz_junior_math + 中考）、学生 B 空科目占位。
+- **预估：** ~6 文件，10h。
+- **AC：** A 启用数学；B 无启用学科不能激活数学外 Goal。
+- **Tests：** 配置隔离。
+- **Trace：** C-USER-VS-TWIN, A1。
+
+### TP-03 事件日志与重放 `[P1 构建]`
+
+- **Objective：** 统一信封、追加、重放。
+- **Dep：** TP-01。
+- **交付物：** event store、replay。
+- **预估：** ~8 文件，16h。
+- **AC：** 重放两次一致。
+- **Tests：** 幂等。
+- **Trace：** T-D1。
+
+### TP-04 知识图谱 L1/L2 + 7 边 `[P1 构建]`
+
+- **Objective：** 发布 sz_junior_math L1/L2；领域支持多 Subject。
+- **Rules：** 树不是唯一结构；Phase 1 **仅启用**数学包。
+- **Dep：** TP-01。
+- **交付物：** 节点/边 API、夹具图、ALG-QUAD L3/L4 范例数据。
+- **预估：** ~12 文件，24h。
+- **AC：** 前置闭包；非启用学科节点可存不可对学生 A 派发。
+- **Tests：** 图夹具 + 配置过滤。
+- **Trace：** T-G1, T-SCP1（修订为启用过滤）。
+
+### TP-05 能力模型与 KP×Skill 矩阵 `[P1 构建]`
+
+- **Objective：** Bloom 与知识点矩阵，不是树。
+- **Dep：** TP-04。
+- **交付物：** skill、knowledge_point_skill。
+- **预估：** ~5 文件，8h。
+- **AC：** 同一 L4 Recall≠Apply 独立。
+- **Tests：** 矩阵约束。
+- **Trace：** T-C1。
+
+### TP-06 Command/Query 边界 `[P1 构建]`
+
+- **Dep：** TP-01–03。
+- **交付物：** 应用层、架构测试。
+- **预估：** ~6 文件，10h。
+- **AC：** UI 不能 import domain 内部。
+- **Trace：** T-W1。
+
+### TP-07 Evidence 管道 `[P1 构建]`
+
+- **Dep：** TP-03。
+- **交付物：** evidence 状态机、权重表。
+- **预估：** ~8 文件，16h。
+- **AC：** 无 commit 不碰 Mastery。
+- **Trace：** T-P4。
+
+### TP-08 FSRS `[P1 构建]`
+
+- **Dep：** TP-07。
+- **交付物：** 官方库适配，挂 L4。
+- **预估：** ~5 文件，12h。
+- **AC：** 官方样例。
+- **Trace：** T-F1。
+
+### TP-09 BKT + Snapshot `[P1 构建]`
+
+- **Dep：** TP-07。
+- **交付物：** BKT 更新、不可变快照，挂 L4。
+- **预估：** ~8 文件，16h。
+- **AC：** TaskCompleted 无证据不变。
+- **Trace：** T-P3, T-M1。
+
+### TP-10 Mastery 读模型 `[P1 构建]`
+
+- **Dep：** TP-08, TP-09。
+- **交付物：** blend 版本、L2 上卷视图。
+- **预估：** ~4 文件，8h。
+- **AC：** 公式版本入快照。
+- **Trace：** T-M1。
+
+### TP-11 Goal 状态机 `[P1 构建]`
+
+- **Dep：** TP-04, TP-09。
+- **交付物：** Goal/Objective；校验 enabled_subjects。
+- **预估：** ~6 文件，12h。
+- **AC：** 任务全完成≠Achieved；未启用学科 Goal 拒绝。
+- **Trace：** T-P1。
+
+### TP-12 TimeProfile + OR-Tools `[P1 构建]`
+
+- **Dep：** TP-02, TP-23（学校槽可后接，先用声明窗）。
+- **交付物：** 时间窗、冲突检测。
+- **预估：** ~8 文件，16h。
+- **AC：** 重叠失败。
+- **Trace：** T-T1。
+
+### TP-13 CCPM Planning + Recall `[P1 构建]`
+
+- **Objective：** 关键链+缓冲+学校约束；OR-Tools 只排程。
+- **Dep：** TP-08, TP-11, TP-12, TP-04。
+- **交付物：** chain、buffer、plan。
+- **预估：** ~14 文件，32h。
+- **AC：** 无链计划非法；学校考试 48h 优先。
+- **Trace：** T-CCPM1, T-P7。
+
+### TP-14 Task / Session `[P1 构建]`
+
+- **Dep：** TP-13, TP-03。
+- **交付物：** 任务状态机。
+- **预估：** ~6 文件，10h。
+- **AC：** Completed 不写掌握。
+- **Trace：** T-P3。
+
+### TP-15 Assessment `[P1 构建]`
+
+- **Dep：** TP-05, TP-07。
+- **交付物：** 评估状态机、客观判分。
+- **预估：** ~8 文件，16h。
+- **AC：** 有提示 → ScaffoldedCorrect。
+- **Trace：** 科学蓝图。
+
+### TP-16 诊断 / 约束识别 `[P1 构建]`
+
+- **Objective：** Drum + gap；AI 只解释。
+- **Dep：** TP-04, TP-10。
+- **交付物：** Constraint Engine 最小版。
+- **预估：** ~8 文件，16h。
+- **AC：** 黄金 Twin → 固定 Drum。
+- **Trace：** T-TOC1。
+
+### TP-17 Mistake 状态机（实体闭环） `[P1 构建]`
+
+- **Objective：** DOMAIN §2.11 生命周期；细节见 Mistake Engine。
+- **Dep：** TP-15, TP-04。
+- **交付物：** Mistake 聚合、未再评不 Resolved。
+- **预估：** ~8 文件，16h。
+- **AC：** 仅收藏 ≠ Resolved。
+- **Trace：** T-X1。
+- **注：** OCR 全链路见 TP-22。
+
+### TP-18 AI Orchestrator `[P1 构建]`
+
+- **Dep：** TP-06, TP-07。
+- **交付物：** 角色+能力域声明、schema 校验、审计哈希。
+- **预估：** ~10 文件，20h。
+- **AC：** 虚构知识点拒绝。
+- **Trace：** T-P5。
+
+### TP-19 Teacher + Examiner MVP `[P1 构建]`
+
+- **Dep：** TP-18, TP-15, TP-14。
+- **交付物：** 文本+图片教学、出题草案。
+- **预估：** ~10 文件，20h。
+- **AC：** 讲解不升掌握。
+- **Trace：** T-P5。
+
+### TP-20 Twin UX + Next Action `[P1 构建]`
+
+- **Dep：** TP-10, TP-13, TP-16, TP-24。
+- **交付物：** Drum/证据/情绪最小展示；无积分。
+- **预估：** ~12 文件，24h。
+- **AC：** 无 points/badge/checkin；红缓冲不推无关新课。
+- **Trace：** T-GM1。
+
+---
+
+## 新增 TP
+
+### TP-21 Content Engine 采集管线 `[P1 构建最小版]`
+
+- **Objective：** Ingestion→…→Selection；Official + Student 先行；Internet 最小（粘贴/少量公开页）。
+- **Dep：** TP-04, TP-18。
+- **交付物：** content_item 流水线、指纹去重、QA 门。
+- **预估：** ~15 文件，28h。
+- **AC：** 未 Review 不可选题；自律频率配置存在。
+- **Trace：** Content Engine。
+- **占位：** 全自动多站爬虫矩阵 `[仅架构占位，Phase 2+]`。
+
+### TP-22 Mistake OCR 闭环 `[P1 构建]`
+
+- **Objective：** PaddleOCR + 分类学 + 变式 + FSRS 复测阈值。
+- **Dep：** TP-17, TP-08, TP-21。
+- **交付物：** OCR 适配、根因协议、Resolved 规则。
+- **预估：** ~12 文件，24h。
+- **AC：** 低置信不 commit；无间隔复测不 Resolved。
+- **Trace：** T-X1, Mistake Engine。
+
+### TP-23 School Context `[P1 构建]`
+
+- **Objective：** 日历 + 考试日程 + 作业拍照入口；学校优先。
+- **Dep：** TP-02, TP-12, TP-21。
+- **交付物：** exam_schedule、homework_item、Planning 优先级。
+- **预估：** ~10 文件，20h。
+- **AC：** 考试 48h 内系统新课让路。
+- **Trace：** School Context。
+- **占位：** 官方课表同步 `[仅架构占位]`。
+
+### TP-24 EmotionState 最小版 `[P1 构建]`
+
+- **Objective：** 五维 + 行为规则写入；AI 只提议。
+- **Dep：** TP-03, TP-14。
+- **交付物：** emotion_state、衰减、Planning 降载阈值。
+- **预估：** ~6 文件，12h。
+- **AC：** 无行为事件时 AI 提案不落库；anxiety 超阈降载。
+- **Trace：** Twin v2 Emotion。
+- **占位：** 深度情感计算 `[仅架构占位，Phase 2+]`。
+
+### TP-25 Database Schema 迁移 `[P1 构建]`
+
+- **Objective：** 按 DATABASE_SCHEMA 落地表与索引，对齐 BKT/FSRS 列。
+- **Dep：** TP-01；与 TP-03/07/09 并行需契约先冻结。
+- **交付物：** migration、无 mastery_percent。
+- **预估：** ~10 文件，16h。
+- **AC：** schema 测试；重放列齐全。
+- **Trace：** DATABASE_SCHEMA。
+
+---
+
+## 汇总
+
+| 包 | 标签 | 工时估 |
+|---|---|---|
+| TP-01–20 修订 | `[P1 构建]` | ~318h |
+| TP-21–25 | 见上 | ~100h |
+| 合计粗估 | | ~420h（一人，不含内容生产） |
