@@ -13,7 +13,7 @@ import { loadTodayView } from "../mocks/load";
 
 const source: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-13", "TP-20"],
+  pending_tps: ["TP-20"],
 };
 
 const QUOTE_HIDDEN_KEY = "redmancy.daily_quote_hidden";

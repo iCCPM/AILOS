@@ -1,0 +1,182 @@
+"""Assemble plan items + TP-12 SchedulingRequest from chain/buffers/recall."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from ailos_domain.planning.models import (
+    BufferKind,
+    CriticalLearningChain,
+    PlanBuffers,
+    PlanItem,
+)
+from ailos_domain.planning.recall import DueRecallCard
+from ailos_domain.planning.school_priority import (
+    SchoolPriorityDecision,
+    allows_system_new_lesson,
+)
+from ailos_domain.time.occupancy import DeclaredSchoolOccupancy
+from ailos_domain.time.profile import DeclaredWindow, TimeProfile
+from ailos_domain.time.schedule import (
+    BufferPlaceholderInterval,
+    ScheduleItemKind,
+    ScheduleTask,
+    SchedulingRequest,
+)
+
+
+def build_plan_items(
+    chain: CriticalLearningChain,
+    buffers: PlanBuffers,
+    *,
+    due_cards: Sequence[DueRecallCard] = (),
+    school: SchoolPriorityDecision | None = None,
+    exam_related_kp_ids: frozenset[str] | set[str] = frozenset(),
+    node_durations: dict[str, int] | None = None,
+    include_chain_learn: bool = True,
+) -> tuple[PlanItem, ...]:
+    """Build items: Recall first, then chain (if allowed), then buffer protect / exam reassess.
+
+    When due queue non-empty (T-P7) or exam 48h (SCHOOL §3), ChainLearn is suppressed
+    unless KP is exam-related.
+    """
+    durations = node_durations or {}
+    items: list[PlanItem] = []
+    recall_blocks_new = len(due_cards) > 0
+    school_blocks_new = bool(school and school.suppress_unrelated_new_lessons)
+
+    # 1) Due Recall — buffer action (Review/Forgetting)
+    for i, card in enumerate(due_cards):
+        items.append(
+            PlanItem(
+                item_id=f"recall:{card.knowledge_point_id}:{i}",
+                kind=ScheduleItemKind.RECALL,
+                duration_minutes=card.estimated_minutes,
+                knowledge_point_ids=(card.knowledge_point_id,),
+                buffer_kind=BufferKind.FORGETTING,
+                suppresses_new_lesson=True,
+                label="FSRS due Recall",
+            )
+        )
+
+    # 2) ChainLearn — only when not suppressed
+    prev_id: str | None = None
+    if include_chain_learn:
+        for idx, nid in enumerate(chain.node_ids):
+            allow = True
+            if recall_blocks_new:
+                allow = False
+            if school_blocks_new and school is not None:
+                allow = allows_system_new_lesson(
+                    school,
+                    knowledge_point_id=nid,
+                    exam_related_kp_ids=exam_related_kp_ids,
+                )
+            if not allow:
+                continue
+            minutes = int(durations.get(nid, 30))
+            item_id = f"chain:{nid}:{idx}"
+            items.append(
+                PlanItem(
+                    item_id=item_id,
+                    kind=ScheduleItemKind.CHAIN_LEARN,
+                    duration_minutes=max(1, minutes),
+                    knowledge_point_ids=(nid,),
+                    predecessors=(prev_id,) if prev_id else (),
+                    is_drum=False,
+                    label="Critical-chain learn",
+                )
+            )
+            prev_id = item_id
+
+    # 3) Exam Reassess buffer action
+    if buffers.exam.allocated_minutes > 0:
+        items.append(
+            PlanItem(
+                item_id="buffer:exam:reassess",
+                kind=ScheduleItemKind.REASSESS,
+                duration_minutes=min(buffers.exam.allocated_minutes, 45),
+                knowledge_point_ids=tuple(chain.target_ids)[:1] or tuple(chain.node_ids[:1]),
+                buffer_kind=BufferKind.EXAM,
+                label="Exam Buffer Reassess",
+            )
+        )
+
+    # 4) BufferProtect placeholders (concentrated safety — not free practice).
+    # Split into chunks so each block can fit a single availability window (TP-12).
+    chunk_cap = 60
+    for buf in buffers.as_tuple():
+        if buf.allocated_minutes <= 0:
+            continue
+        if buf.kind == BufferKind.EXAM and any(
+            i.item_id == "buffer:exam:reassess" for i in items
+        ):
+            leftover = buf.allocated_minutes - min(buf.allocated_minutes, 45)
+            if leftover <= 0:
+                continue
+            minutes = leftover
+        else:
+            minutes = buf.allocated_minutes
+        remaining = max(1, minutes)
+        part = 0
+        while remaining > 0:
+            piece = min(chunk_cap, remaining)
+            items.append(
+                PlanItem(
+                    item_id=f"buffer:{buf.kind.value}:protect:{part}",
+                    kind=ScheduleItemKind.BUFFER_PROTECT,
+                    duration_minutes=piece,
+                    knowledge_point_ids=(),
+                    buffer_kind=buf.kind,
+                    label=buf.label,
+                )
+            )
+            remaining -= piece
+            part += 1
+
+    return tuple(items)
+
+
+def to_scheduling_request(
+    *,
+    time_profile: TimeProfile,
+    items: Sequence[PlanItem],
+    available_windows: Sequence[DeclaredWindow],
+    school_occupancy: Sequence[DeclaredSchoolOccupancy] = (),
+) -> SchedulingRequest:
+    """Map plan items → TP-12 SchedulingRequest. OR-Tools only loads windows."""
+    tasks: list[ScheduleTask] = []
+    buffer_placeholders: list[BufferPlaceholderInterval] = []
+    work_ids: set[str] = set()
+
+    for item in items:
+        if item.kind == ScheduleItemKind.BUFFER_PROTECT:
+            buffer_placeholders.append(
+                BufferPlaceholderInterval(
+                    buffer_id=item.item_id,
+                    duration_minutes=item.duration_minutes,
+                    is_red=False,
+                    label=item.label,
+                )
+            )
+            continue
+        tasks.append(
+            ScheduleTask(
+                task_id=item.item_id,
+                duration_minutes=item.duration_minutes,
+                kind=item.kind,
+                knowledge_point_ids=item.knowledge_point_ids,
+                predecessors=item.predecessors,
+                is_drum=item.is_drum,
+            )
+        )
+        work_ids.add(item.item_id)
+
+    return SchedulingRequest(
+        time_profile=time_profile,
+        tasks=tuple(tasks),
+        chain_task_ids=frozenset(work_ids),
+        available_windows=tuple(available_windows),
+        school_occupancy=tuple(school_occupancy),
+        buffer_placeholders=tuple(buffer_placeholders),
+    )

@@ -26,24 +26,24 @@ Product Constitution
 | T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | TP-07：Proposed→Committed 状态机；权重表 `evidence-weights:v1` 确定性（TimeOnTask=0）；无 commit 时 Mastery/mastery_competency 门禁拒绝；事件仅经 TP-03 append-only store |
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
-| T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
+| T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | **TP-13：** 读 TP-08 `fsrs_due_at` 组到期队列；非空时压制 `ChainLearn` 入计划（不重实现 FSRS 调度） |
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`）黄金作答序列 + 不可变 Snapshot；TP-10：`mastery-blend:v1` 展示 scalar（OD-MASTERY-BLEND）写入 Snapshot 元数据；L2 上卷为读模型均值；连续值与证据数同屏 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
-| T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | **TP-12：** TimeProfile（周历/例外/碎片槽/遵守占位）为 Student 值对象，`time_policy_id`≡`goal.time_policy_ref`；禁止硬编码作息；OR-Tools CP-SAT 仅时间窗装载与冲突检测（输入含声明学校占用硬约束，接口稳定供 TP-23）；目标函数最小化 Drum 完成时间→红缓冲暴露；禁区执法：不选知识点、不完成最大化、不非链填空隙；重叠/容量不足 → Infeasible（禁止静默截断）；无 PlanGenerated（属 TP-13） |
+| T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | **TP-12：** TimeProfile + OR-Tools 窗装载；**TP-13：** 仅经 `load_windows_with_ortools` 排程并发 `PlanGenerated`/`PlanAdapted`；不可行 → AtRisk / ElevateTime，禁止静默丢缓冲 |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型 |
 | T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-06：应用层 QueryGateway + Command 边界；`apps/web` 架构测试禁止 import domain；违规 import 可使测试真实失败；Web 仍可 `mode:mock`（HTTP 接线无独立 TP，见 TASK_PACKAGES TP-00B 说明） |
 | T-TOC1 | Constraint First | 同时只有一个 Drum；Score 确定性 | Constraint | R-CON-01 | 黄金 Twin → 固定 Drum |
-| T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | 计划项 ⊆ 链 ∪ 缓冲 |
-| T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | 完成任务不降消耗 |
+| T-CCPM1 | Critical Chain First | 无关键链的计划非法 | Planning | R-PLN-02 | **TP-13：** 无链计划校验失败；加权最长路径（非教材章序）；计划项 ⊆ 链 ∪ 缓冲动作；整式→二次函数最小路径夹具 |
+| T-BUF1 | Buffer | 消耗=计划掌握−实际掌握；红必须重排 | Buffer | R-BUF-01 | **TP-13：** 链后排程前分配四类缓冲（集中安全时间，禁任务×1.5）；消耗公式 + 红触发 `requires_replanning`；缓冲非自由刷题 |
 | T-LEAN1 | Waste | 链外刷题默认拒绝 | Waste | R-WST-01 | LowValue 标签 |
 | T-SS1 | Quality | 四种方差可计算；内容准入 | Quality | R-QUA-01 | 未绑定题目不可用 |
 | T-SCP1 | Phase 1 启用 | 未启用学科不可派发给该生；节点仍可建模 | Knowledge, Student | R-SCP-01 | TP-02：A 启用数学 / B 空科目不能激活 Goal；TP-04：启用过滤——Physics 等节点可存，不可对学生 A/B 派发（只看 `enabled_subjects` / packs，无硬编码学科禁令） |
 | T-EMO1 | Emotion 规则写 | AI 不直接写五维 | Twin | R-EMO-01 | 无事件时提案不落库 |
-| T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | 冲突夹具 |
+| T-SCH1 | 学校优先 | 考试 48h / 到期作业 > 系统 New | School, Planning | R-SCH-01 | **TP-13：** `DeclaredSchoolOccupancy`(EXAM_SCHEDULE) 48h 夹具压制无关系统 `ChainLearn`；实体接通属 TP-23 |
 | T-L4 | Mastery 挂 L4 | BKT/FSRS 默认 L4 | Mastery | R-L4-01 | ALG-QUAD L4 独立更新 |
 
 ---
@@ -64,3 +64,6 @@ Product Constitution
 | T-F1 | TP-08 | 官方 py-fsrs 适配；L4/l2_fallback；committed Evidence 门禁 |
 | T-P3 / T-M1 | TP-09 | 标准 4 参数 BKT（`bkt:v1`）+ 不可变 Snapshot；TaskCompleted 无证据不变；共用 `resolve_attachment_grain` |
 | T-M1 | TP-10 | `mastery-blend:v1` 读模型；公式版本入 Snapshot；L2 上卷只读；契约 `display_mastery` / `observation_count` |
+| T-P1 / T-SCP1 | TP-11 | Goal 状态机；`enabled_subjects` 门禁；Achieved 需证据；`mark_at_risk` 接口 |
+| T-T1 | TP-12 | TimeProfile + OR-Tools 窗装载；DeclaredSchoolOccupancy 夹具；禁区执法 |
+| T-CCPM1 / T-P7 / T-BUF1 / T-SCH1 | TP-13 | 关键链 + 四缓冲 + Plan（Recall 优先、考试 48h）；排程只调 TP-12；事件 PlanGenerated/PlanAdapted |
