@@ -9,4 +9,5 @@ AILOS 确定性领域内核。
 - **TP-04：** `knowledge` — L1/L2 发布图、7 类边、前置闭包、ALG-QUAD L3/L4 范例；派发按 `enabled_subjects` 过滤；Mastery 挂 L4 / 显式 `l2_fallback`。
 - **TP-08：** `forgetting` — 官方 py-fsrs 适配；共用 `resolve_attachment_grain`。
 - **TP-09：** `mastery` — 标准 4 参数 BKT（`bkt:v1`）+ 不可变 `MasterySnapshot`；TaskCompleted ≠ Mastery。
+- **TP-10：** `mastery` 读侧 — `mastery-blend:v1`（OD-MASTERY-BLEND）+ L2 上卷视图；公式版本入快照。
 - 边界说明见 [BOUNDARY.md](../BOUNDARY.md)。

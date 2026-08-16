@@ -8,7 +8,14 @@ Forbidden: assigning raw accuracy / completion rate to ``p_know``.
 
 from __future__ import annotations
 
+from ailos_domain.mastery.blend import confidence_from_observations
 from ailos_domain.mastery.models import DEFAULT_BKT_PARAMS, BktParams
+
+__all__ = [
+    "bkt_update",
+    "confidence_from_observations",
+    "p_solve",
+]
 
 
 def p_solve(p_know: float, params: BktParams = DEFAULT_BKT_PARAMS) -> float:
@@ -38,13 +45,3 @@ def bkt_update(
         raise ValueError("BKT posterior denominator is non-positive; check parameters")
     posterior = numerator / denominator
     return posterior + (1.0 - posterior) * p_t
-
-
-def confidence_from_observations(observation_count: int) -> float:
-    """Sample-size confidence in [0, 1). Never pretends precision with n=0."""
-    if observation_count < 0:
-        raise ValueError("observation_count must be >= 0")
-    if observation_count == 0:
-        return 0.0
-    # Pseudocount 5 → rises with evidence, asymptotes below 1.
-    return observation_count / (observation_count + 5.0)

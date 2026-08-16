@@ -29,7 +29,7 @@ Product Constitution
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
-| T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`，固定 Corbett–Anderson 默认）黄金作答序列复现；不可变 `MasterySnapshot`；挂 L4 / 显式 l2_fallback（共用 `resolve_attachment_grain`） |
+| T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`）黄金作答序列 + 不可变 Snapshot；TP-10：`mastery-blend:v1` 展示 scalar（OD-MASTERY-BLEND）写入 Snapshot 元数据；L2 上卷为读模型均值；连续值与证据数同屏 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
@@ -63,3 +63,4 @@ Product Constitution
 | T-P4 | TP-07 | Evidence 状态机 + 权重表；无 commit 不碰 Mastery；事件走统一信封 |
 | T-F1 | TP-08 | 官方 py-fsrs 适配；L4/l2_fallback；committed Evidence 门禁 |
 | T-P3 / T-M1 | TP-09 | 标准 4 参数 BKT（`bkt:v1`）+ 不可变 Snapshot；TaskCompleted 无证据不变；共用 `resolve_attachment_grain` |
+| T-M1 | TP-10 | `mastery-blend:v1` 读模型；公式版本入 Snapshot；L2 上卷只读；契约 `display_mastery` / `observation_count` |

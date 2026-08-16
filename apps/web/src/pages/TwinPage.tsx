@@ -82,12 +82,16 @@ export function TwinPage() {
 
         <div className="panel soft">
           <h2>技能熟悉度（摘要）</h2>
+          <p className="muted">连续熟悉度与证据次数一起看；完成题数不是掌握。</p>
           <ul className="edge-list">
             {data.mastery_states.map((m) => (
               <li key={m.knowledge_point_id}>
-                {kpLabel(m.knowledge_point_id)} · 熟悉约{" "}
+                {kpLabel(m.knowledge_point_id)} · 综合约{" "}
+                {Math.round(m.display_mastery * 100)}% · 熟悉约{" "}
                 {Math.round(m.p_know * 100)}% · 记得住约{" "}
-                {Math.round(m.retrievability * 100)}%
+                {Math.round(m.retrievability * 100)}% · 证据 {m.observation_count} 次
+                {m.evidence_insufficient ? " · 证据不足" : ""}
+                <span className="debug-meta"> · {m.blend_formula_version}</span>
               </li>
             ))}
           </ul>

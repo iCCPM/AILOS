@@ -152,7 +152,11 @@ export interface EmotionState {
   last_event_id: string;
 }
 
-/** §5 mastery_state (display aid for Twin / map; not completion rate). */
+/** §5 mastery_state (display aid for Twin / map; not completion rate).
+ * TP-10 adds read-model overlays: display_mastery / observation_count /
+ * blend_formula_version / evidence_insufficient.
+ * Forbidden: mastery_percent; never treat display_mastery as BKT/FSRS truth.
+ */
 export interface MasteryState {
   student_id: string;
   knowledge_point_id: string;
@@ -173,6 +177,28 @@ export interface MasteryState {
   algorithm_fsrs: string;
   updated_at: string;
   last_event_id: string;
+  /** OD-MASTERY-BLEND display scalar — not storage truth. */
+  display_mastery: number;
+  /** Evidence / BKT observation count — must be shown with continuous values. */
+  observation_count: number;
+  /** e.g. mastery-blend:v1 — must match Snapshot metadata. */
+  blend_formula_version: string;
+  /** True when observation_count below versioned sample floor. */
+  evidence_insufficient: boolean;
+}
+
+/**
+ * TP-10 L2 rollup read view — mean of leaf display_mastery; not steppable BKT state.
+ */
+export interface MasteryL2RollupView {
+  student_id: string;
+  knowledge_point_id: string;
+  display_mastery: number;
+  observation_count: number;
+  evidence_insufficient: boolean;
+  blend_formula_version: string;
+  rollup_method: string;
+  leaf_knowledge_point_ids: string[];
 }
 
 /** §1 learning_event envelope */

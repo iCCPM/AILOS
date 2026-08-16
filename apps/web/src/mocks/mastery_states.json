@@ -18,7 +18,11 @@
     "algorithm_bkt": "bkt:v1",
     "algorithm_fsrs": "fsrs:v6",
     "updated_at": "2026-08-15T12:00:00Z",
-    "last_event_id": "33333333-3333-4333-8333-333333333330"
+    "last_event_id": "33333333-3333-4333-8333-333333333330",
+    "display_mastery": 0.3995,
+    "observation_count": 6,
+    "blend_formula_version": "mastery-blend:v1",
+    "evidence_insufficient": false
   },
   {
     "student_id": "11111111-1111-4111-8111-111111111111",
@@ -39,6 +43,10 @@
     "algorithm_bkt": "bkt:v1",
     "algorithm_fsrs": "fsrs:v6",
     "updated_at": "2026-08-14T18:00:00Z",
-    "last_event_id": "33333333-3333-4333-8333-333333333331"
+    "last_event_id": "33333333-3333-4333-8333-333333333331",
+    "display_mastery": 0.619,
+    "observation_count": 8,
+    "blend_formula_version": "mastery-blend:v1",
+    "evidence_insufficient": false
   }
 ]

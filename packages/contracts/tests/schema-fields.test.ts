@@ -47,6 +47,25 @@ describe("@ailos/contracts field catalogs", () => {
     );
   });
 
+  it("exposes TP-10 mastery read overlays without mastery_percent", async () => {
+    const { MASTERY_STATE_FIELDS, MASTERY_L2_ROLLUP_FIELDS } = await import(
+      "../src/index"
+    );
+    expect(MASTERY_STATE_FIELDS).toEqual(
+      expect.arrayContaining([
+        "display_mastery",
+        "observation_count",
+        "blend_formula_version",
+        "evidence_insufficient",
+        "p_know",
+        "retrievability",
+      ]),
+    );
+    expect(MASTERY_STATE_FIELDS).not.toContain("mastery_percent");
+    expect(MASTERY_L2_ROLLUP_FIELDS).toContain("rollup_method");
+    expect(MASTERY_L2_ROLLUP_FIELDS).not.toContain("mastery_percent");
+  });
+
   it("exposes Bloom enums for goal portrait (TP-00C)", () => {
     expect(BLOOM_LEVELS).toContain("apply");
     expect(BLOOM_COLOR_TONES).toEqual(["none", "recall", "understand", "apply", "analyze"]);

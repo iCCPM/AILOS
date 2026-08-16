@@ -7,6 +7,8 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from ailos_domain.mastery.blend import BLEND_FORMULA_VERSION
+
 ALGORITHM_BKT = "bkt:v1"
 TWIN_VERSION_P1 = "twin:v1"
 
@@ -117,6 +119,8 @@ class MasterySnapshot:
     confidence_of_estimate: float
     last_event_id: UUID | None
     observation_count: int
+    # TP-10 AC: formula version must be recorded on every immutable snapshot.
+    blend_formula_version: str = BLEND_FORMULA_VERSION
 
     def __post_init__(self) -> None:
         if self.taken_at.tzinfo is None:
@@ -125,6 +129,11 @@ class MasterySnapshot:
             raise ValueError(f"grain must be l4|l2_fallback, got {self.grain!r}")
         if not (0.0 <= self.p_know <= 1.0):
             raise ValueError(f"p_know must be in [0, 1], got {self.p_know!r}")
+        if self.blend_formula_version != BLEND_FORMULA_VERSION:
+            raise ValueError(
+                f"blend_formula_version must be {BLEND_FORMULA_VERSION!r}, "
+                f"got {self.blend_formula_version!r}"
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -150,4 +159,5 @@ class MasterySnapshot:
             "confidence_of_estimate": self.confidence_of_estimate,
             "last_event_id": str(self.last_event_id) if self.last_event_id else None,
             "observation_count": self.observation_count,
+            "blend_formula_version": self.blend_formula_version,
         }

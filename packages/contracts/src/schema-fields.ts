@@ -111,6 +111,22 @@ export const MASTERY_STATE_FIELDS = [
   "algorithm_fsrs",
   "updated_at",
   "last_event_id",
+  "display_mastery",
+  "observation_count",
+  "blend_formula_version",
+  "evidence_insufficient",
+] as const;
+
+/** TP-10 L2 rollup read view fields (not BKT write columns). */
+export const MASTERY_L2_ROLLUP_FIELDS = [
+  "student_id",
+  "knowledge_point_id",
+  "display_mastery",
+  "observation_count",
+  "evidence_insufficient",
+  "blend_formula_version",
+  "rollup_method",
+  "leaf_knowledge_point_ids",
 ] as const;
 
 export const LEARNING_EVENT_FIELDS = [

@@ -9,7 +9,11 @@ from ailos_domain.evidence.mastery_gate import assert_may_update_mastery
 from ailos_domain.evidence.models import Evidence
 from ailos_domain.knowledge.grain import GrainResolutionError, resolve_attachment_grain
 from ailos_domain.knowledge.graph import KnowledgeGraph
-from ailos_domain.mastery.engine import bkt_update, confidence_from_observations
+from ailos_domain.mastery.blend import (
+    confidence_from_observations,
+    transfer_readiness_after_transfer_correct,
+)
+from ailos_domain.mastery.engine import bkt_update
 from ailos_domain.mastery.models import (
     ALGORITHM_BKT,
     DEFAULT_BKT_PARAMS,
@@ -123,8 +127,10 @@ def apply_observation_from_evidence(
     new_count = state.observation_count + 1
     transfer = state.transfer_readiness
     if evidence.type == "TransferCorrect":
-        # Continuous readiness — evidence-driven, not completion-driven.
-        transfer = max(transfer, min(1.0, 0.5 + 0.1 * new_count))
+        # Continuous readiness — constants pinned in mastery-blend:v1.
+        transfer = transfer_readiness_after_transfer_correct(
+            transfer, observation_count=new_count
+        )
 
     # Prefer an event id from Evidence for audit trail.
     last_event = evidence.event_ids[0] if evidence.event_ids else None

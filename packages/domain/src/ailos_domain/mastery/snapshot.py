@@ -6,6 +6,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from ailos_domain.forgetting.models import ALGORITHM_FSRS
+from ailos_domain.mastery.blend import BLEND_FORMULA_VERSION
 from ailos_domain.mastery.models import TWIN_VERSION_P1, BktSkillState, MasterySnapshot
 
 
@@ -22,8 +23,12 @@ def take_snapshot(
     fsrs_due_at: datetime | None = None,
     last_rating: int | None = None,
     algorithm_fsrs: str = ALGORITHM_FSRS,
+    blend_formula_version: str = BLEND_FORMULA_VERSION,
 ) -> MasterySnapshot:
-    """Create a new immutable snapshot from current BKT state (+ optional FSRS fields)."""
+    """Create a new immutable snapshot from current BKT state (+ optional FSRS fields).
+
+    AC T-M1 / TP-10: ``blend_formula_version`` is always recorded on the snapshot.
+    """
     at = taken_at if taken_at is not None else state.updated_at
     if at.tzinfo is None:
         raise ValueError("taken_at must be timezone-aware")
@@ -50,4 +55,5 @@ def take_snapshot(
         confidence_of_estimate=state.confidence_of_estimate,
         last_event_id=state.last_event_id,
         observation_count=state.observation_count,
+        blend_formula_version=blend_formula_version,
     )
