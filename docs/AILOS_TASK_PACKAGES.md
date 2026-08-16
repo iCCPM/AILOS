@@ -60,6 +60,7 @@
 
 1. **含义 =「对应领域模型尚未落地」**，不是「HTTP 未接通」。某 TP 的领域模型与契约字段落地后，mock 由 schema/静态测试绑定真实模型形状，即可从该页 `pending_tps` 摘除该编号；页上 `mode: "mock"` 可仍保留。
 2. **mock → 真实 HTTP 接线归属（缺口上报）：** TP-06–25 **没有**单独的「HTTP 路由 / 传输层」任务包。TP-06 只交付应用层 Command/Query 边界与架构测试，**不**负责把 Web mock 换成 HTTP 调用。现行口径见本节开篇与 `AGENTS.md` §8.5：各业务后端 TP 落地其 Command/Query 时，同步替换对应 mock 为真实 API。`apps/api` HTTP 路由骨架仍为占位。若需集中传输层包，须人工裁决修订本文件；**禁止 Agent 自行发明新 TP 号**。
+3. **接线裁决（已批准，不单开 TP）：** 首个落地 Command/Query 且有页面消费的业务后端 TP，在同一 TP 内附带交付：**(a)** `apps/api` 最小 FastAPI app + 该切片路由（约 2–3 文件）；**(b)** 对应页面切片 mock→真实 API 替换（对照 `AGENTS.md` §8.5 与 `packages/contracts` 字段，禁止另起字段名）；**(c)** 闸口报验中说明本次接线范围。其余 TP 维持 mock + schema 测试绑定真实模型。TP-06 本身不触发本条。
 
 ### TP-00C 目标画像 Mock `[P1 构建]`
 
