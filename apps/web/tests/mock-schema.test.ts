@@ -4,9 +4,12 @@ import {
   FORBIDDEN_SCHEMA_KEYS,
   KNOWLEDGE_EDGE_FIELDS,
   KNOWLEDGE_POINT_FIELDS,
+  KNOWLEDGE_POINT_SKILL_FIELDS,
   LEARNING_EVENT_FIELDS,
+  MASTERY_COMPETENCY_FIELDS,
   MASTERY_STATE_FIELDS,
   MISTAKE_FIELDS,
+  SKILL_FIELDS,
   STUDENT_PROFILE_FIELDS,
   TWIN_STATE_FIELDS,
 } from "@ailos/contracts";
@@ -15,9 +18,12 @@ import {
   emotionState,
   goalPortraitRaw,
   knowledgeEdges,
+  knowledgePointSkills,
   knowledgePoints,
+  masteryCompetencies,
   masteryStates,
   mistakes,
+  skills,
   studentProfile,
   todayExtras,
   twinState,
@@ -79,6 +85,25 @@ describe("mock keys vs DATABASE_SCHEMA", () => {
     }
   });
 
+  it("skills keys match schema §3", () => {
+    for (const row of skills) {
+      assertExactKeys(row, SKILL_FIELDS);
+    }
+  });
+
+  it("knowledge_point_skills keys match schema §3 matrix", () => {
+    for (const row of knowledgePointSkills) {
+      assertExactKeys(row, KNOWLEDGE_POINT_SKILL_FIELDS);
+    }
+  });
+
+  it("mastery_competencies keys match schema §5 Bloom vector", () => {
+    for (const row of masteryCompetencies) {
+      assertExactKeys(row, MASTERY_COMPETENCY_FIELDS);
+    }
+    expect(MASTERY_COMPETENCY_FIELDS).not.toContain("mastery");
+  });
+
   it("companion learning_event keys match schema §1", () => {
     for (const ev of companionEvents) {
       assertExactKeys(ev, LEARNING_EVENT_FIELDS);
@@ -107,6 +132,40 @@ describe("TP-00C goal portrait mock", () => {
     expect(goalPortraitRaw.topics[0].lit_count).toBe(
       cells.filter((c) => c.lit).length,
     );
+  });
+
+  it("verified_highest_bloom aligns with mastery_competency Bloom vector (TP-05)", () => {
+    const threshold = 0.5;
+    const rank: Record<string, number> = {
+      recall: 1,
+      understand: 2,
+      apply: 3,
+      analyze: 4,
+      evaluate: 5,
+      create: 6,
+    };
+    for (const cell of goalPortraitRaw.topics[0].cells) {
+      const rows = masteryCompetencies.filter(
+        (r) => r.knowledge_point_id === cell.knowledge_point_id,
+      );
+      let best: string | null = null;
+      let bestRank = 0;
+      for (const row of rows) {
+        if (row.value < threshold) continue;
+        const r = rank[row.bloom_level] ?? 0;
+        if (r > bestRank) {
+          bestRank = r;
+          best = row.bloom_level;
+        }
+      }
+      expect(cell.verified_highest_bloom).toBe(best);
+    }
+    // AC: same L4 Recall high / Apply low remains independent vector cells.
+    const complete = masteryCompetencies.filter(
+      (r) => r.knowledge_point_id === "ALG-QUAD-L4-complete-square",
+    );
+    const byBloom = Object.fromEntries(complete.map((r) => [r.bloom_level, r.value]));
+    expect(byBloom.recall).toBeGreaterThan(byBloom.apply);
   });
 });
 
@@ -174,10 +233,13 @@ describe("T-GM1 no gamification keys", () => {
         studentProfile,
         knowledgePoints,
         knowledgeEdges,
+        skills,
+        knowledgePointSkills,
         mistakes,
         twinState,
         emotionState,
         masteryStates,
+        masteryCompetencies,
         companionEvents,
         goalPortraitRaw,
         todayExtras,

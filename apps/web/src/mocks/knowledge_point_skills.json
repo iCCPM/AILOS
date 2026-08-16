@@ -1,0 +1,182 @@
+[
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-concept",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-disc",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-disc",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-disc",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-disc",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-disc",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-factor",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-factor",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-factor",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-factor",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-factor",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-formula",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-formula",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-formula",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-formula",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-formula",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-graph",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-mixed",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-mixed",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-mixed",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-mixed",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-mixed",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-vieta",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-vieta",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-vieta",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-vieta",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-vieta",
+    "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-QUAD-L4-word",
+    "skill_id": "math-quad-model"
+  }
+]

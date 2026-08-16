@@ -6,7 +6,10 @@ import {
   EMOTION_STATE_FIELDS,
   FORBIDDEN_SCHEMA_KEYS,
   KNOWLEDGE_POINT_FIELDS,
+  KNOWLEDGE_POINT_SKILL_FIELDS,
+  MASTERY_COMPETENCY_FIELDS,
   MISTAKE_FIELDS,
+  SKILL_FIELDS,
   STUDENT_PROFILE_FIELDS,
   summarizeBloomTone,
   TWIN_STATE_FIELDS,
@@ -19,6 +22,23 @@ describe("@ailos/contracts field catalogs", () => {
     expect(MISTAKE_FIELDS).toContain("kp_ids");
     expect(TWIN_STATE_FIELDS).toContain("drum_constraint_id");
     expect(EMOTION_STATE_FIELDS).toContain("frustration");
+    expect(SKILL_FIELDS).toEqual([
+      "skill_id",
+      "bloom_level",
+      "description",
+      "subject",
+    ]);
+    expect(KNOWLEDGE_POINT_SKILL_FIELDS).toEqual([
+      "knowledge_point_id",
+      "skill_id",
+    ]);
+    expect(MASTERY_COMPETENCY_FIELDS).toEqual([
+      "student_id",
+      "knowledge_point_id",
+      "bloom_level",
+      "value",
+    ]);
+    expect(MASTERY_COMPETENCY_FIELDS).not.toContain("mastery");
   });
 
   it("lists gamification bans for T-GM1", () => {

@@ -12,9 +12,12 @@ import companionEvents from "./companion_events.json";
 import emotionState from "./emotion_state.json";
 import goalPortraitRaw from "./goal_portrait.json";
 import knowledgeEdges from "./knowledge_edges.json";
+import knowledgePointSkills from "./knowledge_point_skills.json";
 import knowledgePoints from "./knowledge_points.json";
+import masteryCompetencies from "./mastery_competencies.json";
 import masteryStates from "./mastery_states.json";
 import mistakes from "./mistakes.json";
+import skills from "./skills.json";
 import studentProfile from "./student_profile.json";
 import todayExtras from "./today_extras.json";
 import twinState from "./twin_state.json";
@@ -59,7 +62,10 @@ export function loadKnowledgeMap(): KnowledgeMapQuery {
     student_profile: studentProfile,
     knowledge_points: knowledgePoints,
     knowledge_edges: knowledgeEdges,
+    skills,
+    knowledge_point_skills: knowledgePointSkills,
     mastery_states: masteryStates,
+    mastery_competencies: masteryCompetencies,
     goal_portrait: buildGoalPortrait(),
   };
 }
@@ -77,6 +83,7 @@ export function loadTwinPanel(): TwinPanelQuery {
     twin_state: twinState,
     emotion_state: emotionState,
     mastery_states: masteryStates,
+    mastery_competencies: masteryCompetencies,
     goal_portrait: buildGoalPortrait(),
   };
 }
@@ -93,9 +100,12 @@ export {
   emotionState,
   goalPortraitRaw,
   knowledgeEdges,
+  knowledgePointSkills,
   knowledgePoints,
+  masteryCompetencies,
   masteryStates,
   mistakes,
+  skills,
   studentProfile,
   todayExtras,
   twinState,

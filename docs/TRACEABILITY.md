@@ -28,7 +28,7 @@ Product Constitution
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
-| T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | Recall 高 Apply 低合法 |
+| T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | 官方样例 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
@@ -57,3 +57,5 @@ Product Constitution
 | C-USER-VS-TWIN | TP-02 | Account（Identity）≠ Student；注册不写掌握 |
 | A1（Amendment 002） | TP-02 | 学科可建模；启用只看 `enabled_subjects` / `target_exam`；A/B 夹具 |
 | T-D1 | TP-03 | 统一事件信封 + 追加日志 + 确定性重放；事件不可变 |
+| T-G1 / T-SCP1 | TP-04 | sz_junior_math L1/L2 + 7 边；启用过滤只看 profile |
+| T-C1 | TP-05 | Skill + KP×Skill 矩阵；`mastery_competency` Bloom 向量；Recall≠Apply 独立 |

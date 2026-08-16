@@ -1,0 +1,44 @@
+[
+  {
+    "skill_id": "bloom-analyze",
+    "bloom_level": "analyze",
+    "description": "分析：拆解条件、比较路径与结构",
+    "subject": null
+  },
+  {
+    "skill_id": "bloom-apply",
+    "bloom_level": "apply",
+    "description": "应用：在标准情境中选用方法求解",
+    "subject": null
+  },
+  {
+    "skill_id": "bloom-create",
+    "bloom_level": "create",
+    "description": "创造：综合建模或构造新解法",
+    "subject": null
+  },
+  {
+    "skill_id": "bloom-evaluate",
+    "bloom_level": "evaluate",
+    "description": "评价：评判解法合理性与完备性",
+    "subject": null
+  },
+  {
+    "skill_id": "bloom-recall",
+    "bloom_level": "recall",
+    "description": "记忆：再现定义、公式与基本事实",
+    "subject": null
+  },
+  {
+    "skill_id": "bloom-understand",
+    "bloom_level": "understand",
+    "description": "理解：解释概念与方法含义",
+    "subject": null
+  },
+  {
+    "skill_id": "math-quad-model",
+    "bloom_level": "apply",
+    "description": "学科专项：一元二次方程应用建模",
+    "subject": "Mathematics"
+  }
+]

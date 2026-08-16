@@ -32,6 +32,28 @@ export const KNOWLEDGE_POINT_FIELDS = [
 
 export const KNOWLEDGE_EDGE_FIELDS = ["from_id", "to_id", "type"] as const;
 
+/** §3 skill */
+export const SKILL_FIELDS = [
+  "skill_id",
+  "bloom_level",
+  "description",
+  "subject",
+] as const;
+
+/** §3 knowledge_point_skill matrix */
+export const KNOWLEDGE_POINT_SKILL_FIELDS = [
+  "knowledge_point_id",
+  "skill_id",
+] as const;
+
+/** §5 mastery_competency Bloom vector (not a single mastery column). */
+export const MASTERY_COMPETENCY_FIELDS = [
+  "student_id",
+  "knowledge_point_id",
+  "bloom_level",
+  "value",
+] as const;
+
 export const MISTAKE_FIELDS = [
   "id",
   "student_id",

@@ -39,6 +39,31 @@ export interface KnowledgeEdge {
   type: string;
 }
 
+/** §3 skill — Bloom / subject ability; independent of KnowledgePoint tree. */
+export interface Skill {
+  skill_id: string;
+  bloom_level: string;
+  description: string;
+  subject: string | null;
+}
+
+/** §3 knowledge_point_skill — matrix PK (knowledge_point_id, skill_id). */
+export interface KnowledgePointSkill {
+  knowledge_point_id: string;
+  skill_id: string;
+}
+
+/**
+ * §5 mastery_competency — Bloom vector cell.
+ * Forbidden: collapsing into a single mastery / mastery_percent column.
+ */
+export interface MasteryCompetency {
+  student_id: string;
+  knowledge_point_id: string;
+  bloom_level: string;
+  value: number;
+}
+
 /** §7 Mistake */
 export interface Mistake {
   id: string;

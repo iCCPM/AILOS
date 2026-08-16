@@ -7,10 +7,13 @@ import type {
   EmotionState,
   KnowledgeEdge,
   KnowledgePoint,
+  KnowledgePointSkill,
   LearningEvent,
+  MasteryCompetency,
   MasteryState,
   Mistake,
   NextActionDecision,
+  Skill,
   StudentProfile,
   TwinState,
 } from "./schema.js";
@@ -29,8 +32,14 @@ export interface KnowledgeMapQuery {
   student_profile: StudentProfile;
   knowledge_points: KnowledgePoint[];
   knowledge_edges: KnowledgeEdge[];
+  /** TP-05: reusable Bloom / subject skills (matrix dimension). */
+  skills: Skill[];
+  /** TP-05: KP×Skill links — not a Bloom subtree under KnowledgePoint. */
+  knowledge_point_skills: KnowledgePointSkill[];
   mastery_states: MasteryState[];
-  /** L4 bloom tones shared with Twin goal portrait (TP-00C). */
+  /** TP-05: per-(student, KP, bloom) vector; source for verified_highest_bloom. */
+  mastery_competencies: MasteryCompetency[];
+  /** L4 bloom tones shared with Twin goal portrait (TP-00C/00D); derived from competency. */
   goal_portrait: GoalPortraitView;
 }
 
@@ -44,6 +53,8 @@ export interface TwinPanelQuery {
   twin_state: TwinState;
   emotion_state: EmotionState;
   mastery_states: MasteryState[];
+  /** TP-05 Bloom vector — same shape as KnowledgeMapQuery.mastery_competencies. */
+  mastery_competencies: MasteryCompetency[];
   goal_portrait: GoalPortraitView;
 }
 

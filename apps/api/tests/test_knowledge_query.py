@@ -37,6 +37,10 @@ def test_knowledge_map_partial_query_for_student_a() -> None:
         "student_profile",
         "knowledge_points",
         "knowledge_edges",
+        "skills",
+        "knowledge_point_skills",
+        "mastery_competencies",
+        "goal_portrait_cells",
     }
     assert payload["student_profile"]["enabled_subjects"] == ["Mathematics"]
     points = payload["knowledge_points"]
@@ -47,6 +51,9 @@ def test_knowledge_map_partial_query_for_student_a() -> None:
         "Prerequisite",
         "Contains",
     }
+    assert payload["skills"]
+    assert payload["mastery_competencies"]
+    assert len(payload["goal_portrait_cells"]) == 8
 
 
 def test_full_catalog_includes_physics_but_student_a_dispatch_excludes_it() -> None:

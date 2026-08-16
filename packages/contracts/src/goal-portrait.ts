@@ -103,7 +103,10 @@ export interface LearningGoal {
   subject_target_profiles: SubjectTargetProfile[];
 }
 
-/** Per-L4 cell: verified highest Bloom from KP×Skill evidence. */
+/**
+ * Per-L4 cell: verified highest Bloom from mastery_competency vector
+ * (highest bloom_level with value ≥ verified threshold). Not a single mastery scalar.
+ */
 export interface GoalPortraitL4Cell {
   knowledge_point_id: string;
   name: string;
