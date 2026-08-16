@@ -354,12 +354,26 @@
 - **交付物：**
   1. 后台定时爬取：Windows 计划任务或 API 进程内 asyncio 调度环，到空闲窗自动调用既有 `run_once`；启停与最近一次运行状态在控制台可见。
   2. 真实外网 search provider：家庭自用免 key 方案优先（如 DuckDuckGo/Bing HTML 端点），可插拔接口沿用 TP-26；CI 仍 stub。
-  3. 控制台 `crawl_policy` 编辑表单（Command 已有，接 UI）。
+  3. 控制台 `crawl_policy` 区**只读展示 + 跳转设置中心**（编辑表单移交 TP-28，策略编辑单一入口）。
   4. `crawl_fetch_log.content_item_id` ingest 后回填。
   5. 控制台粘贴入库入口（接既有 `IngestContentPaste`）。
-- **预估：** ~8 文件，16h。
-- **AC：** 调度环在窗口外不发起抓取（对账测试）；真实 provider 输出结构与 stub 契约一致（契约测试）；policy 表单修改即生效于下一次 run_once；回填后日志可追溯到 Item。
+- **预估：** ~7 文件，14h。
+- **AC：** 调度环在窗口外不发起抓取（对账测试）；真实 provider 输出结构与 stub 契约一致（契约测试）；回填后日志可追溯到 Item。
 - **Trace：** Content Engine（T-SS1）。
+
+### TP-28 设置中心 `[P1 构建]`（owner 2026-08-16 裁决新增）
+
+- **Objective：** 全局设置页，统一管理 AI 模型路由、采集策略、学生档案启用配置。
+- **Dep：** TP-18, TP-26。
+- **交付物：**
+  1. contracts：`AppSettingsQuery`、`UpdateModelRoute` / `UpdateStudentProfile` Command（`UpdateCrawlPolicy` 复用 TP-21 已有）。
+  2. 模型路由配置化：Model Router 读配置表（角色 × 能力域 → provider/model/endpoint/key 引用）；**配置是基础设施不是领域状态**——不写领域事件、不进 Evidence；API key 本地存储、脱敏显示、禁入日志与审计哈希原文。
+  3. api：settings runtime + HTTP 切片。
+  4. web：设置中心页三分区——AI 模型路由（含连接测试）、采集策略（`crawl_policy` + 空闲窗 + fetcher 模式，自 TP-27 移交的唯一编辑入口）、学生档案（`enabled_subjects` / `target_exam` / 时间预算）。
+- **Rules：** CI 全 stub，设置变更不触发真实 LLM 调用；启用配置仍只经 `student_profile`（Amendment 002 A1），禁止新造学科门控。
+- **预估：** ~12 文件，24h。
+- **AC：** 改模型路由后下一次 AI 调用走新配置（router 配置测试）；key 不出现在事件/日志（静态扫描测试）；采集策略编辑单一入口（控制台只读断言）。
+- **Trace：** T-P5, T-SS1。
 
 ---
 
@@ -372,5 +386,5 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–27 | 见上 | ~160h |
-| 合计粗估 | | ~530h（一人，不含内容生产） |
+| TP-21–28 | 见上 | ~182h |
+| 合计粗估 | | ~552h（一人，不含内容生产） |
