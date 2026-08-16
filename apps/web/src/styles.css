@@ -200,6 +200,81 @@ body {
   gap: 0.9rem;
 }
 
+.map-grid.miller-cols {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .map-grid.miller-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .map-grid.miller-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.miller-col {
+  min-height: 12rem;
+  max-height: 28rem;
+  overflow: auto;
+}
+
+.node-btn.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.wiring-note {
+  margin: 0 0 0.35rem;
+}
+
+.mastery-readout {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.mastery-readout li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--line);
+}
+
+.chip.warn {
+  background: rgba(47, 111, 94, 0.18);
+  color: var(--ink);
+}
+
+.debug-edges summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.debug-edges .edge-list {
+  margin-top: 0.65rem;
+  max-height: 14rem;
+  overflow: auto;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.map-softened .node-btn.bloom-edge,
+.map-softened .chip[class*="tone-"] {
+  filter: saturate(0.55) brightness(1.05);
+  opacity: 0.88;
+}
+
 .node-list,
 .edge-list,
 .mistake-list,

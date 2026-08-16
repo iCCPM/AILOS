@@ -78,4 +78,15 @@ describe("@ailos/contracts field catalogs", () => {
     expect(summarizeBloomTone([null, "recall", "apply"])).toBe("apply");
     expect(summarizeBloomTone([])).toBe("none");
   });
+
+  it("coverageToColorTone follows §7b.6 quartile bands", async () => {
+    const { coverageToColorTone } = await import("../src/index");
+    expect(coverageToColorTone(0, 8)).toBe("none");
+    expect(coverageToColorTone(1, 8)).toBe("recall"); // 12.5%
+    expect(coverageToColorTone(3, 8)).toBe("understand"); // 37.5%
+    expect(coverageToColorTone(5, 8)).toBe("apply"); // 62.5%
+    expect(coverageToColorTone(7, 8)).toBe("analyze"); // 87.5%
+    expect(coverageToColorTone(8, 8)).toBe("analyze"); // 100%
+    expect(coverageToColorTone(0, 0)).toBe("none");
+  });
 });
