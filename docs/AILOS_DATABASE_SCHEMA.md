@@ -233,6 +233,8 @@ L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允
 | state | text | 是 | DOMAIN 生命周期 |
 | pattern_id | uuid | 否 |
 | last_event_id | uuid | 是 |
+| variant_question_id | uuid | 否 | TP-22 变式题引用（TP-25 持久化） |
+| ocr_confidence | numeric | 否 | TP-22 OCR 置信度（TP-25 持久化） |
 
 ---
 

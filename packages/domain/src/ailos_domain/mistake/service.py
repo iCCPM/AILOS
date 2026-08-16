@@ -21,7 +21,7 @@ from ailos_domain.emotion.behavior_bridge import (
 )
 from ailos_domain.emotion.service import EmotionService
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.evidence.models import Evidence
 from ailos_domain.evidence.pipeline import EvidencePipeline
 from ailos_domain.evidence.weights import EvidenceType
@@ -87,7 +87,7 @@ MISTAKE_EVENT_TYPES: frozenset[str] = frozenset(
 class MistakeService:
     """Deterministic Mistake writes. Evidence via TP-07; FSRS due via TP-08."""
 
-    store: InMemoryEventStore
+    store: EventStore
     graph: KnowledgeGraph
     evidence: EvidencePipeline | None = None
     registry: MistakeRegistry = field(default_factory=MistakeRegistry)

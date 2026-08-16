@@ -13,7 +13,13 @@ dependencies = [
   "uvicorn[standard]>=0.32,<1",
   # TP-26 runtime ContentFetcher (CI uses StubFetcher via AILOS_CONTENT_FETCHER=stub).
   "httpx>=0.27,<1",
+  # TP-25 / OD-DEPLOY: Postgres driver (owner-approved; no alembic).
+  "psycopg[binary]>=3.2,<4",
+  "ailos-domain",
 ]
+
+[tool.uv.sources]
+ailos-domain = { path = "../../packages/domain", editable = true }
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]

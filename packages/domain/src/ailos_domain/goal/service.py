@@ -8,7 +8,7 @@ from typing import Any, Mapping, Sequence
 from uuid import UUID, uuid4
 
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.goal.achieved import AchievedEvaluation, evaluate_achieved
 from ailos_domain.goal.errors import (
     GoalAchievedRejected,
@@ -108,7 +108,7 @@ class GoalRegistry:
 class GoalService:
     """Deterministic Goal writes. Events only through append-only store."""
 
-    store: InMemoryEventStore
+    store: EventStore
     registry: GoalRegistry = field(default_factory=GoalRegistry)
     producer_context: str = "goal"
 

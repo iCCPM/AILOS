@@ -16,8 +16,9 @@ from ailos_domain.content import (
     default_idle_windows,
     load_recorded_fetcher,
 )
-from ailos_domain.events import InMemoryEventStore
 from ailos_domain.knowledge import load_sz_junior_math_graph
+
+from ailos_api.event_store import get_event_store
 
 _engine: ContentEngine | None = None
 
@@ -40,7 +41,7 @@ def _build_engine() -> ContentEngine:
     if mode == "stub":
         return ContentEngine(
             graph=load_sz_junior_math_graph(),
-            event_store=InMemoryEventStore(),
+            event_store=get_event_store(),
             fetcher=load_recorded_fetcher(),
             policy=default_crawl_policy(),
             idle_windows=default_idle_windows(),
@@ -51,7 +52,7 @@ def _build_engine() -> ContentEngine:
 
     return ContentEngine(
         graph=load_sz_junior_math_graph(),
-        event_store=InMemoryEventStore(),
+        event_store=get_event_store(),
         fetcher=HttpxContentFetcher(),
         policy=default_crawl_policy(),
         idle_windows=default_idle_windows(),

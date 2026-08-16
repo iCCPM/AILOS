@@ -9,6 +9,25 @@ jobs:
   python:
     name: Python (domain + api)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ailos
+          POSTGRES_PASSWORD: ailos
+          POSTGRES_DB: ailos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ailos -d ailos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AILOS_DATABASE_URL: postgresql://ailos:ailos@localhost:5432/ailos
+      # HTTP / unit runtimes stay on memory; persistence tests opt into postgres.
+      AILOS_EVENT_STORE: memory
+      AILOS_CONTENT_FETCHER: stub
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

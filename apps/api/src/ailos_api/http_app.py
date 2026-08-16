@@ -7,10 +7,13 @@ TP-24: EmotionState query + behavior/hybrid commands (Twin / map anxiety).
 TP-20: Twin panel / Today / Knowledge map queries + StartNextAction (CCPM Next Action).
 TP-22: Mistake book query + OpenMistake (OCR / 错题闭环).
 TP-23: School Context + CaptureMistakePhoto + image upload pipeline.
+TP-25: Postgres schema migrate-on-startup when AILOS_DATABASE_URL is set.
 """
 
 from __future__ import annotations
 
+import os
+from contextlib import asynccontextmanager
 from typing import Any
 from uuid import UUID
 
@@ -21,7 +24,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from ailos_api import health
 from ailos_api.application.commands import CommandRejected, dispatch_command
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
+from ailos_api.db import apply_migrations
 from ailos_api.emotion_runtime import get_emotion_service, reset_emotion_service
+from ailos_api.event_store import database_url
 from ailos_api.mistake_runtime import get_mistake_runtime, reset_mistake_runtime
 from ailos_api.school_runtime import get_school_runtime, reset_school_runtime
 from ailos_api.tutor_runtime import get_tutor_runtime, reset_tutor_runtime
@@ -29,8 +34,18 @@ from ailos_api.twin_runtime import get_twin_runtime, reset_twin_runtime
 from ailos_api.uploads import store_image_from_payload
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Apply pending SQL migrations when a database URL is configured."""
+    dsn = database_url()
+    skip = os.environ.get("AILOS_SKIP_MIGRATE", "").strip() in {"1", "true", "yes"}
+    if dsn and not skip:
+        apply_migrations(dsn)
+    yield
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="AILOS API", version="0.1.0")
+    app = FastAPI(title="AILOS API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

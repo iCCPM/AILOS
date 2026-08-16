@@ -16,12 +16,13 @@ from ailos_domain.ai import (
     StubOcrTool,
 )
 from ailos_domain.content import ItemSelector, seed_phase1_published_questions
-from ailos_domain.events import InMemoryEventStore
+from ailos_domain.events import EventStore
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.tutor import CompanionService, ExaminerService, TeacherService
 
 from ailos_api.content_runtime import get_content_engine
+from ailos_api.event_store import get_event_store
 
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 
@@ -30,7 +31,7 @@ _KP_FORMULA = "ALG-QUAD-L4-formula"
 class TutorRuntime:
     """Singleton-ish app state: one event store + stub AI for CI/local."""
 
-    store: InMemoryEventStore = field(default_factory=InMemoryEventStore)
+    store: EventStore = field(default_factory=get_event_store)
     orch: AIOrchestrator = field(init=False)
     teacher: TeacherService = field(init=False)
     examiner: ExaminerService = field(init=False)

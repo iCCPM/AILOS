@@ -145,6 +145,7 @@ Amendment 003（2026-08-16 批准）：Internet 层升级为 `[P1 构建]` 空�
 | OD-TRANSFER-N | Achieved 前 Transfer 证据数 | ≥1 当存在 Transfer 边 | 否 |
 | OD-COMPANION-RETENTION | 对话保留期 | 待隐私政策 | 否 |
 | OD-STACK 详情 | | **提案：Python 领域+引擎（FSRS/pyBKT/OCR/OR-Tools 友好）+ TypeScript Web。** 单体仓库 `apps/web` `apps/api` `packages/` | **是** |
+| OD-DEPLOY | 部署形态与数据库引擎（owner 2026-08-16 裁决） | **关闭：VPS 部署；数据库维持 OD-GRAPH-DB 的 Postgres（不做 SQLite 偏离），psycopg 驱动依赖已批准。** 阶段一聚焦单学生（中考方向）真实试用；多账号/多家庭工作项列为阶段二、暂不立项（工作项清单权威见 `AILOS_TASK_PACKAGES.md`「阶段二候选」） | 否 |
 
 ---
 

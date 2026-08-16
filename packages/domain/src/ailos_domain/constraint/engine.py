@@ -27,7 +27,7 @@ from ailos_domain.constraint.models import (
 )
 from ailos_domain.constraint.scoring import select_drum
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.knowledge.graph import KnowledgeGraph
 from ailos_domain.planning.chain import build_critical_chain
 from ailos_domain.planning.models import CriticalLearningChain
@@ -112,7 +112,7 @@ class ConstraintEngine:
 
     def __init__(
         self,
-        store: InMemoryEventStore,
+        store: EventStore,
         *,
         registry: ConstraintRegistry | None = None,
     ) -> None:

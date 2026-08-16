@@ -31,7 +31,7 @@ from ailos_domain.content.scheduler import (
     default_idle_windows,
 )
 from ailos_domain.content.selector import ItemSelector
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.knowledge.graph import KnowledgeGraph
 from ailos_domain.subjects import Subject
 
@@ -43,7 +43,7 @@ class ContentEngine:
     graph: KnowledgeGraph
     store: ContentItemStore = field(default_factory=ContentItemStore)
     registry: SiteSourceRegistry = field(default_factory=SiteSourceRegistry)
-    event_store: InMemoryEventStore | None = None
+    event_store: EventStore | None = None
     fetcher: ContentFetcher | None = None
     policy: CrawlPolicy = field(default_factory=default_crawl_policy)
     idle_windows: tuple[IdleWindow, ...] = field(default_factory=default_idle_windows)

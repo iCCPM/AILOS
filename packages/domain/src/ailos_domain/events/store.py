@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Protocol
 from uuid import UUID
 
 from ailos_domain.events.envelope import EventEnvelope
@@ -10,6 +11,24 @@ from ailos_domain.events.envelope import EventEnvelope
 
 class EventMutationError(RuntimeError):
     """Raised when callers attempt to mutate an immutable event log."""
+
+
+class EventStore(Protocol):
+    """Shared store interface — InMemory (tests) or Postgres (TP-25)."""
+
+    def append(self, event: EventEnvelope) -> bool:
+        """Append event. True if newly stored; False if same id already present."""
+        ...
+
+    def get(self, event_id: UUID) -> EventEnvelope | None: ...
+
+    def list_all(self) -> tuple[EventEnvelope, ...]: ...
+
+    def list_for_student(self, student_id: UUID) -> tuple[EventEnvelope, ...]: ...
+
+    def update(self, *_args: object, **_kwargs: object) -> None: ...
+
+    def delete(self, *_args: object, **_kwargs: object) -> None: ...
 
 
 @dataclass

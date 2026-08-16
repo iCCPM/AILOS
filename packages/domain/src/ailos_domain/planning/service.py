@@ -20,7 +20,7 @@ from ailos_domain.emotion.load_reduction import (
 )
 from ailos_domain.emotion.models import EmotionState
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.forgetting.models import FsrsMemoryState
 from ailos_domain.goal.models import LearningGoal
 from ailos_domain.goal.risk import AtRiskRule
@@ -122,7 +122,7 @@ class PlanService:
 
     def __init__(
         self,
-        store: InMemoryEventStore,
+        store: EventStore,
         *,
         registry: PlanRegistry | None = None,
         goal_service: GoalService | None = None,

@@ -31,7 +31,7 @@ from ailos_domain.emotion.service import EmotionService
 from ailos_domain.evidence.models import Evidence
 from ailos_domain.evidence.pipeline import EvidencePipeline
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.student import Student
 
 # EVENT_MODEL §1 Assessment — do not invent names.
@@ -52,7 +52,7 @@ ASSESSMENT_EVENT_TYPES: frozenset[str] = frozenset(
 class AssessmentService:
     """Deterministic Assessment writes. Evidence via TP-07 pipeline only."""
 
-    store: InMemoryEventStore
+    store: EventStore
     evidence: EvidencePipeline
     registry: AssessmentRegistry = field(default_factory=AssessmentRegistry)
     emotion_service: EmotionService | None = None

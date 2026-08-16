@@ -8,7 +8,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 
 # Payload keys that may appear on AI events but must never affect replayed state.
 _AI_IGNORABLE_KEYS = frozenset(
@@ -100,7 +100,7 @@ def apply_event(state: ProjectionState, event: EventEnvelope) -> ProjectionState
 
 
 def replay(
-    store: InMemoryEventStore,
+    store: EventStore,
     student_id: UUID,
     *,
     llm: LlmClient | None = None,
@@ -113,7 +113,7 @@ def replay(
     return state
 
 
-def replay_twice_consistent(store: InMemoryEventStore, student_id: UUID) -> bool:
+def replay_twice_consistent(store: EventStore, student_id: UUID) -> bool:
     first = replay(store, student_id)
     second = replay(store, student_id)
     return first.fingerprint() == second.fingerprint()

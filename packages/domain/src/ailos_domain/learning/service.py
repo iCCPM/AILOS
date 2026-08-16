@@ -20,7 +20,7 @@ from ailos_domain.emotion.behavior_bridge import (
 )
 from ailos_domain.emotion.service import EmotionService
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.goal.service import GoalService
 from ailos_domain.learning.errors import (
     IllegalSessionTransition,
@@ -69,7 +69,7 @@ TASK_SESSION_EVENT_TYPES: frozenset[str] = frozenset(
 class LearningService:
     """Deterministic Task/Session writes. Events only through append-only store."""
 
-    store: InMemoryEventStore
+    store: EventStore
     tasks: TaskRegistry = field(default_factory=TaskRegistry)
     sessions: SessionRegistry = field(default_factory=SessionRegistry)
     goal_service: GoalService | None = None

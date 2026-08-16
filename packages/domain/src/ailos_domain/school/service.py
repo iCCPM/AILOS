@@ -13,7 +13,7 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.planning.school_priority import (
     SchoolPriorityDecision,
     evaluate_school_priority,
@@ -47,7 +47,7 @@ SCHOOL_EVENT_TYPES: frozenset[str] = frozenset(
 class SchoolService:
     """Deterministic school writes; feeds DeclaredSchoolOccupancy to Planning."""
 
-    store: InMemoryEventStore
+    store: EventStore
     registry: SchoolRegistry = field(default_factory=SchoolRegistry)
     producer_context: str = "school"
     class_schedule_sync: NullClassScheduleSync = field(

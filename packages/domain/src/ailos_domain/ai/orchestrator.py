@@ -45,7 +45,7 @@ from ailos_domain.ai.registry import (
 )
 from ailos_domain.ai.validator import OutputValidator
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.knowledge.graph import KnowledgeGraph
 
 # EVENT_MODEL §1 AI — do not invent names.
@@ -108,7 +108,7 @@ class InteractResult:
 class AIOrchestrator:
     """Runtime structure from AI_ARCHITECTURE §3 — stub tools only in TP-18."""
 
-    store: InMemoryEventStore
+    store: EventStore
     graph: KnowledgeGraph
     model_router: ModelRouter
     policy: PolicyEngine = field(default_factory=StubPolicy)

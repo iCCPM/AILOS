@@ -7,17 +7,19 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from ailos_domain.events import InMemoryEventStore
+from ailos_domain.events import EventStore
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.school import SchoolService
 from ailos_domain.time.occupancy import DeclaredSchoolOccupancy
+
+from ailos_api.event_store import get_event_store
 
 _AS_OF = datetime(2026, 8, 16, 12, 0, tzinfo=UTC)
 
 
 @dataclass
 class SchoolRuntime:
-    store: InMemoryEventStore = field(default_factory=InMemoryEventStore)
+    store: EventStore = field(default_factory=get_event_store)
     service: SchoolService = field(init=False)
     as_of: datetime = _AS_OF
 

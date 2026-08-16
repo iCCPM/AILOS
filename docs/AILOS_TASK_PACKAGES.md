@@ -307,7 +307,7 @@
 - **Trace：** T-X1, Mistake Engine。
 - **未纳入项收口（TP-22 报验 2026-08-16，owner 裁决）：**
   1. 拍照录入端到端上传流（`CaptureMistakePhoto` Command + 图片上传管线）→ 并入 TP-23，见 TP-23 交付物增补。
-  2. `variant_question_id` / `ocr_confidence` 持久化列 → TP-25 迁移对齐（维持原报验口径）。
+  2. `variant_question_id` / `ocr_confidence` 持久化列 → TP-25 迁移对齐（维持原报验口径；TP-25 指令已含「§7 Mistake 增列」要求）。
   3. 真实 PaddleOCR 运行时回归 → **P1 阶段接受 Stub-only**：`AILOS_OCR=paddle` 适配器保留，CI/本机强制 Stub；P1 内不做真机 OCR 回归，本项关闭。
 
 ### TP-23 School Context `[P1 构建]`
@@ -335,6 +335,7 @@
 
 - **Objective：** 按 DATABASE_SCHEMA 落地表与索引，对齐 BKT/FSRS 列。
 - **Dep：** TP-01；与 TP-03/07/09 并行需契约先冻结。
+- **owner 裁决（2026-08-16，OD-DEPLOY）：** 引擎维持 Postgres（OD-GRAPH-DB 原案，VPS 部署形态）；psycopg 驱动依赖已批准，免 §5.4 停止条件；迁移用顺序 SQL 文件 + 版本表，不引 alembic。
 - **交付物：** migration、无 mastery_percent。
 - **预估：** ~10 文件，16h。
 - **AC：** schema 测试；重放列齐全。
@@ -370,15 +371,16 @@
 ### TP-28 设置中心 `[P1 构建]`（owner 2026-08-16 裁决新增）
 
 - **Objective：** 全局设置页，统一管理 AI 模型路由、采集策略、学生档案启用配置。
-- **Dep：** TP-18, TP-26。
+- **Dep：** TP-18, TP-26, TP-29（规划参数增补引入）。
 - **交付物：**
   1. contracts：`AppSettingsQuery`、`UpdateModelRoute` / `UpdateStudentProfile` Command（`UpdateCrawlPolicy` 复用 TP-21 已有）。
   2. 模型路由配置化：Model Router 读配置表（角色 × 能力域 → provider/model/endpoint/key 引用）；**配置是基础设施不是领域状态**——不写领域事件、不进 Evidence；API key 本地存储、脱敏显示、禁入日志与审计哈希原文。
   3. api：settings runtime + HTTP 切片。
   4. web：设置中心页三分区——AI 模型路由（含连接测试）、采集策略（`crawl_policy` + 空闲窗 + fetcher 模式，自 TP-27 移交的唯一编辑入口）、学生档案（`enabled_subjects` / `target_exam` / 时间预算）。
+- **交付物增补（owner 2026-08-16 裁决——规划参数配置化）：** 规划/学校策略参数从代码常量迁移到配置表，设置中心新增「规划策略」区可编辑，首期至少含：`EXAM_PRIORITY_HORIZON`（现 48h，TP-13 内核）、`HOMEWORK_DUE_HORIZON`（现 24h，TP-29 内核）。`school_priority` 等内核改为读配置、带默认值兜底；仍遵守"配置是基础设施不是领域状态"——参数变更不写领域事件、不进 Evidence，改后下一次 Planning 生效。后续新增同类设计参数一律进配置，禁止再硬编码常量。
 - **Rules：** CI 全 stub，设置变更不触发真实 LLM 调用；启用配置仍只经 `student_profile`（Amendment 002 A1），禁止新造学科门控。
 - **预估：** ~12 文件，24h。
-- **AC：** 改模型路由后下一次 AI 调用走新配置（router 配置测试）；key 不出现在事件/日志（静态扫描测试）；采集策略编辑单一入口（控制台只读断言）。
+- **AC：** 改模型路由后下一次 AI 调用走新配置（router 配置测试）；key 不出现在事件/日志（静态扫描测试）；采集策略编辑单一入口（控制台只读断言）；规划参数（考试 48h / 作业 24h 窗口）改值后下一次 Planning 生效且内核无残留硬编码常量（配置读取测试）。
 - **Trace：** T-P5, T-SS1。
 
 ### TP-29 作业优先内核补全 `[P1 构建]`（owner 2026-08-16 裁决，TP-23 卡点上报收口，选 A）
@@ -407,3 +409,20 @@
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
 | TP-21–29 | 见上 | ~188h |
 | 合计粗估 | | ~558h（一人，不含内容生产） |
+
+---
+
+## 阶段二候选（owner 2026-08-16 裁决：暂不立项，清单为本节唯一权威）
+
+> 背景：阶段一聚焦 1 名学生（中考方向）在 VPS 上的真实试用（OD-DEPLOY）。
+> 以下工作项均为阶段二候选，**未批准前不得开工**；立项时各自转为正式 TP 并补 Dep / AC / 预估。
+
+| # | 候选工作项 | 动因 | 备注 |
+|---|---|---|---|
+| S2-1 | 多账号认证与会话 | 两个女儿 + 同学家两个孩子，VPS 多用户 | TP-02 是领域聚合非登录系统；schema 已按 student_id 预留 |
+| S2-2 | 学生间数据隔离与家长视图边界 | 两个家庭、未成年人数据 | 含 Postgres 权限/行级隔离方案 |
+| S2-3 | 小升初方向学科图谱 + 题库 | 小女儿（小升初） | 内容生产，量大于代码；参照 sz_junior_math 的 TP-04 模式 |
+| S2-4 | 高考方向学科图谱 + 题库 | 同学家孩子（高考） | 同上；高中数学图谱规模显著更大 |
+| S2-5 | VPS 部署运维化 | 阶段一试用的部署、HTTPS、事件日志备份、LLM key 与费用管理 | 阶段一可先以运维任务手工完成，本项是制度化 |
+| S2-6 | 家庭间使用约定 / 未成年人数据告知 | 两个家庭共用 | 文档与流程，非代码 |
+| S2-7 | 真实 PaddleOCR 运行时回归 | TP-22 收口时关闭（P1 Stub-only） | 阶段二重开真机 OCR 验证 |

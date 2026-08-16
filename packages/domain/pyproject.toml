@@ -14,6 +14,8 @@ dependencies = [
   # Approved: DETERMINISTIC_AI_BOUNDARY §1.1 — OR-Tools（仅排程，不选知识点）; CCPM §5.
   # Pin minor line to keep CP-SAT behaviour reproducible across CI agents.
   "ortools>=9.15,<9.16",
+  # TP-25 / OD-DEPLOY: Postgres EventStore (owner-approved; no alembic).
+  "psycopg[binary]>=3.2,<4",
 ]
 
 [project.optional-dependencies]

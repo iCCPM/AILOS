@@ -36,7 +36,7 @@ from ailos_domain.content.models import (
 )
 from ailos_domain.content.qa import assert_review_passed, review_content_item
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.knowledge.graph import KnowledgeGraph
 
 EVENT_CONTENT_PUBLISHED = "ContentPublished"
@@ -57,7 +57,7 @@ class ContentPipeline:
 
     store: ContentItemStore
     graph: KnowledgeGraph
-    event_store: InMemoryEventStore | None = None
+    event_store: EventStore | None = None
     # Optional OCR stub results keyed by image_ref
     ocr_texts: dict[str, str] = field(default_factory=dict)
 

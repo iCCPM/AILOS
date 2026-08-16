@@ -13,7 +13,7 @@ from uuid import UUID
 
 from ailos_domain.ai import StubOcrTool, resolve_ocr_tool
 from ailos_domain.content import ItemSelector, seed_phase1_published_questions
-from ailos_domain.events import InMemoryEventStore
+from ailos_domain.events import EventStore
 from ailos_domain.evidence import EvidencePipeline
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
@@ -22,6 +22,7 @@ from ailos_domain.mistake.taxonomy import ErrorType, RootFamily
 
 from ailos_api.content_runtime import get_content_engine
 from ailos_api.emotion_runtime import get_emotion_service
+from ailos_api.event_store import get_event_store
 
 _M1 = UUID("22222222-2222-4222-8222-222222222201")
 _M2 = UUID("22222222-2222-4222-8222-222222222202")
@@ -51,7 +52,7 @@ def _contract_mistake(d: dict[str, Any]) -> dict[str, Any]:
 
 @dataclass
 class MistakeRuntime:
-    store: InMemoryEventStore = field(default_factory=InMemoryEventStore)
+    store: EventStore = field(default_factory=get_event_store)
     service: MistakeService = field(init=False)
     selector: ItemSelector = field(init=False)
 

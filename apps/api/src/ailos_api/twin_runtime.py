@@ -7,7 +7,7 @@ Field names match packages/contracts (TodayViewQuery / TwinPanelQuery / Knowledg
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -19,7 +19,7 @@ from ailos_domain.constraint.fixtures import (
     GOLDEN_TWIN_VERSION,
 )
 from ailos_domain.emotion import EmotionService
-from ailos_domain.events import InMemoryEventStore
+from ailos_domain.events import EventStore
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.forgetting.models import (
     ALGORITHM_FSRS,
@@ -38,10 +38,11 @@ from ailos_domain.planning.next_action import (
     buffer_summaries_for_twin,
     project_next_action_decision,
 )
-from ailos_domain.time.profile import DeclaredWindow, total_available_minutes
 from ailos_domain.time.occupancy import OccupancySource
+from ailos_domain.time.profile import DeclaredWindow, total_available_minutes
 
 from ailos_api.emotion_runtime import get_emotion_service
+from ailos_api.event_store import get_event_store
 from ailos_api.knowledge import (
     goal_portrait_query,
     knowledge_map_query,
@@ -72,7 +73,7 @@ _TODAY_EXTRAS: dict[str, Any] = {
 class TwinRuntime:
     """In-memory Twin UX read model + StartNextAction ack."""
 
-    store: InMemoryEventStore = field(default_factory=InMemoryEventStore)
+    store: EventStore = field(default_factory=get_event_store)
     started_plan_item_ids: list[str] = field(default_factory=list)
     _as_of: datetime = GOLDEN_AS_OF
 

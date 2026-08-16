@@ -21,7 +21,7 @@ from ailos_domain.evidence.state_machine import (
 )
 from ailos_domain.evidence.weights import EvidenceType, lookup_weight
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 from ailos_domain.knowledge.graph import KnowledgeGraph
 
 
@@ -55,7 +55,7 @@ class EvidenceRegistry:
 class EvidencePipeline:
     """Deterministic Evidence service. Weights from table; events via store only."""
 
-    store: InMemoryEventStore
+    store: EventStore
     registry: EvidenceRegistry = field(default_factory=EvidenceRegistry)
     graph: KnowledgeGraph | None = None
     producer_context: str = "evidence"

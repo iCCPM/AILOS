@@ -32,7 +32,7 @@ from ailos_domain.emotion.rules import (
     parse_behavior_signal,
 )
 from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.events.store import InMemoryEventStore
+from ailos_domain.events.store import EventStore
 
 # EVENT_MODEL §1 — do not invent names.
 EVENT_EMOTION_STATE_UPDATED = "EmotionStateUpdated"
@@ -50,7 +50,7 @@ class EmotionUpdateResult:
 class EmotionService:
     """Sole writer for emotion_state five dims. No LLM UPDATE path."""
 
-    store: InMemoryEventStore
+    store: EventStore
     registry: EmotionRegistry = field(default_factory=EmotionRegistry)
 
     def get(self, student_id: UUID) -> EmotionState | None:
