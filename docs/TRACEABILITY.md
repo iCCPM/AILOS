@@ -83,5 +83,5 @@ Product Constitution
 | T-SCH1 / School Context | TP-23 | exam_schedule + homework_item + CaptureMistakePhoto 上传→OCR；Planning 学校优先（48h）；学校页 mock→API；官方课表同步仅占位 |
 | T-SCH1 / School Context | TP-29 | school_priority 单内核补全作业优先：HomeworkItem→HOMEWORK occupancy；到期/将到期压制 ChainLearn；Next Action 作业胜；考试 48h 不回归 |
 | T-P5 / T-SS1 / T-SCH1 / T-SCP1 | TP-28 | 设置中心：AppSettingsQuery；ModelRouter 配置化；crawl_policy/空闲窗唯一编辑入口；student_profile 启用配置；规划参数 exam/homework horizon 配置化（默认 48h/24h） |
-| T-P5 | TP-31 | 真实 LLM Provider：openai_compatible 适配；complete/拨测非 stub 路径；失败显式报错；CI MockTransport 零外网；设置页路由分组与能力域新增 |
+| T-P5 | TP-31 | 真实 LLM Provider：openai_compatible 适配；complete/拨测非 stub 路径；失败显式报错；CI MockTransport 零外网；设置页路由分组与能力域新增；hydrate overlay（不清种子）；persist 失败显式报错；PG 测试临时库隔离；设置页角色/能力域中文标签（labels.ts） |
 | DATABASE_SCHEMA / T-D1 / T-M1 | TP-25 | 顺序 SQL + `schema_migrations`；Postgres `learning_event` 追加日志 + §11 投影；`variant_question_id`/`ocr_confidence`；无 `mastery_percent`；持久 store 黄金向量重放；emotion 仅规则写 |

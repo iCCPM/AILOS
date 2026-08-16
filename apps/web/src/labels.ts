@@ -94,6 +94,25 @@ export const EXAM_ZH: Record<string, string> = {
   guangdong_gaokao: "广东高考",
 };
 
+/** AI Constitution personas (AI_ARCHITECTURE §2) — settings / tutor display. */
+export const AI_ROLE_ZH: Record<string, string> = {
+  Teacher: "讲解",
+  Coach: "教练",
+  Examiner: "命题",
+  Planner: "规划",
+  Companion: "陪伴",
+  Psychologist: "心理关怀",
+};
+
+/** Phase 0.6 capability domains (AI_ARCHITECTURE §2.9). */
+export const AI_CAPABILITY_ZH: Record<string, string> = {
+  Diagnosing: "诊断",
+  Reviewing: "审题",
+  Generating: "出题",
+  Curating: "选题",
+  "OCR Analysis": "识图",
+};
+
 export function kpLabel(id: string): string {
   return KP_NAME_ZH[id] ?? "相关技能";
 }
@@ -113,4 +132,14 @@ export function taskTypeLabel(code: string): string {
 
 export function constraintLabel(code: string): string {
   return CONSTRAINT_TYPE_ZH[code] ?? "当前重点";
+}
+
+export function aiRoleLabel(role: string): string {
+  return AI_ROLE_ZH[role] ?? role;
+}
+
+/** Null/empty capability → dialogue-only route. */
+export function aiCapabilityLabel(capability: string | null | undefined): string {
+  if (capability == null || !String(capability).trim()) return "对话";
+  return AI_CAPABILITY_ZH[capability] ?? capability;
 }

@@ -16,6 +16,7 @@ import type {
   UpdateStudentProfileCommand,
 } from "@ailos/contracts";
 import { postCommand, queryAppSettings } from "../api/client";
+import { aiCapabilityLabel, aiRoleLabel } from "../labels";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
 
@@ -29,7 +30,7 @@ const ROLE_ORDER = [
   "Psychologist",
 ] as const;
 
-/** Phase 0.6 capability domains (AI_ARCHITECTURE §2.9). */
+/** Phase 0.6 capability domains — English enum for storage; UI via labels.ts. */
 const CAPABILITY_DOMAINS = [
   "Diagnosing",
   "Reviewing",
@@ -207,7 +208,9 @@ export function SettingsPage() {
     };
     await postCommand(body);
     const key = `${selectedRoute.role}|${addCapability}`;
-    setStatus(`已为 ${selectedRoute.role} 新增能力域路由：${addCapability}`);
+    setStatus(
+      `已为 ${aiRoleLabel(selectedRoute.role)} 新增能力域路由：${aiCapabilityLabel(addCapability)}`,
+    );
     await reload(key);
   }
 
@@ -333,7 +336,7 @@ export function SettingsPage() {
         <div className="route-groups">
           {groupedRoutes.map((group) => (
             <div key={group.role} className="route-group">
-              <h3 className="route-group-title">{group.role}</h3>
+              <h3 className="route-group-title">{aiRoleLabel(group.role)}</h3>
               <ul className="crawl-windows">
                 {group.routes.map((r) => (
                   <li key={routeKey(r)}>
@@ -342,7 +345,9 @@ export function SettingsPage() {
                       className="btn ghost tiny"
                       onClick={() => pickRoute(r)}
                     >
-                      {r.capability ? `能力域 · ${r.capability}` : "对话 · dialogue"}{" "}
+                      {r.capability
+                        ? `能力域 · ${aiCapabilityLabel(r.capability)}`
+                        : `对话 · ${aiCapabilityLabel(null)}`}{" "}
                       — {r.provider}/{r.model_id}
                       {r.api_key_masked ? ` · key ${r.api_key_masked}` : ""}
                     </button>
@@ -355,10 +360,9 @@ export function SettingsPage() {
         {selectedRoute ? (
           <div className="settings-form">
             <p className="muted">
-              编辑：{selectedRoute.role}
-              {selectedRoute.capability
-                ? ` / ${selectedRoute.capability}`
-                : " / dialogue"}
+              编辑：{aiRoleLabel(selectedRoute.role)}
+              {" / "}
+              {aiCapabilityLabel(selectedRoute.capability)}
             </p>
             <label>
               provider
@@ -403,7 +407,7 @@ export function SettingsPage() {
             {missingCapabilities.length > 0 ? (
               <div className="btn-row" style={{ marginTop: "0.75rem" }}>
                 <label>
-                  为 {selectedRoute.role} 新增能力域路由
+                  为 {aiRoleLabel(selectedRoute.role)} 新增能力域路由
                   <select
                     value={
                       missingCapabilities.includes(
@@ -416,7 +420,7 @@ export function SettingsPage() {
                   >
                     {missingCapabilities.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {aiCapabilityLabel(c)}
                       </option>
                     ))}
                   </select>

@@ -1,10 +1,13 @@
-"""Persist settings tables when Postgres DSN is set (TP-28).
+"""Persist settings tables when Postgres DSN is set (TP-28 / TP-31).
 
 Never write domain events. Never log raw API keys.
+Write failures raise ``SettingsPersistError`` (no silent swallow).
+Hydrate overlays DB rows onto default seeds (never clears the seed table).
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from typing import Any
 
@@ -13,6 +16,17 @@ from ailos_domain.ai.model_routes import ModelRouteEntry, ModelRouteStore
 from ailos_domain.planning.planning_policy import PlanningPolicy
 
 from ailos_api.event_store import database_url
+
+log = logging.getLogger(__name__)
+
+
+class SettingsPersistError(RuntimeError):
+    """Postgres settings write failed — Command layer must return status=error."""
+
+
+def _log_persist_failure(op: str, exc: BaseException) -> None:
+    """Log failure without secrets / DSN passwords / key material."""
+    log.error("settings_persist %s failed: %s", op, type(exc).__name__)
 
 
 def persist_planning_policy(policy: PlanningPolicy) -> None:
@@ -32,9 +46,9 @@ def persist_planning_policy(policy: PlanningPolicy) -> None:
                 (policy.exam_priority_hours, policy.homework_due_hours),
             )
             conn.commit()
-    except Exception:
-        # Memory remains source of truth when migrate not yet applied in test client.
-        return
+    except Exception as exc:
+        _log_persist_failure("persist_planning_policy", exc)
+        raise SettingsPersistError("planning_policy persist failed") from exc
 
 
 def persist_model_route(entry: ModelRouteEntry, *, secret: str | None) -> None:
@@ -74,8 +88,9 @@ def persist_model_route(entry: ModelRouteEntry, *, secret: str | None) -> None:
                 ),
             )
             conn.commit()
-    except Exception:
-        return
+    except Exception as exc:
+        _log_persist_failure("persist_model_route", exc)
+        raise SettingsPersistError("model_route persist failed") from exc
 
 
 def persist_crawl_policy(policy: dict[str, Any]) -> None:
@@ -103,8 +118,9 @@ def persist_crawl_policy(policy: dict[str, Any]) -> None:
                 ),
             )
             conn.commit()
-    except Exception:
-        return
+    except Exception as exc:
+        _log_persist_failure("persist_crawl_policy", exc)
+        raise SettingsPersistError("crawl_policy persist failed") from exc
 
 
 def persist_idle_windows(windows: Sequence[dict[str, Any]]) -> None:
@@ -123,8 +139,9 @@ def persist_idle_windows(windows: Sequence[dict[str, Any]]) -> None:
                     (w["start"], w["end"], w.get("label")),
                 )
             conn.commit()
-    except Exception:
-        return
+    except Exception as exc:
+        _log_persist_failure("persist_idle_windows", exc)
+        raise SettingsPersistError("idle_windows persist failed") from exc
 
 
 def persist_student_profile(profile: dict[str, Any]) -> None:
@@ -153,11 +170,16 @@ def persist_student_profile(profile: dict[str, Any]) -> None:
                 ),
             )
             conn.commit()
-    except Exception:
-        return
+    except Exception as exc:
+        _log_persist_failure("persist_student_profile", exc)
+        raise SettingsPersistError("student_profile persist failed") from exc
+
 
 def load_model_routes_into(store: ModelRouteStore) -> None:
-    """Optional hydrate from Postgres (best-effort; memory seeds remain if empty)."""
+    """Overlay Postgres rows onto default seeds by ``route_key`` (TP-31).
+
+    Never clears the seed table. Missing DB / empty table → seeds unchanged.
+    """
     dsn = database_url()
     if not dsn:
         return
@@ -175,12 +197,11 @@ def load_model_routes_into(store: ModelRouteStore) -> None:
                     "SELECT key_ref, secret_value FROM api_key_store"
                 ).fetchall()
             }
-    except Exception:
+    except Exception as exc:
+        _log_persist_failure("load_model_routes_into", exc)
         return
     if not rows:
         return
-    store.routes.clear()
-    store.keys.clear()
     for role, capability, provider, model_id, endpoint, api_key_ref in rows:
         cap = capability or None
         if capability == "":

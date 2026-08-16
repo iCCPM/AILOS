@@ -48,4 +48,20 @@ describe("TP-28 settings center", () => {
     expect(page).toContain("CAPABILITY_DOMAINS");
     expect(page).toContain("能力域 ·");
   });
+
+  it("TP-31 route list shows Chinese role/capability labels from labels.ts", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    const labels = readFileSync(join(webRoot, "src/labels.ts"), "utf8");
+    expect(labels).toContain('Teacher: "讲解"');
+    expect(labels).toContain('Examiner: "命题"');
+    expect(labels).toContain('Companion: "陪伴"');
+    expect(labels).toContain('Diagnosing: "诊断"');
+    expect(labels).toContain('"OCR Analysis": "识图"');
+    expect(page).toContain("aiRoleLabel");
+    expect(page).toContain("aiCapabilityLabel");
+    expect(page).toContain('from "../labels"');
+    // Display layer only — English enums remain for storage/commands.
+    expect(page).toContain('"Teacher"');
+    expect(page).toContain('"OCR Analysis"');
+  });
 });

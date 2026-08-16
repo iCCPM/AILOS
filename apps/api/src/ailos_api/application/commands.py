@@ -462,9 +462,18 @@ def _dispatch_content(
         )
 
     if command_type == "UpdateCrawlPolicy":
+        from ailos_api.settings_persist import SettingsPersistError
         from ailos_api.settings_runtime import get_settings_runtime
 
-        applied = get_settings_runtime().update_crawl_settings(dict(payload))
+        try:
+            applied = get_settings_runtime().update_crawl_settings(dict(payload))
+        except SettingsPersistError as exc:
+            return CommandResult(
+                status="error",
+                command_type=command_type,
+                detail=str(exc),
+                payload={"ok": False, "error": str(exc)},
+            )
         return CommandResult(
             status="ok",
             command_type=command_type,
@@ -537,44 +546,53 @@ def _dispatch_content(
 def _dispatch_settings(
     command_type: str, payload: Mapping[str, Any]
 ) -> CommandResult:
+    from ailos_api.settings_persist import SettingsPersistError
     from ailos_api.settings_runtime import get_settings_runtime
 
     runtime = get_settings_runtime()
 
-    if command_type == "UpdateModelRoute":
-        updated = runtime.update_model_route(dict(payload))
-        return CommandResult(
-            status="ok",
-            command_type=command_type,
-            detail="model_route_updated",
-            payload=updated,
-        )
+    try:
+        if command_type == "UpdateModelRoute":
+            updated = runtime.update_model_route(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="model_route_updated",
+                payload=updated,
+            )
 
-    if command_type == "TestModelRoute":
-        result = runtime.test_model_route(dict(payload))
-        return CommandResult(
-            status="ok",
-            command_type=command_type,
-            detail="model_route_tested",
-            payload=result,
-        )
+        if command_type == "TestModelRoute":
+            result = runtime.test_model_route(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="model_route_tested",
+                payload=result,
+            )
 
-    if command_type == "UpdatePlanningPolicy":
-        updated = runtime.update_planning_policy(dict(payload))
-        return CommandResult(
-            status="ok",
-            command_type=command_type,
-            detail="planning_policy_updated",
-            payload=updated,
-        )
+        if command_type == "UpdatePlanningPolicy":
+            updated = runtime.update_planning_policy(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="planning_policy_updated",
+                payload=updated,
+            )
 
-    if command_type == "UpdateStudentProfile":
-        updated = runtime.update_student_profile(dict(payload))
+        if command_type == "UpdateStudentProfile":
+            updated = runtime.update_student_profile(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="student_profile_updated",
+                payload=updated,
+            )
+    except SettingsPersistError as exc:
         return CommandResult(
-            status="ok",
+            status="error",
             command_type=command_type,
-            detail="student_profile_updated",
-            payload=updated,
+            detail=str(exc),
+            payload={"ok": False, "error": str(exc)},
         )
 
     raise CommandNotImplementedError(f"unhandled settings command {command_type!r}")
