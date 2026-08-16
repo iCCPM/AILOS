@@ -1,4 +1,4 @@
-"""Pluggable fetcher ports — CI must stay offline (TP-21)."""
+"""Pluggable fetcher ports — CI must stay offline (TP-21/26)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 @dataclass(frozen=True, slots=True)
 class FetchResult:
-    """Single URL fetch outcome (local stub / recorded fixture only in tests)."""
+    """Single URL fetch outcome."""
 
     url: str
     body_text: str
@@ -23,7 +23,7 @@ class FetchResult:
 
 
 class ContentFetcher(Protocol):
-    """Fetch open pages — real network implementations are out of CI."""
+    """Fetch open pages — StubFetcher in CI; httpx implementation at runtime."""
 
     def fetch(self, url: str) -> FetchResult: ...
 

@@ -79,6 +79,21 @@ export interface UpdateCrawlPolicyCommand {
   enabled?: boolean;
 }
 
+/** TP-26 — run pluggable search provider; results stay in discovery buffer only. */
+export interface DiscoverSiteSourcesCommand {
+  command_type: "DiscoverSiteSources";
+  query: string;
+  limit?: number;
+}
+
+/** TP-26 — confirm a discovery candidate into site_source registry. */
+export interface ConfirmDiscoveredSiteSourceCommand {
+  command_type: "ConfirmDiscoveredSiteSource";
+  discovery_id: string;
+  enabled?: boolean;
+  notes?: string | null;
+}
+
 /** TP-24 — deterministic behavior → emotion_state (rule writer). */
 export interface ApplyEmotionBehaviorCommand {
   command_type: "ApplyEmotionBehavior";
@@ -106,5 +121,7 @@ export type AilosCommand =
   | RemoveSiteSourceCommand
   | IngestContentPasteCommand
   | UpdateCrawlPolicyCommand
+  | DiscoverSiteSourcesCommand
+  | ConfirmDiscoveredSiteSourceCommand
   | ApplyEmotionBehaviorCommand
   | CommitEmotionProposalCommand;

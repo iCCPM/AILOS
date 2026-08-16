@@ -1,0 +1,477 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import type {
+  AddSiteSourceCommand,
+  ConfirmDiscoveredSiteSourceCommand,
+  ContentProgressQuery,
+  ContentSourcesQuery,
+  DiscoverSiteSourcesCommand,
+  CrawlIdleWindow,
+  CrawlPolicy,
+  DiscoveredSiteCandidate,
+  PageDataSource,
+  RemoveSiteSourceCommand,
+  SiteDiscoveryQuery,
+  SiteSource,
+} from "@ailos/contracts";
+import {
+  postCommand,
+  queryContentProgress,
+  queryContentSources,
+  querySiteDiscovery,
+} from "../api/client";
+import { SourceBadge } from "../components/SourceBadge";
+
+/** TP-26 Content 采集控制台 — domain + HTTP wired; no pending content TPs. */
+const source: PageDataSource = {
+  mode: "api",
+  pending_tps: [],
+};
+
+const DRAFT_KEY = "ailos.content.site_drafts";
+
+type LocalDraft = { name: string; base_url: string; notes: string };
+
+function loadDrafts(): LocalDraft[] {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as LocalDraft[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDrafts(drafts: LocalDraft[]) {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+}
+
+function emptySources(): ContentSourcesQuery {
+  return {
+    site_sources: [],
+    crawl_policy: {
+      max_concurrent: 1,
+      request_interval_seconds: 5,
+      max_urls_per_run: 20,
+      enabled: true,
+    },
+    idle_windows: [{ start: "02:00", end: "06:00", label: "night_idle" }],
+  };
+}
+
+function emptyProgress(): ContentProgressQuery {
+  return {
+    site_source_count: 0,
+    item_count: 0,
+    by_pipeline_status: {},
+    by_item_kind: {},
+    by_subject: {},
+    recent_fetch_logs: [],
+  };
+}
+
+function parseHm(value: string): { h: number; m: number } {
+  const [h, m] = value.split(":").map((x) => Number(x));
+  return { h: h || 0, m: m || 0 };
+}
+
+function nextIdleCountdown(windows: CrawlIdleWindow[], now = new Date()): string {
+  if (windows.length === 0) return "未配置空闲窗";
+  const minsNow = now.getHours() * 60 + now.getMinutes();
+  let best: number | null = null;
+  for (const w of windows) {
+    const start = parseHm(w.start);
+    const end = parseHm(w.end);
+    const startMin = start.h * 60 + start.m;
+    const endMin = end.h * 60 + end.m;
+    const inWindow =
+      startMin === endMin
+        ? true
+        : startMin < endMin
+          ? minsNow >= startMin && minsNow < endMin
+          : minsNow >= startMin || minsNow < endMin;
+    if (inWindow) return "当前处于空闲窗内";
+    let delta = startMin - minsNow;
+    if (delta <= 0) delta += 24 * 60;
+    if (best === null || delta < best) best = delta;
+  }
+  if (best === null) return "—";
+  const h = Math.floor(best / 60);
+  const m = best % 60;
+  return h > 0 ? `${h} 小时 ${m} 分后` : `${m} 分钟后`;
+}
+
+function DistBar({
+  title,
+  data,
+}: {
+  title: string;
+  data: Record<string, number>;
+}) {
+  const entries = Object.entries(data);
+  const total = entries.reduce((s, [, n]) => s + n, 0) || 1;
+  return (
+    <div className="crawl-dist">
+      <h3>{title}</h3>
+      {entries.length === 0 ? (
+        <p className="muted">暂无数据</p>
+      ) : (
+        <ul>
+          {entries.map(([key, n]) => (
+            <li key={key}>
+              <div className="crawl-dist-label">
+                <span>{key}</span>
+                <span>{n}</span>
+              </div>
+              <div className="crawl-dist-track" aria-hidden>
+                <div
+                  className="crawl-dist-fill"
+                  style={{ width: `${Math.max(4, (n / total) * 100)}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ContentConsolePage() {
+  const [sources, setSources] = useState<ContentSourcesQuery>(emptySources);
+  const [progress, setProgress] = useState<ContentProgressQuery>(emptyProgress);
+  const [discovery, setDiscovery] = useState<SiteDiscoveryQuery>({
+    candidates: [],
+    provider: "stub",
+  });
+  const [name, setName] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [notes, setNotes] = useState("");
+  const [discoverQuery, setDiscoverQuery] = useState("初中数学公开题");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [apiLive, setApiLive] = useState(false);
+  const [drafts, setDrafts] = useState<LocalDraft[]>(() => loadDrafts());
+  const [tick, setTick] = useState(0);
+
+  const countdown = useMemo(
+    () => nextIdleCountdown(sources.idle_windows),
+    [sources.idle_windows, tick],
+  );
+
+  async function refreshAll() {
+    const [src, prog, disc] = await Promise.all([
+      queryContentSources(),
+      queryContentProgress(40),
+      querySiteDiscovery(),
+    ]);
+    setSources(src);
+    setProgress(prog);
+    setDiscovery(disc);
+    setApiLive(true);
+    setNotice(null);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        await refreshAll();
+      } catch {
+        if (cancelled) return;
+        setApiLive(false);
+        setNotice("后端暂不可用，站点增删将写入本地草稿；启动 apps/api 后刷新即可接线。");
+      }
+    })();
+    const id = window.setInterval(() => setTick((t) => t + 1), 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  async function onAddSource(event: FormEvent) {
+    event.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedUrl = baseUrl.trim();
+    if (!trimmedName || !trimmedUrl) return;
+
+    const command: AddSiteSourceCommand = {
+      command_type: "AddSiteSource",
+      name: trimmedName,
+      base_url: trimmedUrl,
+      notes: notes.trim() || null,
+    };
+
+    if (!apiLive) {
+      const next = [...drafts, { name: trimmedName, base_url: trimmedUrl, notes: notes.trim() }];
+      setDrafts(next);
+      saveDrafts(next);
+      setNotice("API 不可达，已保存到本地草稿。");
+      setName("");
+      setBaseUrl("");
+      setNotes("");
+      return;
+    }
+
+    try {
+      await postCommand(command);
+      setName("");
+      setBaseUrl("");
+      setNotes("");
+      await refreshAll();
+      setNotice("站点源已添加。");
+    } catch (err) {
+      const next = [...drafts, { name: trimmedName, base_url: trimmedUrl, notes: notes.trim() }];
+      setDrafts(next);
+      saveDrafts(next);
+      setApiLive(false);
+      setNotice(
+        `写入失败，已兜底到本地草稿：${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
+  async function onRemove(site: SiteSource) {
+    const command: RemoveSiteSourceCommand = {
+      command_type: "RemoveSiteSource",
+      site_source_id: site.id,
+    };
+    if (!apiLive) {
+      setNotice("API 不可达，无法删除远端站点源。");
+      return;
+    }
+    try {
+      await postCommand(command);
+      await refreshAll();
+      setNotice(`已删除 ${site.name}`);
+    } catch (err) {
+      setNotice(`删除失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onDiscover(event: FormEvent) {
+    event.preventDefault();
+    const q = discoverQuery.trim();
+    if (!q) return;
+    const command: DiscoverSiteSourcesCommand = {
+      command_type: "DiscoverSiteSources",
+      query: q,
+      limit: 5,
+    };
+    if (!apiLive) {
+      setNotice("API 不可达，无法发现候选（本地草稿不含发现缓冲）。");
+      void command;
+      return;
+    }
+    try {
+      await postCommand(command);
+      await refreshAll();
+      setNotice("已写入发现候选；未确认前不会进入站点源注册表。");
+    } catch (err) {
+      setNotice(`发现失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function onConfirm(candidate: DiscoveredSiteCandidate) {
+    const command: ConfirmDiscoveredSiteSourceCommand = {
+      command_type: "ConfirmDiscoveredSiteSource",
+      discovery_id: candidate.id,
+    };
+    if (!apiLive) {
+      setNotice("API 不可达，无法确认候选。");
+      return;
+    }
+    try {
+      await postCommand(command);
+      await refreshAll();
+      setNotice(`已确认并注册：${candidate.name}`);
+    } catch (err) {
+      setNotice(`确认失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  function clearDraft(index: number) {
+    const next = drafts.filter((_, i) => i !== index);
+    setDrafts(next);
+    saveDrafts(next);
+  }
+
+  const policy: CrawlPolicy = sources.crawl_policy;
+
+  return (
+    <section className="page crawl-console">
+      <SourceBadge source={source} />
+      <h1>采集控制台</h1>
+      <p className="lead">
+        管理站点源、确认发现候选、查看空闲窗计划与入库进度。数字均来自 Query，无积分或徽章。
+      </p>
+
+      <div className="crawl-kpi panel hero-panel">
+        <p className="eyebrow">关键计数</p>
+        <dl className="meta-grid">
+          <div>
+            <dt>站点源</dt>
+            <dd>{progress.site_source_count}</dd>
+          </div>
+          <div>
+            <dt>内容条目</dt>
+            <dd>{progress.item_count}</dd>
+          </div>
+          <div>
+            <dt>抓取日志（近窗）</dt>
+            <dd>{progress.recent_fetch_logs.length}</dd>
+          </div>
+          <div>
+            <dt>下次空闲窗</dt>
+            <dd>{countdown}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="crawl-grid">
+        <section className="panel">
+          <h2>站点源</h2>
+          <form className="crawl-form" onSubmit={onAddSource}>
+            <label>
+              名称
+              <input value={name} onChange={(e) => setName(e.target.value)} required />
+            </label>
+            <label>
+              Base URL
+              <input
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                placeholder="https://…"
+                required
+              />
+            </label>
+            <label>
+              备注
+              <input value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </label>
+            <button type="submit" className="btn primary">
+              添加站点源
+            </button>
+          </form>
+          <ul className="crawl-list">
+            {sources.site_sources.map((s) => (
+              <li key={s.id}>
+                <div>
+                  <strong>{s.name}</strong>
+                  <p className="muted">{s.base_url}</p>
+                </div>
+                <button type="button" className="btn ghost" onClick={() => onRemove(s)}>
+                  删除
+                </button>
+              </li>
+            ))}
+          </ul>
+          {drafts.length > 0 ? (
+            <div className="crawl-drafts">
+              <h3>本地草稿（API 断线兜底）</h3>
+              <ul>
+                {drafts.map((d, i) => (
+                  <li key={`${d.base_url}-${i}`}>
+                    <span>
+                      {d.name} · {d.base_url}
+                    </span>
+                    <button type="button" className="btn ghost" onClick={() => clearDraft(i)}>
+                      清除
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+
+        <section className="panel">
+          <h2>发现候选</h2>
+          <p className="muted">provider：{discovery.provider} · 不确认不入注册表</p>
+          <form className="crawl-form" onSubmit={onDiscover}>
+            <label>
+              搜索词
+              <input
+                value={discoverQuery}
+                onChange={(e) => setDiscoverQuery(e.target.value)}
+                required
+              />
+            </label>
+            <button type="submit" className="btn primary">
+              发现站点
+            </button>
+          </form>
+          <ul className="crawl-list">
+            {discovery.candidates.map((c) => (
+              <li key={c.id}>
+                <div>
+                  <strong>{c.name}</strong>
+                  <p className="muted">{c.base_url}</p>
+                  {c.snippet ? <p className="muted">{c.snippet}</p> : null}
+                </div>
+                <button type="button" className="btn primary" onClick={() => onConfirm(c)}>
+                  确认入库
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="panel soft">
+        <h2>采集计划</h2>
+        <dl className="meta-grid">
+          <div>
+            <dt>max_concurrent</dt>
+            <dd>{policy.max_concurrent}</dd>
+          </div>
+          <div>
+            <dt>request_interval_seconds</dt>
+            <dd>{policy.request_interval_seconds}</dd>
+          </div>
+          <div>
+            <dt>max_urls_per_run</dt>
+            <dd>{policy.max_urls_per_run}</dd>
+          </div>
+          <div>
+            <dt>policy.enabled</dt>
+            <dd>{policy.enabled ? "true" : "false"}</dd>
+          </div>
+        </dl>
+        <ul className="crawl-windows">
+          {sources.idle_windows.map((w) => (
+            <li key={`${w.start}-${w.end}-${w.label ?? ""}`}>
+              {w.label ?? "window"} · {w.start}–{w.end}
+            </li>
+          ))}
+        </ul>
+        <p className="muted">下次窗口倒计时：{countdown}</p>
+      </section>
+
+      <section className="panel soft">
+        <h2>采集进度</h2>
+        <div className="crawl-dist-grid">
+          <DistBar title="状态分布" data={progress.by_pipeline_status} />
+          <DistBar title="题型分布" data={progress.by_item_kind} />
+          <DistBar title="学科分布" data={progress.by_subject} />
+        </div>
+        <h3>抓取时间线</h3>
+        {progress.recent_fetch_logs.length === 0 ? (
+          <p className="muted">尚无抓取日志</p>
+        ) : (
+          <ol className="crawl-timeline">
+            {progress.recent_fetch_logs.map((log) => (
+              <li key={log.id}>
+                <span className="chip">{log.status}</span>
+                <span>{log.url}</span>
+                <span className="muted">{log.started_at}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {notice ? <p className="notice">{notice}</p> : null}
+    </section>
+  );
+}

@@ -1,13 +1,20 @@
-"""Content Engine service — crawl → pipeline → select (TP-21)."""
+"""Content Engine service — crawl → pipeline → select (TP-21/26)."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from ailos_domain.content.crawl_policy import CrawlPolicy, default_crawl_policy
+from ailos_domain.content.discovery import (
+    DiscoveredSiteCandidate,
+    SiteDiscoveryBuffer,
+    SiteSearchProvider,
+    StubSiteSearchProvider,
+)
 from ailos_domain.content.models import (
     ContentItem,
     ContentItemStore,
@@ -16,6 +23,7 @@ from ailos_domain.content.models import (
 )
 from ailos_domain.content.pipeline import ContentPipeline, TaggingInput
 from ailos_domain.content.ports import ContentFetcher
+from ailos_domain.content.progress import build_content_progress
 from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
 from ailos_domain.content.scheduler import (
     CrawlScheduler,
@@ -30,7 +38,7 @@ from ailos_domain.subjects import Subject
 
 @dataclass
 class ContentEngine:
-    """Facade wiring registry + scheduler + pipeline + selector."""
+    """Facade wiring registry + scheduler + pipeline + selector + discovery."""
 
     graph: KnowledgeGraph
     store: ContentItemStore = field(default_factory=ContentItemStore)
@@ -40,6 +48,9 @@ class ContentEngine:
     policy: CrawlPolicy = field(default_factory=default_crawl_policy)
     idle_windows: tuple[IdleWindow, ...] = field(default_factory=default_idle_windows)
     default_subject: str = Subject.MATHEMATICS.value
+    search_provider: SiteSearchProvider | None = None
+    # True for runtime httpx; CI leaves False (StubFetcher + recorded fixtures).
+    live_throttle: bool = False
 
     def __post_init__(self) -> None:
         self.pipeline = ContentPipeline(
@@ -48,6 +59,9 @@ class ContentEngine:
             event_store=self.event_store,
         )
         self.selector = ItemSelector(store=self.store)
+        self.discovery = SiteDiscoveryBuffer(
+            provider=self.search_provider or StubSiteSearchProvider()
+        )
         self.scheduler: CrawlScheduler | None = None
         if self.fetcher is not None:
             self.scheduler = CrawlScheduler(
@@ -55,6 +69,7 @@ class ContentEngine:
                 fetcher=self.fetcher,
                 policy=self.policy,
                 idle_windows=self.idle_windows,
+                live_throttle=self.live_throttle,
             )
 
     # --- site source CRUD -------------------------------------------------------
@@ -86,6 +101,48 @@ class ContentEngine:
         self.idle_windows = tuple(windows)
         if self.scheduler is not None:
             self.scheduler.set_idle_windows(windows)
+
+    # --- discovery (TP-26) ------------------------------------------------------
+
+    def discover_site_sources(
+        self, query: str, *, limit: int = 10
+    ) -> tuple[DiscoveredSiteCandidate, ...]:
+        """Search only — candidates stay out of site_source until confirm."""
+        return self.discovery.discover(query, limit=limit)
+
+    def list_discovery_candidates(self) -> tuple[DiscoveredSiteCandidate, ...]:
+        return self.discovery.list_candidates()
+
+    def confirm_discovered_site_source(
+        self,
+        discovery_id: UUID,
+        *,
+        enabled: bool = True,
+        notes: str | None = None,
+    ) -> SiteSource:
+        """Move a discovery candidate into the registry (explicit confirm)."""
+        hit = self.discovery.pop(discovery_id)
+        return self.registry.add(
+            name=hit.name,
+            base_url=hit.base_url,
+            enabled=enabled,
+            notes=notes if notes is not None else hit.snippet,
+        )
+
+    def site_discovery_query(self) -> dict[str, Any]:
+        return {
+            "candidates": [c.to_dict() for c in self.list_discovery_candidates()],
+            "provider": getattr(self.discovery.provider, "provider_id", "unknown"),
+        }
+
+    def content_progress(self, *, recent_n: int = 20) -> dict[str, Any]:
+        logs = self.scheduler.fetch_log if self.scheduler is not None else []
+        return build_content_progress(
+            registry=self.registry,
+            store=self.store,
+            fetch_log=logs,
+            recent_n=recent_n,
+        )
 
     # --- manual paste fallback --------------------------------------------------
 

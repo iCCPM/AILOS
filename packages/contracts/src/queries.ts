@@ -19,6 +19,8 @@ import type {
   SiteSource,
   CrawlPolicy,
   CrawlIdleWindow,
+  CrawlFetchLog,
+  DiscoveredSiteCandidate,
 } from "./schema.js";
 import type { GoalPortraitView } from "./goal-portrait.js";
 import type { TodayExtrasQuery } from "./today-extras.js";
@@ -67,11 +69,40 @@ export interface CompanionChatQuery {
   interactions: LearningEvent[];
 }
 
-/** TP-21 Content Engine admin reads — no dedicated web page in Phase 1. */
+/** TP-21/26 Content Engine — site registry + crawl_policy + idle windows (采集控制台). */
 export interface ContentSourcesQuery {
   site_sources: SiteSource[];
   crawl_policy: CrawlPolicy;
   idle_windows: CrawlIdleWindow[];
+}
+
+/**
+ * TP-26 Content progress — aggregates from content_item + crawl_fetch_log
+ * (DATABASE_SCHEMA §4 / §4b field names; no invented column aliases).
+ */
+export interface ContentProgressQuery {
+  /** site_source row count */
+  site_source_count: number;
+  /** content_item row count (pinned key metric) */
+  item_count: number;
+  /** content_item.pipeline_status → count */
+  by_pipeline_status: Record<string, number>;
+  /**
+   * Item kind (题型) derived from parsed.spec.kind after Parsing
+   * (multiple_choice / open / unknown when not yet parsed).
+   */
+  by_item_kind: Record<string, number>;
+  /** content_item.subject → count */
+  by_subject: Record<string, number>;
+  /** Near-N crawl_fetch_log rows, newest first */
+  recent_fetch_logs: CrawlFetchLog[];
+}
+
+/** TP-26 discovery buffer — candidates are not site_source until Confirm. */
+export interface SiteDiscoveryQuery {
+  candidates: DiscoveredSiteCandidate[];
+  /** Active search provider id (CI: stub). */
+  provider: string;
 }
 
 /** TP-24 EmotionState read — field names match DATABASE_SCHEMA §8 / EmotionState. */

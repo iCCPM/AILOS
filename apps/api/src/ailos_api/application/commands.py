@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from ailos_domain.content import CrawlPolicy, SourceLayer
+from ailos_domain.content import CrawlPolicy, SiteSourceError, SourceLayer
 
 # Contract command_type literals (packages/contracts/src/commands.ts).
 KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
@@ -28,6 +28,8 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "RemoveSiteSource",
         "IngestContentPaste",
         "UpdateCrawlPolicy",
+        "DiscoverSiteSources",
+        "ConfirmDiscoveredSiteSource",
         "ApplyEmotionBehavior",
         "CommitEmotionProposal",
     }
@@ -50,6 +52,8 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
     "IngestContentPaste": frozenset({"command_type", "text"}),
     "UpdateCrawlPolicy": frozenset({"command_type"}),
+    "DiscoverSiteSources": frozenset({"command_type", "query"}),
+    "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
     "ApplyEmotionBehavior": frozenset(
         {"command_type", "student_id", "signals", "behavior_event_ids"}
     ),
@@ -65,6 +69,8 @@ _CONTENT_COMMANDS = frozenset(
         "RemoveSiteSource",
         "IngestContentPaste",
         "UpdateCrawlPolicy",
+        "DiscoverSiteSources",
+        "ConfirmDiscoveredSiteSource",
     }
 )
 _TUTOR_COMMANDS = frozenset(
@@ -285,6 +291,43 @@ def _dispatch_content(
             command_type=command_type,
             detail="crawl_policy_updated",
             payload=applied.to_dict(),
+        )
+
+    if command_type == "DiscoverSiteSources":
+        limit = int(payload.get("limit", 10))
+        hits = engine.discover_site_sources(str(payload["query"]), limit=limit)
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="discovered",
+            payload={
+                "candidates": [c.to_dict() for c in hits],
+                "provider": getattr(
+                    engine.discovery.provider, "provider_id", "unknown"
+                ),
+                "site_source_count": len(engine.list_site_sources()),
+            },
+        )
+
+    if command_type == "ConfirmDiscoveredSiteSource":
+        sid = UUID(str(payload["discovery_id"]))
+        try:
+            src = engine.confirm_discovered_site_source(
+                sid,
+                enabled=bool(payload.get("enabled", True)),
+                notes=(
+                    str(payload["notes"])
+                    if payload.get("notes") is not None
+                    else None
+                ),
+            )
+        except SiteSourceError as exc:
+            raise CommandRejected(str(exc)) from exc
+        return CommandResult(
+            status="ok",
+            command_type=command_type,
+            detail="site_source_confirmed",
+            payload=src.to_dict(),
         )
 
     raise CommandNotImplementedError(f"unhandled content command {command_type!r}")

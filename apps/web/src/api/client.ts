@@ -1,9 +1,12 @@
-/** Thin HTTP client for TP-19 companion / tutor + TP-24 emotion wiring. */
+/** Thin HTTP client for TP-19 companion / tutor + TP-24 emotion + TP-26 content. */
 
 import type {
   AilosCommand,
   CompanionChatQuery,
+  ContentProgressQuery,
+  ContentSourcesQuery,
   EmotionStateQuery,
+  SiteDiscoveryQuery,
 } from "@ailos/contracts";
 
 const API_BASE =
@@ -25,6 +28,26 @@ export async function queryEmotionState(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`emotion-state ${res.status}`);
   return res.json() as Promise<EmotionStateQuery>;
+}
+
+export async function queryContentSources() {
+  const res = await fetch(new URL("/queries/content-sources", API_BASE));
+  if (!res.ok) throw new Error(`content-sources ${res.status}`);
+  return res.json() as Promise<ContentSourcesQuery>;
+}
+
+export async function queryContentProgress(recentN = 20) {
+  const url = new URL("/queries/content-progress", API_BASE);
+  url.searchParams.set("recent_n", String(recentN));
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`content-progress ${res.status}`);
+  return res.json() as Promise<ContentProgressQuery>;
+}
+
+export async function querySiteDiscovery() {
+  const res = await fetch(new URL("/queries/site-discovery", API_BASE));
+  if (!res.ok) throw new Error(`site-discovery ${res.status}`);
+  return res.json() as Promise<SiteDiscoveryQuery>;
 }
 
 export async function postCommand(body: AilosCommand) {

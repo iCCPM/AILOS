@@ -891,3 +891,146 @@ body {
   cursor: pointer;
   margin-bottom: 0.45rem;
 }
+
+/* TP-26 Content 采集控制台 */
+.crawl-console h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+.crawl-kpi {
+  margin-bottom: 1rem;
+}
+
+.crawl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.crawl-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.crawl-form label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.crawl-form input {
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.crawl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.crawl-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.crawl-drafts {
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--line);
+}
+
+.crawl-drafts ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.crawl-drafts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.crawl-windows {
+  margin: 0.4rem 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.crawl-dist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem;
+}
+
+.crawl-dist h3,
+.crawl-console h3 {
+  margin: 0.4rem 0 0.55rem;
+  font-size: 1rem;
+}
+
+.crawl-dist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.crawl-dist li {
+  margin: 0.45rem 0;
+}
+
+.crawl-dist-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  margin-bottom: 0.2rem;
+}
+
+.crawl-dist-track {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgba(47, 111, 94, 0.12);
+  overflow: hidden;
+}
+
+.crawl-dist-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6ea894, var(--accent));
+  transition: width 0.35s ease;
+}
+
+.crawl-timeline {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.crawl-timeline li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}

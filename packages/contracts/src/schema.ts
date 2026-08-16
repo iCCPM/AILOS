@@ -242,6 +242,27 @@ export interface CrawlIdleWindow {
   label: string | null;
 }
 
+/** §4b crawl_fetch_log — per-URL crawl attempt (TP-21/26 progress timeline). */
+export interface CrawlFetchLog {
+  id: string;
+  site_source_id: string;
+  url: string;
+  started_at: string;
+  finished_at: string;
+  status: string;
+  detail: string | null;
+  content_item_id: string | null;
+}
+
+/** TP-26 discovery candidate — not in site_source registry until confirmed. */
+export interface DiscoveredSiteCandidate {
+  id: string;
+  name: string;
+  base_url: string;
+  snippet: string | null;
+  discovered_at: string;
+}
+
 /** §4 content_item (pipeline object; published projection is question). */
 export interface ContentItem {
   id: string;

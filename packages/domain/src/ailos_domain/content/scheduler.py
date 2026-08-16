@@ -1,10 +1,13 @@
-"""Idle-window crawl scheduler + fetch log (Amendment 003 / TP-21)."""
+"""Idle-window crawl scheduler + fetch log (Amendment 003 / TP-21/26)."""
 
 from __future__ import annotations
 
+import threading
+import time as time_mod
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from datetime import datetime, time
+from datetime import UTC, datetime, time
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -81,8 +84,11 @@ class CrawlScheduler:
     policy: CrawlPolicy = field(default_factory=default_crawl_policy)
     idle_windows: tuple[IdleWindow, ...] = field(default_factory=default_idle_windows)
     fetch_log: list[CrawlFetchLogEntry] = field(default_factory=list)
+    # When True (live httpx), sleep to honour interval; CI keeps False (deterministic).
+    live_throttle: bool = False
     # Simulated last-request clock for interval enforcement (deterministic).
     _last_request_at: datetime | None = None
+    _throttle_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def is_idle_now(self, now: datetime) -> bool:
         if now.tzinfo is None:
@@ -103,19 +109,71 @@ class CrawlScheduler:
     def set_idle_windows(self, windows: Sequence[IdleWindow]) -> None:
         self.idle_windows = tuple(windows)
 
-    def _respect_interval(self, now: datetime) -> None:
-        """Deterministic interval gate — no sleep; raises if too soon."""
+    def _respect_interval(self, now: datetime) -> datetime:
+        """Enforce crawl_policy.request_interval_seconds.
+
+        Live mode sleeps; CI/deterministic mode raises if the injected clock
+        has not advanced far enough (tests typically set interval=0).
+        """
         if not self.policy.enabled:
-            return
+            return now
         if self.policy.request_interval_seconds <= 0:
-            return
+            return now
         if self._last_request_at is None:
-            return
+            return now
         elapsed = (now - self._last_request_at).total_seconds()
-        if elapsed < self.policy.request_interval_seconds:
-            raise SchedulerIdleError(
-                f"crawl_policy interval not met: elapsed={elapsed}s "
-                f"< {self.policy.request_interval_seconds}s"
+        remaining = self.policy.request_interval_seconds - elapsed
+        if remaining <= 0:
+            return now
+        if self.live_throttle:
+            time_mod.sleep(remaining)
+            return datetime.now(UTC)
+        raise SchedulerIdleError(
+            f"crawl_policy interval not met: elapsed={elapsed}s "
+            f"< {self.policy.request_interval_seconds}s"
+        )
+
+    def _fetch_one(
+        self, *, src: SiteSource, url: str, now: datetime
+    ) -> tuple[FetchResult | None, CrawlFetchLogEntry]:
+        started = now
+        try:
+            with self._throttle_lock:
+                effective = self._respect_interval(now)
+                # Reserve slot before network I/O so concurrent workers honour interval.
+                self._last_request_at = (
+                    datetime.now(UTC) if self.live_throttle else effective
+                )
+            page = self.fetcher.fetch(url)
+            finished = datetime.now(UTC) if self.live_throttle else effective
+            entry = CrawlFetchLogEntry(
+                id=uuid4(),
+                site_source_id=src.id,
+                url=url,
+                started_at=started,
+                finished_at=finished,
+                status="ok",
+            )
+            return page, entry
+        except SchedulerIdleError as exc:
+            return None, CrawlFetchLogEntry(
+                id=uuid4(),
+                site_source_id=src.id,
+                url=url,
+                started_at=started,
+                finished_at=now,
+                status="skipped_policy",
+                detail=str(exc),
+            )
+        except Exception as exc:  # noqa: BLE001 — log and continue
+            return None, CrawlFetchLogEntry(
+                id=uuid4(),
+                site_source_id=src.id,
+                url=url,
+                started_at=started,
+                finished_at=now,
+                status="error",
+                detail=str(exc),
             )
 
     def run_once(
@@ -127,7 +185,8 @@ class CrawlScheduler:
         """Fetch candidate URLs for one (or all enabled) sources if idle.
 
         Returns raw FetchResults — caller feeds ContentPipeline.ingest_*.
-        Never opens real network sockets (fetcher is injectable).
+        Fetcher is injectable (StubFetcher in CI; httpx at runtime).
+        Honours crawl_policy.max_concurrent and request_interval_seconds.
         """
         self.assert_idle(now)
         if not self.policy.enabled:
@@ -140,51 +199,31 @@ class CrawlScheduler:
             sources = self.registry.list_enabled()
 
         results: list[FetchResult] = []
+        workers = max(1, self.policy.max_concurrent)
+
         for src in sources:
             urls = list(self.fetcher.list_candidate_urls(src.base_url))
             if self.policy.max_urls_per_run > 0:
                 urls = urls[: self.policy.max_urls_per_run]
-            # max_concurrent is an engineering cap; sequential in this MVP.
-            for url in urls:
-                started = now
-                try:
-                    self._respect_interval(now)
-                    page = self.fetcher.fetch(url)
-                    self._last_request_at = now
-                    results.append(page)
-                    self.fetch_log.append(
-                        CrawlFetchLogEntry(
-                            id=uuid4(),
-                            site_source_id=src.id,
-                            url=url,
-                            started_at=started,
-                            finished_at=now,
-                            status="ok",
-                        )
-                    )
-                except SchedulerIdleError as exc:
-                    self.fetch_log.append(
-                        CrawlFetchLogEntry(
-                            id=uuid4(),
-                            site_source_id=src.id,
-                            url=url,
-                            started_at=started,
-                            finished_at=now,
-                            status="skipped_policy",
-                            detail=str(exc),
-                        )
-                    )
-                    break
-                except Exception as exc:  # noqa: BLE001 — log and continue
-                    self.fetch_log.append(
-                        CrawlFetchLogEntry(
-                            id=uuid4(),
-                            site_source_id=src.id,
-                            url=url,
-                            started_at=started,
-                            finished_at=now,
-                            status="error",
-                            detail=str(exc),
-                        )
-                    )
+            if workers == 1 or not self.live_throttle:
+                for url in urls:
+                    page, entry = self._fetch_one(src=src, url=url, now=now)
+                    self.fetch_log.append(entry)
+                    if entry.status == "skipped_policy":
+                        break
+                    if page is not None:
+                        results.append(page)
+                continue
+
+            # Live concurrent path — semaphore via thread pool size.
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {
+                    pool.submit(self._fetch_one, src=src, url=url, now=now): url
+                    for url in urls
+                }
+                for fut in as_completed(futures):
+                    page, entry = fut.result()
+                    self.fetch_log.append(entry)
+                    if page is not None:
+                        results.append(page)
         return results

@@ -1,4 +1,4 @@
-"""Content Engine — unified ingestion pipeline + idle crawl (TP-21).
+"""Content Engine — unified ingestion pipeline + idle crawl (TP-21/26).
 
 Authority: docs/AILOS_CONTENT_ENGINE.md + Amendment 003.
 """
@@ -10,6 +10,12 @@ from ailos_domain.content.crawl_policy import (
     DEFAULT_REQUEST_INTERVAL_SECONDS,
     CrawlPolicy,
     default_crawl_policy,
+)
+from ailos_domain.content.discovery import (
+    DiscoveredSiteCandidate,
+    SiteDiscoveryBuffer,
+    SiteSearchProvider,
+    StubSiteSearchProvider,
 )
 from ailos_domain.content.errors import (
     ContentError,
@@ -49,6 +55,7 @@ from ailos_domain.content.pipeline import (
     TaggingInput,
 )
 from ailos_domain.content.ports import ContentFetcher, FetchResult, StubFetcher
+from ailos_domain.content.progress import build_content_progress
 from ailos_domain.content.qa import QualityReviewResult, review_content_item
 from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
 from ailos_domain.content.scheduler import (
@@ -83,6 +90,7 @@ __all__ = [
     "CrawlPolicy",
     "CrawlPolicyError",
     "CrawlScheduler",
+    "DiscoveredSiteCandidate",
     "DuplicateFingerprintError",
     "FetchResult",
     "IdleWindow",
@@ -95,12 +103,16 @@ __all__ = [
     "QuestionProjection",
     "SchedulerIdleError",
     "SelectionRejected",
+    "SiteDiscoveryBuffer",
+    "SiteSearchProvider",
     "SiteSource",
     "SiteSourceError",
     "SiteSourceRegistry",
     "SourceLayer",
     "StubFetcher",
+    "StubSiteSearchProvider",
     "TaggingInput",
+    "build_content_progress",
     "default_crawl_policy",
     "default_idle_windows",
     "load_recorded_fetcher",

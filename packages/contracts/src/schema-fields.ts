@@ -162,6 +162,27 @@ export const CRAWL_POLICY_FIELDS = [
   "enabled",
 ] as const;
 
+/** §4b crawl_fetch_log (TP-21/26) */
+export const CRAWL_FETCH_LOG_FIELDS = [
+  "id",
+  "site_source_id",
+  "url",
+  "started_at",
+  "finished_at",
+  "status",
+  "detail",
+  "content_item_id",
+] as const;
+
+/** TP-26 discovery candidate (not a schema table; buffer only). */
+export const DISCOVERED_SITE_CANDIDATE_FIELDS = [
+  "id",
+  "name",
+  "base_url",
+  "snippet",
+  "discovered_at",
+] as const;
+
 /** §4 content_item core columns (existing schema; do not redefine). */
 export const CONTENT_ITEM_FIELDS = [
   "id",

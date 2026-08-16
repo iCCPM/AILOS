@@ -2,7 +2,7 @@
 
 Wiring decision (TASK_PACKAGES TP-00B §接线裁决): first page-consuming write TP
 ships FastAPI routes + companion mock→API replacement.
-TP-21: Content sources API only (no dedicated web page).
+TP-21/26: Content sources + progress + discovery (采集控制台).
 TP-24: EmotionState query + behavior/hybrid commands (Twin / map anxiety).
 """
 
@@ -52,6 +52,17 @@ def create_app() -> FastAPI:
             "crawl_policy": engine.policy.to_dict(),
             "idle_windows": [w.to_dict() for w in engine.idle_windows],
         }
+
+    @app.get("/queries/content-progress")
+    def content_progress(recent_n: int = 20) -> dict[str, Any]:
+        """ContentProgressQuery — aggregates content_item + crawl_fetch_log."""
+        engine = get_content_engine()
+        return engine.content_progress(recent_n=max(0, recent_n))
+
+    @app.get("/queries/site-discovery")
+    def site_discovery() -> dict[str, Any]:
+        """SiteDiscoveryQuery — discovery buffer only (not site_source)."""
+        return get_content_engine().site_discovery_query()
 
     @app.get("/queries/emotion-state")
     def emotion_state(student_id: str | None = None) -> dict[str, Any]:
