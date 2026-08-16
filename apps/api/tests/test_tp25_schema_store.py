@@ -87,7 +87,12 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
 
     first = apply_migrations(dsn)
     second = apply_migrations(dsn)
-    assert first == ["0001_initial_schema", "0002_app_settings", "0003_crawl_trigger_source"]
+    assert first == [
+        "0001_initial_schema",
+        "0002_app_settings",
+        "0003_crawl_trigger_source",
+        "0004_model_profiles",
+    ]
     assert second == []
 
     with psycopg.connect(dsn) as c:
@@ -101,6 +106,7 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
         "0001_initial_schema",
         "0002_app_settings",
         "0003_crawl_trigger_source",
+        "0004_model_profiles",
     ]
 
 def test_schema_has_no_mastery_percent_column(pg_store: PostgresEventStore) -> None:

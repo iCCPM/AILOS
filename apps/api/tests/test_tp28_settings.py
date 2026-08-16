@@ -31,6 +31,8 @@ def test_app_settings_query_shape() -> None:
     assert res.status_code == 200
     body = res.json()
     assert "model_routes" in body
+    assert "model_profiles" in body
+    assert any(p["profile_id"] == "profile-stub-default" for p in body["model_profiles"])
     assert "crawl_policy" in body
     assert "idle_windows" in body
     assert body["fetcher_mode"] in {"stub", "httpx"}

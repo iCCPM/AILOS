@@ -1,4 +1,4 @@
-"""Settings runtime — AppSettingsQuery + config mutation (TP-28).
+"""Settings runtime — AppSettingsQuery + config mutation (TP-28/32).
 
 Config is infrastructure: no domain events, no Evidence.
 """
@@ -14,6 +14,7 @@ from ailos_domain.ai import (
     CapabilityAwareStubRouter,
     ConfigurableModelRouter,
     ModelRouteStore,
+    ProfileInUseError,
 )
 from ailos_domain.ai.registry import AICapability
 from ailos_domain.content import CrawlPolicy, IdleWindow
@@ -34,9 +35,11 @@ from ailos_api.content_runtime import (
     reset_content_engine,
 )
 from ailos_api.settings_persist import (
+    delete_model_profile,
     load_model_routes_into,
     persist_crawl_policy,
     persist_idle_windows,
+    persist_model_profile,
     persist_model_route,
     persist_planning_policy,
     persist_student_profile,
@@ -44,6 +47,22 @@ from ailos_api.settings_persist import (
 
 _KP_FORMULA = "ALG-QUAD-L4-formula"
 _DEFAULT_TIME_POLICY = "settings-weekly-budget"
+
+
+def resolve_ai_force_stub() -> bool:
+    """CI / pytest only — never force-stub merely because default provider is stub.
+
+    Runtime: ``route.provider == openai_compatible`` dials the real endpoint.
+    Explicit ``AILOS_AI_FORCE_STUB=1`` keeps a global offline switch for ops.
+    """
+    flag = os.environ.get("AILOS_AI_FORCE_STUB", "").strip().lower()
+    if flag in {"1", "true", "yes"}:
+        return True
+    if os.environ.get("CI"):
+        return True
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return True
+    return False
 
 
 class SettingsRuntime:
@@ -73,10 +92,7 @@ class SettingsRuntime:
                 },
             }
         )
-        force_stub = os.environ.get("AILOS_AI_PROVIDER", "stub").strip().lower() in {
-            "",
-            "stub",
-        } or bool(os.environ.get("CI")) or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+        force_stub = resolve_ai_force_stub()
         self.router = ConfigurableModelRouter(
             store=self.route_store,
             stub=stub,
@@ -112,6 +128,7 @@ class SettingsRuntime:
                 budget_min = sum(r.duration_minutes for r in student.time_profiles[0].weekly_rules)
         fetcher = self._fetcher_override or fetcher_mode()
         return {
+            "model_profiles": self.route_store.list_profiles_public(),
             "model_routes": self.route_store.list_public(),
             "crawl_policy": engine.policy.to_dict(),
             "idle_windows": [w.to_dict() for w in engine.idle_windows],
@@ -124,12 +141,68 @@ class SettingsRuntime:
             "planning_policy": get_planning_policy().to_dict(),
         }
 
+    def upsert_model_profile(self, payload: dict[str, Any]) -> dict[str, Any]:
+        raw_key = payload.get("api_key")
+        secret = str(raw_key) if raw_key is not None and str(raw_key).strip() else None
+        pid = payload.get("profile_id")
+        entry = self.route_store.upsert_profile(
+            profile_id=str(pid) if pid is not None and str(pid).strip() else None,
+            display_name=str(payload["display_name"]),
+            provider=str(payload["provider"]),
+            model_id=str(payload["model_id"]),
+            endpoint=(
+                str(payload["endpoint"])
+                if payload.get("endpoint") is not None
+                else None
+            ),
+            api_key=secret,
+        )
+        persist_model_profile(entry, secret=secret)
+        return entry.to_public_dict(
+            api_key_masked=self.route_store.keys.masked(entry.api_key_ref)
+        )
+
+    def delete_model_profile(self, payload: dict[str, Any]) -> dict[str, Any]:
+        profile_id = str(payload["profile_id"])
+        try:
+            self.route_store.delete_profile(profile_id)
+        except ProfileInUseError as exc:
+            raise ValueError(str(exc)) from exc
+        delete_model_profile(profile_id)
+        return {"profile_id": profile_id, "deleted": True}
+
     def update_model_route(self, payload: dict[str, Any]) -> dict[str, Any]:
         capability = payload.get("capability")
         if capability is not None and str(capability).strip() == "":
             capability = None
         elif capability is not None:
             capability = str(capability)
+
+        # TP-32 path: bind profile_ref only (no per-route key writes).
+        if "profile_ref" in payload and payload.get("profile_ref") is not None:
+            profile_ref = str(payload["profile_ref"])
+            try:
+                entry = self.route_store.upsert_route(
+                    role=str(payload["role"]),
+                    capability=capability,
+                    profile_ref=profile_ref,
+                )
+            except KeyError as exc:
+                raise ValueError(str(exc)) from exc
+            profile = self.route_store.get_profile(profile_ref)
+            assert profile is not None
+            persist_model_route(entry, profile=profile)
+            return entry.to_public_dict(
+                profile=profile,
+                api_key_masked=self.route_store.keys.masked(profile.api_key_ref),
+            )
+
+        if "provider" not in payload or "model_id" not in payload:
+            raise ValueError(
+                "UpdateModelRoute requires profile_ref (or legacy provider+model_id)"
+            )
+
+        # Legacy compat (tests / old clients): provider+model_id → ensure profile.
         raw_key = payload.get("api_key")
         secret = str(raw_key) if raw_key is not None and str(raw_key).strip() else None
         entry = self.route_store.upsert(
@@ -149,9 +222,13 @@ class SettingsRuntime:
                 else None
             ),
         )
-        persist_model_route(entry, secret=secret)
+        profile = self.route_store.get_profile(entry.profile_ref)
+        assert profile is not None
+        persist_model_profile(profile, secret=secret)
+        persist_model_route(entry, profile=profile)
         return entry.to_public_dict(
-            api_key_masked=self.route_store.keys.masked(entry.api_key_ref)
+            profile=profile,
+            api_key_masked=self.route_store.keys.masked(profile.api_key_ref),
         )
 
     def test_model_route(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -162,6 +239,11 @@ class SettingsRuntime:
             capability = str(capability)
         return self.router.test_connection(
             role=str(payload["role"]), capability=capability
+        )
+
+    def test_model_profile(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self.router.test_profile_connection(
+            profile_id=str(payload["profile_id"])
         )
 
     def update_planning_policy(self, payload: dict[str, Any]) -> dict[str, Any]:

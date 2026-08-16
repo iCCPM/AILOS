@@ -11,11 +11,13 @@ from fastapi.testclient import TestClient
 from ailos_api.http_app import create_app
 from ailos_api.settings_persist import (
     load_model_routes_into,
+    persist_model_profile,
     persist_model_route,
 )
 from ailos_api.settings_runtime import reset_settings_runtime
 from ailos_api.tutor_runtime import reset_tutor_runtime
 from ailos_domain.ai.model_routes import (
+    ModelProfileEntry,
     ModelRouteEntry,
     ModelRouteStore,
     default_model_routes,
@@ -45,15 +47,21 @@ def test_hydrate_overlays_db_row_without_clearing_seeds() -> None:
     from ailos_api.db import apply_migrations
 
     apply_migrations(dsn)
-    custom = ModelRouteEntry(
-        role="Companion",
-        capability=None,
+    custom_profile = ModelProfileEntry(
+        profile_id="profile-overlay-custom",
+        display_name="Overlay Custom",
         provider="stub",
         model_id="overlay-custom-v1",
         endpoint=None,
         api_key_ref=None,
     )
-    persist_model_route(custom, secret=None)
+    persist_model_profile(custom_profile, secret=None)
+    custom = ModelRouteEntry(
+        role="Companion",
+        capability=None,
+        profile_ref=custom_profile.profile_id,
+    )
+    persist_model_route(custom, profile=custom_profile)
 
     store = ModelRouteStore()
     seed_count = len(default_model_routes())
@@ -64,10 +72,10 @@ def test_hydrate_overlays_db_row_without_clearing_seeds() -> None:
     # All seed route_keys still present (custom overlays Companion dialogue).
     for seed in default_model_routes():
         assert seed.route_key() in store.routes
-    companion = store.resolve("Companion", None)
+    companion = store.resolve_profile("Companion", None)
     assert companion.model_id == "overlay-custom-v1"
     # Unrelated seed role untouched.
-    teacher = store.resolve("Teacher", None)
+    teacher = store.resolve_profile("Teacher", None)
     assert teacher.model_id == "stub-model:v1"
 
 

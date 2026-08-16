@@ -83,18 +83,36 @@ export interface UpdateCrawlPolicyCommand {
   fetcher_mode?: "stub" | "httpx";
 }
 
-/** TP-28 — role × capability → provider/model/endpoint/key_ref (infra, not Evidence). */
+/**
+ * TP-32 — role × capability → profile_ref (infra, not Evidence).
+ * Endpoint / key live on ModelProfile; routes only select a profile.
+ */
 export interface UpdateModelRouteCommand {
   command_type: "UpdateModelRoute";
   role: string;
   /** Null/omit = dialogue-only route key. */
   capability?: string | null;
+  /** References ModelProfile.profile_id. */
+  profile_ref: string;
+}
+
+/** TP-32 — create/update a reusable LLM profile (key stored via api_key_ref). */
+export interface UpsertModelProfileCommand {
+  command_type: "UpsertModelProfile";
+  /** Omit / null = create with generated id. */
+  profile_id?: string | null;
+  display_name: string;
   provider: string;
   model_id: string;
   endpoint?: string | null;
-  /** Raw API key (stored locally); never echoed verbatim / never in events. */
+  /** Raw API key; empty/omit keeps existing secret. Never echoed / never in events. */
   api_key?: string | null;
-  api_key_ref?: string | null;
+}
+
+/** TP-32 — delete profile; refused when any route still references it. */
+export interface DeleteModelProfileCommand {
+  command_type: "DeleteModelProfile";
+  profile_id: string;
 }
 
 /** TP-28 — student_profile enablement (Amendment 002 A1); optional time budget. */
@@ -116,7 +134,16 @@ export interface UpdatePlanningPolicyCommand {
   homework_due_hours?: number;
 }
 
-/** TP-28/31 — connection test for a model route (stub mode in CI; live when configured). */
+/**
+ * TP-32 — connection test for a model profile (stub mode in CI; live when configured).
+ * Replaces route-scoped TestModelRoute for the settings UX.
+ */
+export interface TestModelProfileCommand {
+  command_type: "TestModelProfile";
+  profile_id: string;
+}
+
+/** @deprecated TP-32 — prefer TestModelProfile; kept for route→profile resolution. */
 export interface TestModelRouteCommand {
   command_type: "TestModelRoute";
   role: string;
@@ -215,8 +242,11 @@ export type AilosCommand =
   | IngestContentPasteCommand
   | UpdateCrawlPolicyCommand
   | UpdateModelRouteCommand
+  | UpsertModelProfileCommand
+  | DeleteModelProfileCommand
   | UpdateStudentProfileCommand
   | UpdatePlanningPolicyCommand
+  | TestModelProfileCommand
   | TestModelRouteCommand
   | DiscoverSiteSourcesCommand
   | ConfirmDiscoveredSiteSourceCommand

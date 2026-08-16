@@ -16,6 +16,7 @@ import type {
   MasteryCompetency,
   MasteryState,
   Mistake,
+  ModelProfile,
   ModelRoute,
   NextActionDecision,
   PlanningPolicy,
@@ -153,10 +154,11 @@ export interface SchoolContextQuery {
 }
 
 /**
- * TP-28 Settings Center — AI routes / crawl / student profile / planning.
+ * TP-28/32 Settings Center — profiles / AI routes / crawl / student / planning.
  * Config is infrastructure (no domain events / no Evidence).
  */
 export interface AppSettingsQuery {
+  model_profiles: ModelProfile[];
   model_routes: ModelRoute[];
   crawl_policy: CrawlPolicy;
   idle_windows: CrawlIdleWindow[];

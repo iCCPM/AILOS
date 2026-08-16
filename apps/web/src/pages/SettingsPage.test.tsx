@@ -1,4 +1,4 @@
-/** TP-28 settings center — sole crawl_policy editor; TP-31 route grouping. */
+/** TP-28/31/32 settings center — left nav, profiles, nearby feedback. */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
-describe("TP-28 settings center", () => {
+describe("TP-28/32 settings center", () => {
   it("App routes SettingsPage (not placeholder)", () => {
     const app = readFileSync(join(webRoot, "src/App.tsx"), "utf8");
     expect(app).toContain("SettingsPage");
@@ -22,34 +22,51 @@ describe("TP-28 settings center", () => {
     expect(consoleSrc).toContain("前往设置中心编辑");
     expect(consoleSrc).toContain('to="/settings"');
     expect(consoleSrc).toContain("只读");
-    // Must not post UpdateCrawlPolicy from console.
     expect(consoleSrc).not.toMatch(/UpdateCrawlPolicy/);
   });
 
-  it("SettingsPage edits four zones including planning + connection test", () => {
+  it("TP-32 left nav lists five sections", () => {
     const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
-    expect(page).toContain("AI 模型路由");
-    expect(page).toContain("采集策略");
-    expect(page).toContain("学生档案");
-    expect(page).toContain("规划策略");
+    expect(page).toContain("settings-nav");
+    expect(page).toContain("settings-layout");
+    expect(page).toContain('"大模型"');
+    expect(page).toContain('"AI 路由"');
+    expect(page).toContain('"采集策略"');
+    expect(page).toContain('"学生档案"');
+    expect(page).toContain('"规划策略"');
+  });
+
+  it("TP-32 大模型 panel upserts profiles + TestModelProfile", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("UpsertModelProfile");
+    expect(page).toContain("DeleteModelProfile");
+    expect(page).toContain("TestModelProfile");
+    expect(page).toContain("保存档案");
     expect(page).toContain("连接测试");
-    expect(page).toContain("UpdateCrawlPolicy");
-    expect(page).toContain("UpdateModelRoute");
-    expect(page).toContain("UpdateStudentProfile");
-    expect(page).toContain("UpdatePlanningPolicy");
-    expect(page).toContain("TestModelRoute");
   });
 
-  it("TP-31 groups routes by role and allows adding capability routes", () => {
+  it("TP-32 AI 路由 binds profile_ref via dropdown", () => {
     const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
-    expect(page).toContain("groupRoutesByRole");
+    expect(page).toContain("UpdateModelRoute");
+    expect(page).toContain("profile_ref");
+    expect(page).toContain("选择档案");
+    expect(page).toContain("model_profiles.map");
     expect(page).toContain("新增能力域路由");
-    expect(page).toContain("openai_compatible");
+    expect(page).toContain("groupRoutesByRole");
     expect(page).toContain("CAPABILITY_DOMAINS");
-    expect(page).toContain("能力域 ·");
   });
 
-  it("TP-31 route list shows Chinese role/capability labels from labels.ts", () => {
+  it("TP-32 feedback is nearby (settings-feedback), not page-top status", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("settings-feedback");
+    expect(page).toContain("Feedback near=");
+    expect(page).toContain("profile-test");
+    expect(page).toContain("profile-save");
+    // Must not park a global top-of-page status banner.
+    expect(page).not.toMatch(/\{status \? <p className="muted">\{status\}<\/p> : null\}/);
+  });
+
+  it("TP-31/32 route list shows Chinese role/capability labels from labels.ts", () => {
     const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
     const labels = readFileSync(join(webRoot, "src/labels.ts"), "utf8");
     expect(labels).toContain('Teacher: "讲解"');
@@ -60,8 +77,14 @@ describe("TP-28 settings center", () => {
     expect(page).toContain("aiRoleLabel");
     expect(page).toContain("aiCapabilityLabel");
     expect(page).toContain('from "../labels"');
-    // Display layer only — English enums remain for storage/commands.
     expect(page).toContain('"Teacher"');
     expect(page).toContain('"OCR Analysis"');
+  });
+
+  it("connection test does not market stub mode as live success", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("未真实拨测");
+    expect(page).toContain("成功（真实拨测）");
+    expect(page).toContain("openai_compatible");
   });
 });

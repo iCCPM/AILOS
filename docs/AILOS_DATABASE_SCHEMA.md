@@ -162,7 +162,7 @@
 
 ---
 
-## 4c. App Settings（TP-28 — 基础设施配置，非领域状态）
+## 4c. App Settings（TP-28/32 — 基础设施配置，非领域状态）
 
 配置变更**不写**领域事件、**不进** Evidence。API key 仅本地表存储；Query 回显脱敏（前后各 4 位）；禁止写入日志 / 审计哈希原文。
 
@@ -172,16 +172,26 @@
 | secret_value | text | 是 | 本地密钥；禁止日志/事件 |
 | created_at | timestamptz | 是 |
 
-| model_route | 类型 | 必填 | 默认 |
+| model_profile | 类型 | 必填 | 默认 |
 |---|---|---|---|
-| role | text | 是 | 与 AIRole 对齐 |
-| capability | text | 是 | 空串 = dialogue |
+| profile_id | text PK | 是 | |
+| display_name | text | 是 | |
 | provider | text | 是 | stub |
 | model_id | text | 是 | stub-model:v1 |
 | endpoint | text | 否 | |
 | api_key_ref | text FK | 否 | → api_key_store |
 
-复合主键：`(role, capability)`。
+| model_route | 类型 | 必填 | 默认 |
+|---|---|---|---|
+| role | text | 是 | 与 AIRole 对齐 |
+| capability | text | 是 | 空串 = dialogue |
+| provider | text | 是 | stub（自档案反规范化） |
+| model_id | text | 是 | stub-model:v1（自档案反规范化） |
+| endpoint | text | 否 | 自档案反规范化 |
+| api_key_ref | text FK | 否 | → api_key_store（自档案） |
+| profile_ref | text FK | 否 | → model_profile（权威绑定） |
+
+复合主键：`(role, capability)`。路由解析经 `profile_ref` 取 endpoint/model/key；保存档案时复用既有 `api_key_ref` 覆盖写，禁止孤儿 key。
 
 | planning_policy | 类型 | 必填 | 默认 |
 |---|---|---|---|

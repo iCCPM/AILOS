@@ -1,24 +1,40 @@
 /**
- * TP-28 / TP-31 Settings Center — sole editor for crawl_policy / AI routes /
- * student_profile / planning windows. Console remains read-only.
+ * TP-28 / TP-31 / TP-32 Settings Center — left-nav layout.
  *
- * TP-31: routes grouped by role with capability labels; add capability-domain
- * route for the same role via upsert.
+ * Panels: 大模型 / AI 路由 / 采集策略 / 学生档案 / 规划策略.
+ * Feedback is shown next to the triggering control (never page-top only).
  */
 
 import { useEffect, useMemo, useState } from "react";
 import type {
   AppSettingsQuery,
+  ModelProfile,
   ModelRoute,
   UpdateCrawlPolicyCommand,
   UpdateModelRouteCommand,
   UpdatePlanningPolicyCommand,
   UpdateStudentProfileCommand,
+  UpsertModelProfileCommand,
 } from "@ailos/contracts";
 import { postCommand, queryAppSettings } from "../api/client";
 import { aiCapabilityLabel, aiRoleLabel } from "../labels";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
+
+type SettingsSection =
+  | "profiles"
+  | "routes"
+  | "crawl"
+  | "student"
+  | "planning";
+
+const NAV_ITEMS: { id: SettingsSection; label: string }[] = [
+  { id: "profiles", label: "大模型" },
+  { id: "routes", label: "AI 路由" },
+  { id: "crawl", label: "采集策略" },
+  { id: "student", label: "学生档案" },
+  { id: "planning", label: "规划策略" },
+];
 
 /** Constitution personas — display order (AI_ARCHITECTURE §2). */
 const ROLE_ORDER = [
@@ -66,18 +82,54 @@ function groupRoutesByRole(routes: ModelRoute[]) {
   }));
 }
 
+function formatProbeStatus(payload: {
+  ok?: boolean;
+  mode?: string;
+  detail?: string;
+  error_category?: string;
+  http_status?: number;
+  latency_ms?: number;
+} | undefined, fallback: string): string {
+  const mode = payload?.mode;
+  const ok = payload?.ok;
+  if (mode === "stub") {
+    return (
+      `连接测试：未真实拨测（当前为 stub 模式）· ${String(payload?.detail ?? fallback)}。` +
+      `要将真实大模型生效，请在「大模型」页把 provider 设为 openai_compatible 并填写 endpoint / api_key。`
+    );
+  }
+  const parts = [
+    ok === false ? "失败" : "成功（真实拨测）",
+    mode ? `mode=${mode}` : null,
+    payload?.error_category ? `category=${payload.error_category}` : null,
+    payload?.http_status != null ? `HTTP ${payload.http_status}` : null,
+    payload?.latency_ms != null ? `${payload.latency_ms}ms` : null,
+    String(payload?.detail ?? fallback),
+  ].filter(Boolean);
+  return `连接测试：${parts.join(" · ")}`;
+}
+
+type NearbyFeedback = { key: string; text: string; error?: boolean };
+
 export function SettingsPage() {
+  const [section, setSection] = useState<SettingsSection>("profiles");
   const [data, setData] = useState<AppSettingsQuery | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
-  const [selectedRoute, setSelectedRoute] = useState<ModelRoute | null>(null);
-  const [addCapability, setAddCapability] = useState<string>(CAPABILITY_DOMAINS[0]);
-  const [routeDraft, setRouteDraft] = useState({
+  const [feedback, setFeedback] = useState<NearbyFeedback | null>(null);
+
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [profileDraft, setProfileDraft] = useState({
+    display_name: "",
     provider: "stub",
     model_id: "stub-model:v1",
     endpoint: "",
     api_key: "",
   });
+
+  const [routeChoices, setRouteChoices] = useState<Record<string, string>>({});
+  const [addCapability, setAddCapability] = useState<string>(CAPABILITY_DOMAINS[0]);
+  const [addRole, setAddRole] = useState<string>(ROLE_ORDER[0]);
+
   const [crawlDraft, setCrawlDraft] = useState({
     max_concurrent: 1,
     request_interval_seconds: 5,
@@ -88,7 +140,7 @@ export function SettingsPage() {
     idle_label: "night_idle",
     fetcher_mode: "stub" as "stub" | "httpx",
   });
-  const [profileDraft, setProfileDraft] = useState({
+  const [studentDraft, setStudentDraft] = useState({
     enabled_subjects: "Mathematics",
     target_exam: "shenzhen_zhongkao",
     stage: "junior_7_9",
@@ -105,37 +157,54 @@ export function SettingsPage() {
     [data],
   );
 
+  const selectedProfile: ModelProfile | null = useMemo(() => {
+    if (!data || !selectedProfileId) return null;
+    return data.model_profiles.find((p) => p.profile_id === selectedProfileId) ?? null;
+  }, [data, selectedProfileId]);
+
   const missingCapabilities = useMemo(() => {
-    if (!selectedRoute || !data) return [...CAPABILITY_DOMAINS];
+    if (!data) return [...CAPABILITY_DOMAINS];
     const existing = new Set(
       data.model_routes
-        .filter((r) => r.role === selectedRoute.role && r.capability)
+        .filter((r) => r.role === addRole && r.capability)
         .map((r) => r.capability as string),
     );
     return CAPABILITY_DOMAINS.filter((c) => !existing.has(c));
-  }, [data, selectedRoute]);
+  }, [data, addRole]);
 
-  async function reload(preferKey?: string) {
+  function note(key: string, text: string, isError = false) {
+    setFeedback({ key, text, error: isError });
+  }
+
+  async function reload(preferProfileId?: string) {
     const q = await queryAppSettings(STUDENT_A);
     setData(q);
+    const choices: Record<string, string> = {};
+    for (const r of q.model_routes) {
+      choices[routeKey(r)] = r.profile_ref ?? "";
+    }
+    setRouteChoices(choices);
+
     const preferred =
-      (preferKey
-        ? q.model_routes.find((r) => routeKey(r) === preferKey)
+      (preferProfileId
+        ? q.model_profiles.find((p) => p.profile_id === preferProfileId)
         : null) ??
-      (selectedRoute
-        ? q.model_routes.find((r) => routeKey(r) === routeKey(selectedRoute))
+      (selectedProfileId
+        ? q.model_profiles.find((p) => p.profile_id === selectedProfileId)
         : null) ??
-      q.model_routes[0] ??
+      q.model_profiles[0] ??
       null;
-    setSelectedRoute(preferred);
+    setSelectedProfileId(preferred?.profile_id ?? null);
     if (preferred) {
-      setRouteDraft({
+      setProfileDraft({
+        display_name: preferred.display_name,
         provider: preferred.provider,
         model_id: preferred.model_id,
         endpoint: preferred.endpoint ?? "",
         api_key: "",
       });
     }
+
     const idle = q.idle_windows[0];
     setCrawlDraft({
       max_concurrent: q.crawl_policy.max_concurrent,
@@ -147,14 +216,12 @@ export function SettingsPage() {
       idle_label: idle?.label ?? "night_idle",
       fetcher_mode: q.fetcher_mode,
     });
-    setProfileDraft({
+    setStudentDraft({
       enabled_subjects: q.student_profile.enabled_subjects.join(", "),
       target_exam: q.student_profile.target_exam,
       stage: q.student_profile.stage,
       content_packs_enabled: q.student_profile.content_packs_enabled.join(", "),
-      weekly_budget_minutes: String(
-        q.time_budget.weekly_budget_minutes ?? 600,
-      ),
+      weekly_budget_minutes: String(q.time_budget.weekly_budget_minutes ?? 600),
     });
     setPlanningDraft({
       exam_priority_hours: String(q.planning_policy.exam_priority_hours),
@@ -167,60 +234,56 @@ export function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, []);
 
-  function pickRoute(route: ModelRoute) {
-    setSelectedRoute(route);
-    setRouteDraft({
-      provider: route.provider,
-      model_id: route.model_id,
-      endpoint: route.endpoint ?? "",
+  function pickProfile(profile: ModelProfile) {
+    setSelectedProfileId(profile.profile_id);
+    setProfileDraft({
+      display_name: profile.display_name,
+      provider: profile.provider,
+      model_id: profile.model_id,
+      endpoint: profile.endpoint ?? "",
       api_key: "",
     });
   }
 
-  async function saveRoute() {
-    if (!selectedRoute) return;
-    setStatus(null);
-    const body: UpdateModelRouteCommand = {
-      command_type: "UpdateModelRoute",
-      role: selectedRoute.role,
-      capability: selectedRoute.capability,
-      provider: routeDraft.provider,
-      model_id: routeDraft.model_id,
-      endpoint: routeDraft.endpoint || null,
-      api_key: routeDraft.api_key || null,
-    };
-    await postCommand(body);
-    setStatus("模型路由已保存（下一次 AI 调用生效）");
-    await reload(routeKey(selectedRoute));
+  function startNewProfile() {
+    setSelectedProfileId(null);
+    setProfileDraft({
+      display_name: "新模型",
+      provider: "openai_compatible",
+      model_id: "deepseek-chat",
+      endpoint: "https://api.deepseek.com",
+      api_key: "",
+    });
   }
 
-  async function addCapabilityRoute() {
-    if (!selectedRoute || !addCapability) return;
-    setStatus(null);
-    const body: UpdateModelRouteCommand = {
-      command_type: "UpdateModelRoute",
-      role: selectedRoute.role,
-      capability: addCapability,
-      provider: "stub",
-      model_id: "stub-model:v1",
-      endpoint: null,
-      api_key: null,
+  async function saveProfile() {
+    const body: UpsertModelProfileCommand = {
+      command_type: "UpsertModelProfile",
+      profile_id: selectedProfileId,
+      display_name: profileDraft.display_name,
+      provider: profileDraft.provider,
+      model_id: profileDraft.model_id,
+      endpoint: profileDraft.endpoint || null,
+      api_key: profileDraft.api_key || null,
     };
-    await postCommand(body);
-    const key = `${selectedRoute.role}|${addCapability}`;
-    setStatus(
-      `已为 ${aiRoleLabel(selectedRoute.role)} 新增能力域路由：${aiCapabilityLabel(addCapability)}`,
-    );
-    await reload(key);
+    const res = await postCommand(body);
+    if (res.status === "error") {
+      note("profile-save", `保存失败：${res.detail}`, true);
+      return;
+    }
+    const pid = (res.payload as { profile_id?: string } | undefined)?.profile_id;
+    note("profile-save", "档案已保存（下一次 AI 调用生效）");
+    await reload(pid);
   }
 
-  async function testRoute() {
-    if (!selectedRoute) return;
-    setStatus(null);
+  async function testProfile() {
+    if (!selectedProfileId) {
+      note("profile-test", "请先保存档案再测试", true);
+      return;
+    }
     const res = await postCommand({
-      command_type: "TestModelRoute",
-      role: selectedRoute.role,
-      capability: selectedRoute.capability,
+      command_type: "TestModelProfile",
+      profile_id: selectedProfileId,
     });
     const payload = res.payload as
       | {
@@ -232,20 +295,74 @@ export function SettingsPage() {
           latency_ms?: number;
         }
       | undefined;
-    const ok = payload?.ok;
-    const parts = [
-      ok === false ? "失败" : "成功",
-      payload?.mode ? `mode=${payload.mode}` : null,
-      payload?.error_category ? `category=${payload.error_category}` : null,
-      payload?.http_status != null ? `HTTP ${payload.http_status}` : null,
-      payload?.latency_ms != null ? `${payload.latency_ms}ms` : null,
-      String(payload?.detail ?? res.detail),
-    ].filter(Boolean);
-    setStatus(`连接测试：${parts.join(" · ")}`);
+    note("profile-test", formatProbeStatus(payload, res.detail));
+  }
+
+  async function deleteProfile() {
+    if (!selectedProfileId) return;
+    const res = await postCommand({
+      command_type: "DeleteModelProfile",
+      profile_id: selectedProfileId,
+    });
+    if (res.status === "error") {
+      note("profile-delete", `删除失败：${res.detail}`, true);
+      return;
+    }
+    note("profile-delete", "档案已删除");
+    setSelectedProfileId(null);
+    await reload();
+  }
+
+  async function saveRoute(route: ModelRoute) {
+    const key = routeKey(route);
+    const profile_ref = routeChoices[key];
+    if (!profile_ref) {
+      note(`route-${key}`, "请选择档案", true);
+      return;
+    }
+    const body: UpdateModelRouteCommand = {
+      command_type: "UpdateModelRoute",
+      role: route.role,
+      capability: route.capability,
+      profile_ref,
+    };
+    const res = await postCommand(body);
+    if (res.status === "error") {
+      note(`route-${key}`, `保存失败：${res.detail}`, true);
+      return;
+    }
+    note(`route-${key}`, "路由已保存（下一次 AI 调用走所选档案）");
+    await reload();
+  }
+
+  async function addCapabilityRoute() {
+    if (!addCapability || !data) return;
+    const defaultProfile =
+      data.model_profiles.find((p) => p.profile_id === "profile-stub-default") ??
+      data.model_profiles[0];
+    if (!defaultProfile) {
+      note("route-add", "请先在「大模型」页创建档案", true);
+      return;
+    }
+    const body: UpdateModelRouteCommand = {
+      command_type: "UpdateModelRoute",
+      role: addRole,
+      capability: addCapability,
+      profile_ref: defaultProfile.profile_id,
+    };
+    const res = await postCommand(body);
+    if (res.status === "error") {
+      note("route-add", `新增失败：${res.detail}`, true);
+      return;
+    }
+    note(
+      "route-add",
+      `已为 ${aiRoleLabel(addRole)} 新增能力域：${aiCapabilityLabel(addCapability)}`,
+    );
+    await reload();
   }
 
   async function saveCrawl() {
-    setStatus(null);
     const body: UpdateCrawlPolicyCommand = {
       command_type: "UpdateCrawlPolicy",
       max_concurrent: Number(crawlDraft.max_concurrent),
@@ -262,42 +379,49 @@ export function SettingsPage() {
       fetcher_mode: crawlDraft.fetcher_mode,
     };
     await postCommand(body);
-    setStatus("采集策略已保存（设置中心为唯一编辑入口）");
+    note("crawl-save", "采集策略已保存（设置中心为唯一编辑入口）");
     await reload();
   }
 
-  async function saveProfile() {
-    setStatus(null);
+  async function saveStudent() {
     const body: UpdateStudentProfileCommand = {
       command_type: "UpdateStudentProfile",
       student_id: STUDENT_A,
-      enabled_subjects: profileDraft.enabled_subjects
+      enabled_subjects: studentDraft.enabled_subjects
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
-      target_exam: profileDraft.target_exam,
-      stage: profileDraft.stage,
-      content_packs_enabled: profileDraft.content_packs_enabled
+      target_exam: studentDraft.target_exam,
+      stage: studentDraft.stage,
+      content_packs_enabled: studentDraft.content_packs_enabled
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
-      weekly_budget_minutes: Number(profileDraft.weekly_budget_minutes),
+      weekly_budget_minutes: Number(studentDraft.weekly_budget_minutes),
     };
     await postCommand(body);
-    setStatus("学生档案已更新（启用配置仅经 student_profile）");
+    note("student-save", "学生档案已更新（启用配置仅经 student_profile）");
     await reload();
   }
 
   async function savePlanning() {
-    setStatus(null);
     const body: UpdatePlanningPolicyCommand = {
       command_type: "UpdatePlanningPolicy",
       exam_priority_hours: Number(planningDraft.exam_priority_hours),
       homework_due_hours: Number(planningDraft.homework_due_hours),
     };
     await postCommand(body);
-    setStatus("规划策略已保存（下一次 Planning 生效）");
+    note("planning-save", "规划策略已保存（下一次 Planning 生效）");
     await reload();
+  }
+
+  function Feedback({ near }: { near: string }) {
+    if (!feedback || feedback.key !== near) return null;
+    return (
+      <p className={feedback.error ? "settings-feedback error" : "settings-feedback"}>
+        {feedback.text}
+      </p>
+    );
   }
 
   if (error) {
@@ -322,312 +446,482 @@ export function SettingsPage() {
     <section className="page">
       <h1>设置中心</h1>
       <p className="lead">
-        统一管理 AI 模型路由、采集策略、学生档案与规划窗口。配置为基础设施，不写领域事件。
+        模型配一次、各功能选用；配置为基础设施，不写领域事件。
       </p>
-      {status ? <p className="muted">{status}</p> : null}
 
-      <section className="panel soft">
-        <h2>AI 模型路由</h2>
-        <p className="muted">
-          按角色分组（× 能力域）。默认 stub；provider=
-          <code>openai_compatible</code> 时走真实 Chat Completions（CI 仍
-          force_stub，零外网）。
-        </p>
-        <div className="route-groups">
-          {groupedRoutes.map((group) => (
-            <div key={group.role} className="route-group">
-              <h3 className="route-group-title">{aiRoleLabel(group.role)}</h3>
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="设置分区">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={
+                section === item.id
+                  ? "settings-nav-item active"
+                  : "settings-nav-item"
+              }
+              onClick={() => setSection(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="settings-panel">
+          {section === "profiles" ? (
+            <section className="panel soft">
+              <h2>大模型</h2>
+              <p className="muted">
+                配置可复用的模型档案（provider / endpoint / model / key）。
+                AI 路由页通过下拉选用，无需重复填写密钥。
+              </p>
               <ul className="crawl-windows">
-                {group.routes.map((r) => (
-                  <li key={routeKey(r)}>
+                {data.model_profiles.map((p) => (
+                  <li key={p.profile_id}>
                     <button
                       type="button"
                       className="btn ghost tiny"
-                      onClick={() => pickRoute(r)}
+                      onClick={() => pickProfile(p)}
                     >
-                      {r.capability
-                        ? `能力域 · ${aiCapabilityLabel(r.capability)}`
-                        : `对话 · ${aiCapabilityLabel(null)}`}{" "}
-                      — {r.provider}/{r.model_id}
-                      {r.api_key_masked ? ` · key ${r.api_key_masked}` : ""}
+                      {p.display_name} — {p.provider}/{p.model_id}
+                      {p.api_key_masked ? ` · key ${p.api_key_masked}` : ""}
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))}
-        </div>
-        {selectedRoute ? (
-          <div className="settings-form">
-            <p className="muted">
-              编辑：{aiRoleLabel(selectedRoute.role)}
-              {" / "}
-              {aiCapabilityLabel(selectedRoute.capability)}
-            </p>
-            <label>
-              provider
-              <input
-                value={routeDraft.provider}
-                onChange={(e) => setRouteDraft({ ...routeDraft, provider: e.target.value })}
-                placeholder="stub | openai_compatible"
-              />
-            </label>
-            <label>
-              model_id
-              <input
-                value={routeDraft.model_id}
-                onChange={(e) => setRouteDraft({ ...routeDraft, model_id: e.target.value })}
-              />
-            </label>
-            <label>
-              endpoint
-              <input
-                value={routeDraft.endpoint}
-                onChange={(e) => setRouteDraft({ ...routeDraft, endpoint: e.target.value })}
-                placeholder="https://api.deepseek.com"
-              />
-            </label>
-            <label>
-              api_key（本地存储，回显脱敏）
-              <input
-                type="password"
-                value={routeDraft.api_key}
-                onChange={(e) => setRouteDraft({ ...routeDraft, api_key: e.target.value })}
-                placeholder="不修改请留空"
-              />
-            </label>
-            <div className="btn-row">
-              <button type="button" className="btn primary" onClick={() => void saveRoute()}>
-                保存路由
-              </button>
-              <button type="button" className="btn" onClick={() => void testRoute()}>
-                连接测试
-              </button>
-            </div>
-            {missingCapabilities.length > 0 ? (
-              <div className="btn-row" style={{ marginTop: "0.75rem" }}>
+              <div className="btn-row">
+                <button type="button" className="btn" onClick={startNewProfile}>
+                  新建档案
+                </button>
+              </div>
+              <div className="settings-form">
+                <p className="muted">
+                  {selectedProfile
+                    ? `编辑：${selectedProfile.display_name}`
+                    : "新建档案（保存后生成 id）"}
+                </p>
                 <label>
-                  为 {aiRoleLabel(selectedRoute.role)} 新增能力域路由
-                  <select
-                    value={
-                      missingCapabilities.includes(
-                        addCapability as (typeof CAPABILITY_DOMAINS)[number],
-                      )
-                        ? addCapability
-                        : missingCapabilities[0]
+                  显示名
+                  <input
+                    value={profileDraft.display_name}
+                    onChange={(e) =>
+                      setProfileDraft({ ...profileDraft, display_name: e.target.value })
                     }
-                    onChange={(e) => setAddCapability(e.target.value)}
+                  />
+                </label>
+                <label>
+                  provider
+                  <input
+                    value={profileDraft.provider}
+                    onChange={(e) =>
+                      setProfileDraft({ ...profileDraft, provider: e.target.value })
+                    }
+                    placeholder="stub | openai_compatible"
+                  />
+                </label>
+                <label>
+                  model_id
+                  <input
+                    value={profileDraft.model_id}
+                    onChange={(e) =>
+                      setProfileDraft({ ...profileDraft, model_id: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  endpoint
+                  <input
+                    value={profileDraft.endpoint}
+                    onChange={(e) =>
+                      setProfileDraft({ ...profileDraft, endpoint: e.target.value })
+                    }
+                    placeholder="https://api.deepseek.com"
+                  />
+                </label>
+                <label>
+                  api_key（本地存储，回显脱敏）
+                  <input
+                    type="password"
+                    value={profileDraft.api_key}
+                    onChange={(e) =>
+                      setProfileDraft({ ...profileDraft, api_key: e.target.value })
+                    }
+                    placeholder="不修改请留空"
+                  />
+                </label>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => void saveProfile()}
                   >
-                    {missingCapabilities.map((c) => (
-                      <option key={c} value={c}>
-                        {aiCapabilityLabel(c)}
-                      </option>
-                    ))}
+                    保存档案
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => void testProfile()}
+                  >
+                    连接测试
+                  </button>
+                  {selectedProfileId ? (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void deleteProfile()}
+                    >
+                      删除档案
+                    </button>
+                  ) : null}
+                </div>
+                <Feedback near="profile-save" />
+                <Feedback near="profile-test" />
+                <Feedback near="profile-delete" />
+              </div>
+            </section>
+          ) : null}
+
+          {section === "routes" ? (
+            <section className="panel soft">
+              <h2>AI 路由</h2>
+              <p className="muted">
+                每个角色 × 能力域一行，下拉选择「大模型」页已配档案。改后下一次 AI
+                调用生效。
+              </p>
+              <div className="route-groups">
+                {groupedRoutes.map((group) => (
+                  <div key={group.role} className="route-group">
+                    <h3 className="route-group-title">{aiRoleLabel(group.role)}</h3>
+                    <ul className="route-bind-list">
+                      {group.routes.map((r) => {
+                        const key = routeKey(r);
+                        return (
+                          <li key={key} className="route-bind-row">
+                            <span className="route-bind-label">
+                              {r.capability
+                                ? `能力域 · ${aiCapabilityLabel(r.capability)}`
+                                : `对话 · ${aiCapabilityLabel(null)}`}
+                            </span>
+                            <select
+                              value={routeChoices[key] ?? ""}
+                              onChange={(e) =>
+                                setRouteChoices({
+                                  ...routeChoices,
+                                  [key]: e.target.value,
+                                })
+                              }
+                              aria-label={`为 ${aiRoleLabel(r.role)} 选择档案`}
+                            >
+                              <option value="">— 选择档案 —</option>
+                              {data.model_profiles.map((p) => (
+                                <option key={p.profile_id} value={p.profile_id}>
+                                  {p.display_name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="btn primary tiny"
+                              onClick={() => void saveRoute(r)}
+                            >
+                              保存
+                            </button>
+                            <Feedback near={`route-${key}`} />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              {missingCapabilities.length > 0 ? (
+                <div className="btn-row" style={{ marginTop: "0.75rem" }}>
+                  <label>
+                    角色
+                    <select
+                      value={addRole}
+                      onChange={(e) => setAddRole(e.target.value)}
+                    >
+                      {ROLE_ORDER.map((role) => (
+                        <option key={role} value={role}>
+                          {aiRoleLabel(role)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    新增能力域路由
+                    <select
+                      value={
+                        missingCapabilities.includes(
+                          addCapability as (typeof CAPABILITY_DOMAINS)[number],
+                        )
+                          ? addCapability
+                          : missingCapabilities[0]
+                      }
+                      onChange={(e) => setAddCapability(e.target.value)}
+                    >
+                      {missingCapabilities.map((c) => (
+                        <option key={c} value={c}>
+                          {aiCapabilityLabel(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => void addCapabilityRoute()}
+                  >
+                    新增能力域路由
+                  </button>
+                </div>
+              ) : (
+                <p className="muted">所选角色已覆盖全部能力域路由。</p>
+              )}
+              <Feedback near="route-add" />
+            </section>
+          ) : null}
+
+          {section === "crawl" ? (
+            <section className="panel soft">
+              <h2>采集策略</h2>
+              <p className="muted">
+                crawl_policy + 空闲窗 + fetcher 模式 — 唯一编辑入口（控制台只读）。
+              </p>
+              <div className="settings-form">
+                <label>
+                  max_concurrent
+                  <input
+                    type="number"
+                    value={crawlDraft.max_concurrent}
+                    onChange={(e) =>
+                      setCrawlDraft({
+                        ...crawlDraft,
+                        max_concurrent: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  request_interval_seconds
+                  <input
+                    type="number"
+                    value={crawlDraft.request_interval_seconds}
+                    onChange={(e) =>
+                      setCrawlDraft({
+                        ...crawlDraft,
+                        request_interval_seconds: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  max_urls_per_run
+                  <input
+                    type="number"
+                    value={crawlDraft.max_urls_per_run}
+                    onChange={(e) =>
+                      setCrawlDraft({
+                        ...crawlDraft,
+                        max_urls_per_run: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  enabled
+                  <select
+                    value={crawlDraft.enabled ? "true" : "false"}
+                    onChange={(e) =>
+                      setCrawlDraft({
+                        ...crawlDraft,
+                        enabled: e.target.value === "true",
+                      })
+                    }
+                  >
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                </label>
+                <label>
+                  idle start
+                  <input
+                    value={crawlDraft.idle_start}
+                    onChange={(e) =>
+                      setCrawlDraft({ ...crawlDraft, idle_start: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  idle end
+                  <input
+                    value={crawlDraft.idle_end}
+                    onChange={(e) =>
+                      setCrawlDraft({ ...crawlDraft, idle_end: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  idle label
+                  <input
+                    value={crawlDraft.idle_label}
+                    onChange={(e) =>
+                      setCrawlDraft({ ...crawlDraft, idle_label: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  fetcher_mode
+                  <select
+                    value={crawlDraft.fetcher_mode}
+                    onChange={(e) =>
+                      setCrawlDraft({
+                        ...crawlDraft,
+                        fetcher_mode: e.target.value as "stub" | "httpx",
+                      })
+                    }
+                  >
+                    <option value="stub">stub</option>
+                    <option value="httpx">httpx</option>
                   </select>
                 </label>
                 <button
                   type="button"
-                  className="btn"
-                  onClick={() => void addCapabilityRoute()}
+                  className="btn primary"
+                  onClick={() => void saveCrawl()}
                 >
-                  新增能力域路由
+                  保存采集策略
                 </button>
+                <Feedback near="crawl-save" />
               </div>
-            ) : (
-              <p className="muted">该角色已覆盖全部能力域路由。</p>
-            )}
-          </div>
-        ) : null}
-      </section>
+            </section>
+          ) : null}
 
-      <section className="panel soft">
-        <h2>采集策略</h2>
-        <p className="muted">crawl_policy + 空闲窗 + fetcher 模式 — 唯一编辑入口（控制台只读）。</p>
-        <div className="settings-form">
-          <label>
-            max_concurrent
-            <input
-              type="number"
-              value={crawlDraft.max_concurrent}
-              onChange={(e) =>
-                setCrawlDraft({ ...crawlDraft, max_concurrent: Number(e.target.value) })
-              }
-            />
-          </label>
-          <label>
-            request_interval_seconds
-            <input
-              type="number"
-              value={crawlDraft.request_interval_seconds}
-              onChange={(e) =>
-                setCrawlDraft({
-                  ...crawlDraft,
-                  request_interval_seconds: Number(e.target.value),
-                })
-              }
-            />
-          </label>
-          <label>
-            max_urls_per_run
-            <input
-              type="number"
-              value={crawlDraft.max_urls_per_run}
-              onChange={(e) =>
-                setCrawlDraft({ ...crawlDraft, max_urls_per_run: Number(e.target.value) })
-              }
-            />
-          </label>
-          <label>
-            enabled
-            <select
-              value={crawlDraft.enabled ? "true" : "false"}
-              onChange={(e) =>
-                setCrawlDraft({ ...crawlDraft, enabled: e.target.value === "true" })
-              }
-            >
-              <option value="true">true</option>
-              <option value="false">false</option>
-            </select>
-          </label>
-          <label>
-            idle start
-            <input
-              value={crawlDraft.idle_start}
-              onChange={(e) => setCrawlDraft({ ...crawlDraft, idle_start: e.target.value })}
-            />
-          </label>
-          <label>
-            idle end
-            <input
-              value={crawlDraft.idle_end}
-              onChange={(e) => setCrawlDraft({ ...crawlDraft, idle_end: e.target.value })}
-            />
-          </label>
-          <label>
-            idle label
-            <input
-              value={crawlDraft.idle_label}
-              onChange={(e) => setCrawlDraft({ ...crawlDraft, idle_label: e.target.value })}
-            />
-          </label>
-          <label>
-            fetcher_mode
-            <select
-              value={crawlDraft.fetcher_mode}
-              onChange={(e) =>
-                setCrawlDraft({
-                  ...crawlDraft,
-                  fetcher_mode: e.target.value as "stub" | "httpx",
-                })
-              }
-            >
-              <option value="stub">stub</option>
-              <option value="httpx">httpx</option>
-            </select>
-          </label>
-          <button type="button" className="btn primary" onClick={() => void saveCrawl()}>
-            保存采集策略
-          </button>
-        </div>
-      </section>
+          {section === "student" ? (
+            <section className="panel soft">
+              <h2>学生档案</h2>
+              <p className="muted">
+                enabled_subjects / target_exam / 时间预算 — 启用只经 student_profile
+                （Amendment 002 A1）。
+              </p>
+              <div className="settings-form">
+                <label>
+                  enabled_subjects（逗号分隔）
+                  <input
+                    value={studentDraft.enabled_subjects}
+                    onChange={(e) =>
+                      setStudentDraft({
+                        ...studentDraft,
+                        enabled_subjects: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  target_exam
+                  <input
+                    value={studentDraft.target_exam}
+                    onChange={(e) =>
+                      setStudentDraft({
+                        ...studentDraft,
+                        target_exam: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  stage
+                  <input
+                    value={studentDraft.stage}
+                    onChange={(e) =>
+                      setStudentDraft({ ...studentDraft, stage: e.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  content_packs_enabled
+                  <input
+                    value={studentDraft.content_packs_enabled}
+                    onChange={(e) =>
+                      setStudentDraft({
+                        ...studentDraft,
+                        content_packs_enabled: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  weekly_budget_minutes
+                  <input
+                    type="number"
+                    value={studentDraft.weekly_budget_minutes}
+                    onChange={(e) =>
+                      setStudentDraft({
+                        ...studentDraft,
+                        weekly_budget_minutes: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => void saveStudent()}
+                >
+                  保存学生档案
+                </button>
+                <Feedback near="student-save" />
+              </div>
+            </section>
+          ) : null}
 
-      <section className="panel soft">
-        <h2>学生档案</h2>
-        <p className="muted">
-          enabled_subjects / target_exam / 时间预算 — 启用只经 student_profile（Amendment 002 A1）。
-        </p>
-        <div className="settings-form">
-          <label>
-            enabled_subjects（逗号分隔）
-            <input
-              value={profileDraft.enabled_subjects}
-              onChange={(e) =>
-                setProfileDraft({ ...profileDraft, enabled_subjects: e.target.value })
-              }
-            />
-          </label>
-          <label>
-            target_exam
-            <input
-              value={profileDraft.target_exam}
-              onChange={(e) =>
-                setProfileDraft({ ...profileDraft, target_exam: e.target.value })
-              }
-            />
-          </label>
-          <label>
-            stage
-            <input
-              value={profileDraft.stage}
-              onChange={(e) => setProfileDraft({ ...profileDraft, stage: e.target.value })}
-            />
-          </label>
-          <label>
-            content_packs_enabled
-            <input
-              value={profileDraft.content_packs_enabled}
-              onChange={(e) =>
-                setProfileDraft({
-                  ...profileDraft,
-                  content_packs_enabled: e.target.value,
-                })
-              }
-            />
-          </label>
-          <label>
-            weekly_budget_minutes
-            <input
-              type="number"
-              value={profileDraft.weekly_budget_minutes}
-              onChange={(e) =>
-                setProfileDraft({
-                  ...profileDraft,
-                  weekly_budget_minutes: e.target.value,
-                })
-              }
-            />
-          </label>
-          <button type="button" className="btn primary" onClick={() => void saveProfile()}>
-            保存学生档案
-          </button>
+          {section === "planning" ? (
+            <section className="panel soft">
+              <h2>规划策略</h2>
+              <p className="muted">
+                考试优先窗口 / 作业到期窗口（小时）；改后下一次 Planning 生效。
+              </p>
+              <div className="settings-form">
+                <label>
+                  exam_priority_hours
+                  <input
+                    type="number"
+                    value={planningDraft.exam_priority_hours}
+                    onChange={(e) =>
+                      setPlanningDraft({
+                        ...planningDraft,
+                        exam_priority_hours: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  homework_due_hours
+                  <input
+                    type="number"
+                    value={planningDraft.homework_due_hours}
+                    onChange={(e) =>
+                      setPlanningDraft({
+                        ...planningDraft,
+                        homework_due_hours: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => void savePlanning()}
+                >
+                  保存规划策略
+                </button>
+                <Feedback near="planning-save" />
+              </div>
+            </section>
+          ) : null}
         </div>
-      </section>
-
-      <section className="panel soft">
-        <h2>规划策略</h2>
-        <p className="muted">考试优先窗口 / 作业到期窗口（小时）；改后下一次 Planning 生效。</p>
-        <div className="settings-form">
-          <label>
-            exam_priority_hours
-            <input
-              type="number"
-              value={planningDraft.exam_priority_hours}
-              onChange={(e) =>
-                setPlanningDraft({
-                  ...planningDraft,
-                  exam_priority_hours: e.target.value,
-                })
-              }
-            />
-          </label>
-          <label>
-            homework_due_hours
-            <input
-              type="number"
-              value={planningDraft.homework_due_hours}
-              onChange={(e) =>
-                setPlanningDraft({
-                  ...planningDraft,
-                  homework_due_hours: e.target.value,
-                })
-              }
-            />
-          </label>
-          <button type="button" className="btn primary" onClick={() => void savePlanning()}>
-            保存规划策略
-          </button>
-        </div>
-      </section>
+      </div>
     </section>
   );
 }

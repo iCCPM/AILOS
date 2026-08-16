@@ -362,10 +362,30 @@ export interface SchoolPrioritySummary {
   priority_rank_note: string;
 }
 
-/** TP-28 §4c — model route row (role × capability); key masked in queries. */
+/**
+ * TP-32 — reusable LLM profile (configured once; routes select by profile_ref).
+ * API key stored via api_key_ref only; query returns masked preview.
+ */
+export interface ModelProfile {
+  profile_id: string;
+  display_name: string;
+  provider: string;
+  endpoint: string | null;
+  model_id: string;
+  api_key_ref: string | null;
+  /** Masked key preview (e.g. abcd…wxyz); never full secret. */
+  api_key_masked: string | null;
+}
+
+/**
+ * TP-28/32 — model route row (role × capability → profile_ref).
+ * provider/model/endpoint/key are resolved from the referenced profile for display.
+ */
 export interface ModelRoute {
   role: string;
   capability: string | null;
+  /** TP-32 — references ModelProfile.profile_id. */
+  profile_ref: string | null;
   provider: string;
   model_id: string;
   endpoint: string | null;

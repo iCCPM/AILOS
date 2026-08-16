@@ -29,8 +29,11 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "IngestContentPaste",
         "UpdateCrawlPolicy",
         "UpdateModelRoute",
+        "UpsertModelProfile",
+        "DeleteModelProfile",
         "UpdateStudentProfile",
         "UpdatePlanningPolicy",
+        "TestModelProfile",
         "TestModelRoute",
         "DiscoverSiteSources",
         "ConfirmDiscoveredSiteSource",
@@ -61,11 +64,15 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
     "IngestContentPaste": frozenset({"command_type", "text"}),
     "UpdateCrawlPolicy": frozenset({"command_type"}),
-    "UpdateModelRoute": frozenset(
-        {"command_type", "role", "provider", "model_id"}
+    # TP-32 prefers profile_ref; legacy provider+model_id still accepted by runtime.
+    "UpdateModelRoute": frozenset({"command_type", "role"}),
+    "UpsertModelProfile": frozenset(
+        {"command_type", "display_name", "provider", "model_id"}
     ),
+    "DeleteModelProfile": frozenset({"command_type", "profile_id"}),
     "UpdateStudentProfile": frozenset({"command_type", "student_id"}),
     "UpdatePlanningPolicy": frozenset({"command_type"}),
+    "TestModelProfile": frozenset({"command_type", "profile_id"}),
     "TestModelRoute": frozenset({"command_type", "role"}),
     "DiscoverSiteSources": frozenset({"command_type", "query"}),
     "ConfirmDiscoveredSiteSource": frozenset({"command_type", "discovery_id"}),
@@ -110,8 +117,11 @@ _CONTENT_COMMANDS = frozenset(
 _SETTINGS_COMMANDS = frozenset(
     {
         "UpdateModelRoute",
+        "UpsertModelProfile",
+        "DeleteModelProfile",
         "UpdateStudentProfile",
         "UpdatePlanningPolicy",
+        "TestModelProfile",
         "TestModelRoute",
     }
 )
@@ -553,12 +563,55 @@ def _dispatch_settings(
 
     try:
         if command_type == "UpdateModelRoute":
-            updated = runtime.update_model_route(dict(payload))
+            try:
+                updated = runtime.update_model_route(dict(payload))
+            except ValueError as exc:
+                return CommandResult(
+                    status="error",
+                    command_type=command_type,
+                    detail=str(exc),
+                    payload={"ok": False},
+                )
             return CommandResult(
                 status="ok",
                 command_type=command_type,
                 detail="model_route_updated",
                 payload=updated,
+            )
+
+        if command_type == "UpsertModelProfile":
+            updated = runtime.upsert_model_profile(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="model_profile_upserted",
+                payload=updated,
+            )
+
+        if command_type == "DeleteModelProfile":
+            try:
+                deleted = runtime.delete_model_profile(dict(payload))
+            except ValueError as exc:
+                return CommandResult(
+                    status="error",
+                    command_type=command_type,
+                    detail=str(exc),
+                    payload={"profile_id": payload.get("profile_id")},
+                )
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="model_profile_deleted",
+                payload=deleted,
+            )
+
+        if command_type == "TestModelProfile":
+            result = runtime.test_model_profile(dict(payload))
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="model_profile_tested",
+                payload=result,
             )
 
         if command_type == "TestModelRoute":

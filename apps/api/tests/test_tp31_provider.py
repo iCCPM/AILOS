@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 
+import pytest
 from fastapi.testclient import TestClient
 
 from ailos_api.http_app import create_app
@@ -33,6 +34,7 @@ def test_ci_test_connection_remains_stub_mode() -> None:
     )
     assert res.status_code == 200
     payload = res.json()["payload"]
+    # pytest sets PYTEST_CURRENT_TEST → force_stub; stub provider also stubs.
     assert payload["mode"] == "stub"
     assert payload["ok"] is True
 
@@ -60,7 +62,7 @@ def test_upsert_openai_compatible_route_masks_key() -> None:
     assert body["payload"]["api_key_masked"] is not None
     assert secret not in body["payload"]["api_key_masked"]
 
-    # CI force_stub: connection test stays stub even for openai_compatible config.
+    # Under pytest, force_stub still blocks live dial (CI 零外网).
     probe = client.post(
         "/commands",
         json={
@@ -72,3 +74,47 @@ def test_upsert_openai_compatible_route_masks_key() -> None:
     assert probe.status_code == 200
     assert probe.json()["payload"]["mode"] == "stub"
     assert secret not in json.dumps(probe.json())
+
+
+def test_runtime_openai_compatible_probe_is_live_not_fake_ok(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without force_stub, openai_compatible connection test must dial (or fail for real)."""
+    from ailos_domain.ai import (
+        ConfigurableModelRouter,
+        ModelRouteStore,
+        OpenAICompatibleClient,
+        PROVIDER_OPENAI_COMPATIBLE,
+    )
+    import httpx
+
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(401, json={"error": "bad key"})
+
+    store = ModelRouteStore()
+    store.upsert(
+        role="Companion",
+        capability=None,
+        provider=PROVIDER_OPENAI_COMPATIBLE,
+        model_id="deepseek-chat",
+        endpoint="https://llm.mock.test",
+        api_key="sk-runtime-probe-key-xxxxx",
+    )
+    router = ConfigurableModelRouter(
+        store=store,
+        force_stub=False,
+        live=OpenAICompatibleClient(transport=httpx.MockTransport(handler)),
+    )
+    monkeypatch.setattr(
+        "ailos_api.settings_runtime.resolve_ai_force_stub",
+        lambda: False,
+    )
+    result = router.test_connection(role="Companion", capability=None)
+    assert result["mode"] == "live"
+    assert result["ok"] is False
+    assert result["error_category"] == "auth"
+    assert result["detail"] != "connection_test_stub_ok"
+    assert calls, "expected a real probe request"
