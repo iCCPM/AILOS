@@ -428,6 +428,21 @@
 - **AC：** 非 stub provider 拨测失败返回明确错误（不是假 ok，有测试）；真实 provider 的 complete 输出结构与 stub 契约同构（契约测试）；CI 零外网（无网络调用断言）；key 泄漏扫描绿；hydrate overlay 测试（DB 有 1 行时种子路由仍全量可见）；persist 失败时 Command 显式报错（非静默）；PG 测试隔离（跑完测试套件后开发库 `model_route`/`api_key_store` 无测试残留行，有对账测试或清理脚本证据）。
 - **Trace：** T-P5。
 
+### TP-32 设置中心 UX 重构与模型档案 `[P1 构建]`（owner 2026-08-17 裁决新增——三条真实使用反馈收口）
+
+- **Objective：** 设置中心改左侧菜单布局；新增「大模型」档案页（模型配一次，各功能模块下拉选用）；连接测试结果就近反馈。
+- **Dep：** TP-31。
+- **交付物：**
+  1. contracts：`ModelProfile` 实体（profile_id / 显示名 / provider / endpoint / model_id / api_key_ref）；`UpsertModelProfile` / `DeleteModelProfile` Command + 档案列表 Query；`UpdateModelRoute` 改为 role × capability → `profile_ref` 引用（不再逐条填 endpoint/key）。
+  2. 迁移 `0004_model_profiles.sql`：`model_profile` 表；`model_route` 增 `profile_ref` 列；迁移脚本内把既有 model_route 行自动转为同名档案并回填引用。
+  3. api：档案 CRUD + 连接测试作用于档案；路由解析经档案取 endpoint/model/key（`ApiKeyStore` 机制不变）；保存路由时**复用既有 key_ref 覆盖写**，禁止产生孤儿 key；删除档案前校验无路由引用。
+  4. web 设置中心改左侧菜单 + 右侧面板（常规应用设置布局）：菜单项「大模型 / AI 路由 / 采集策略 / 学生档案 / 规划策略」；「大模型」页管档案（增删改 + 连接测试，结果就近显示在按钮旁）；「AI 路由」页每个角色 × 能力域用下拉选择已配档案。
+  5. 连接测试/保存等操作反馈一律就近展示在触发按钮旁，禁止页面顶部远离开关的全局通知（本次反馈第 3 条）。
+- **Rules：** key 安全红线不变（脱敏、不进日志/审计）；CI 全 stub 零外网；中文显示名仍走 `labels.ts`。
+- **预估：** ~8 文件，14h。
+- **AC：** 路由改指档案后下一次 AI 调用走档案配置（测试）；既有 model_route 行自动迁移为档案（迁移测试）；保存同一路由两次后 `api_key_store` 行数不增（无孤儿 key 测试）；侧边栏导航 / 下拉选档案 / 测试结果就近（web vitest）。
+- **Trace：** T-P5。
+
 ---
 
 ## 汇总
@@ -439,8 +454,8 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–31 | 见上 | ~202h |
-| 合计粗估 | | ~572h（一人，不含内容生产） |
+| TP-21–32 | 见上 | ~216h |
+| 合计粗估 | | ~586h（一人，不含内容生产） |
 
 ---
 
