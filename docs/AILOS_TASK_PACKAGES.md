@@ -408,6 +408,22 @@
 - **AC：** 点击后立即执行一轮采集且 log 标记 manual（测试）；自动环窗外零抓取行为不回归（既有对账测试保持绿）。
 - **Trace：** Content Engine（T-SS1）。
 
+### TP-31 真实 LLM Provider 适配 `[P1 构建]`（owner 2026-08-17 裁决新增——TP-28 连接测试与运行时 stub-only 缺口收口）
+
+- **Objective：** 非 stub provider 的真实调用路径 + 真实连接测试；设置页路由列表可配性补齐。
+- **背景：** TP-28 实现了配置管线，但 `ConfigurableModelRouter` 对非 stub provider 仍回退 stub、连接测试硬编码假 ok——Rules 原文"CI 全 stub"被扩大为"运行时也只能 stub"，真实试用时 AI 陪伴/出题全是罐头回复。
+- **Dep：** TP-28。
+- **交付物：**
+  1. OpenAI 兼容 chat completions 适配器（httpx，无新依赖）：`provider=openai_compatible`，endpoint/model 读 `ModelRouteStore`、key 只从 `ApiKeyStore` 取并仅进 Authorization header；超时与错误分类（网络/认证/限流/格式）。
+  2. `ConfigurableModelRouter.complete`：非 stub provider 走真实调用；失败**显式报错**，禁止静默回退 stub；AI 失败不得影响领域状态写入（铁律 #2 不变）。
+  3. `test_connection`：非 stub provider 发最小真实请求并返回真实延迟/HTTP 状态/错误详情；stub provider 保持现有假应答并标注 `mode:"stub"`。
+  4. web 设置页：路由列表可发现性优化（分组/说明文案），允许为同一角色新增能力域路由。
+  5. CI 全程零外网：契约测试用本地 mock server 或录制响应；运行时默认仍 stub，显式配置真实 provider 才走网络。
+- **Rules：** key 不进日志/审计哈希/错误消息原文（静态扫描保持绿）；审计只记 model_id 与 prompt/output 哈希。
+- **预估：** ~5 文件，10h。
+- **AC：** 非 stub provider 拨测失败返回明确错误（不是假 ok，有测试）；真实 provider 的 complete 输出结构与 stub 契约同构（契约测试）；CI 零外网（无网络调用断言）；key 泄漏扫描绿。
+- **Trace：** T-P5。
+
 ---
 
 ## 汇总
@@ -419,8 +435,8 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–30 | 见上 | ~192h |
-| 合计粗估 | | ~562h（一人，不含内容生产） |
+| TP-21–31 | 见上 | ~202h |
+| 合计粗估 | | ~572h（一人，不含内容生产） |
 
 ---
 
