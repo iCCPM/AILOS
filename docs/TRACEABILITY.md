@@ -30,7 +30,7 @@ Product Constitution
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
-| T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | 官方样例 |
+| T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励 |
@@ -61,3 +61,4 @@ Product Constitution
 | T-C1 | TP-05 | Skill + KP×Skill 矩阵；`mastery_competency` Bloom 向量；Recall≠Apply 独立 |
 | T-W1 | TP-06 | 应用层 Command/Query 边界；UI 不得 import domain；架构测试执法 |
 | T-P4 | TP-07 | Evidence 状态机 + 权重表；无 commit 不碰 Mastery；事件走统一信封 |
+| T-F1 | TP-08 | 官方 py-fsrs 适配；L4/l2_fallback；committed Evidence 门禁 |

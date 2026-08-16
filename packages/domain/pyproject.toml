@@ -8,7 +8,10 @@ version = "0.1.0"
 description = "AILOS domain kernel (deterministic rules; no Web, no LLM as state source)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  # Approved: DETERMINISTIC_AI_BOUNDARY §1.1 + PRODUCT_MODEL (must reuse py-fsrs).
+  "fsrs>=6.0,<7",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
