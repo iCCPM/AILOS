@@ -3,7 +3,7 @@
 > 本文件是施工期的执行纪律。任何编码 Agent（无论使用哪个模型）开始工作前
 > 必须读本文件 + `docs/INDEX.md`。
 > 最高约束：`prompts/PHASE0_PRODUCT_CONSTITUTION.md`
-> + Amendment 001 + Amendment 002（均已批准）。
+> + Amendment 001 + Amendment 002 + Amendment 003（均已批准）。
 
 ---
 

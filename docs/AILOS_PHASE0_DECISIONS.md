@@ -5,7 +5,8 @@
 
 Amendment 001 已冻结：深圳 / 初中 / 数学 / 北师大版 / 深圳中考。  
 OD-PERSONA（范围）、OD-CONTENT 已关闭。内容策略现行文件为 Content Engine。  
-Amendment 002：学科领域解冻；Phase 1 仅启用数学包。
+Amendment 002：学科领域解冻；Phase 1 仅启用数学包。  
+Amendment 003（2026-08-16 批准）：Internet 层升级为 `[P1 构建]` 空闲时段自动采集；取消 robots/ToS 前置门槛，仅保留可配置 crawl_policy 工程自我保护。
 
 ---
 

@@ -282,15 +282,14 @@
 
 ## 新增 TP
 
-### TP-21 Content Engine 采集管线 `[P1 构建最小版]`
+### TP-21 Content Engine 采集管线 `[P1 构建]`
 
-- **Objective：** Ingestion→…→Selection；Official + Student 先行；Internet 最小（粘贴/少量公开页）。
+- **Objective：** Ingestion→…→Selection；Official + Student 先行；Internet 空闲时段自动采集（站点源注册表 + 调度爬取，粘贴入口兜底）。
 - **Dep：** TP-04, TP-18。
-- **交付物：** content_item 流水线、指纹去重、QA 门。
-- **预估：** ~15 文件，28h。
-- **AC：** 未 Review 不可选题；自律频率配置存在。
+- **交付物：** content_item 流水线、指纹去重、QA 门、采集调度器（空闲时段窗口 + crawl_policy 配置）、站点源注册表。
+- **预估：** ~20 文件，40h。
+- **AC：** 未 Review 不可选题；调度器仅在配置的空闲窗口内运行；增量重复抓取不产生新 Item（指纹去重命中）；站点源可增删。
 - **Trace：** Content Engine。
-- **占位：** 全自动多站爬虫矩阵 `[仅架构占位，Phase 2+]`。
 
 ### TP-22 Mistake OCR 闭环 `[P1 构建]`
 
@@ -341,5 +340,5 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~318h |
-| TP-21–25 | 见上 | ~100h |
-| 合计粗估 | | ~466h（一人，不含内容生产） |
+| TP-21–25 | 见上 | ~112h |
+| 合计粗估 | | ~478h（一人，不含内容生产） |
