@@ -13,6 +13,7 @@ import {
 import {
   companionEvents,
   emotionState,
+  goalPortraitRaw,
   knowledgeEdges,
   knowledgePoints,
   masteryStates,
@@ -84,6 +85,30 @@ describe("mock keys vs DATABASE_SCHEMA", () => {
   });
 });
 
+describe("TP-00C goal portrait mock", () => {
+  it("includes LearningGoal portrait fields without score-gap UI keys", () => {
+    const goal = goalPortraitRaw.goal;
+    expect(goal.target_school).toBe("深圳中学");
+    expect(goal.subject_target_profiles[0].topic_targets[0].l2_id).toBe("ALG-QUAD");
+    expect(goal.reference_cutoff).toBeTypeOf("number");
+    const bag = new Set<string>();
+    collectKeysDeep(goalPortraitRaw, bag);
+    expect(bag.has("score_gap")).toBe(false);
+    expect(bag.has("mastery_percent")).toBe(false);
+    expect(bag.has("points")).toBe(false);
+  });
+
+  it("mosaic cells expose verified bloom for green-ramp coloring", () => {
+    const cells = goalPortraitRaw.topics[0].cells;
+    expect(cells.length).toBeGreaterThanOrEqual(5);
+    expect(cells.some((c) => c.verified_highest_bloom === "analyze")).toBe(true);
+    expect(cells.some((c) => c.verified_highest_bloom === null)).toBe(true);
+    expect(goalPortraitRaw.topics[0].lit_count).toBe(
+      cells.filter((c) => c.lit).length,
+    );
+  });
+});
+
 describe("T-GM1 no gamification keys", () => {
   it("forbids points/badge/checkin/mastery_percent anywhere in mocks", () => {
     const bag = new Set<string>();
@@ -97,6 +122,7 @@ describe("T-GM1 no gamification keys", () => {
         emotionState,
         masteryStates,
         companionEvents,
+        goalPortraitRaw,
       },
       bag,
     );

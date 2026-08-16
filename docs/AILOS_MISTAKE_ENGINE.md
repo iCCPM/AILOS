@@ -103,7 +103,7 @@ Resolved 当且仅当（确定性）：
   AND 无未关闭的同 Pattern Recurring
 ```
 
-未达阈值保持 Reassessed / PracticeAssigned。
+未达阈值保持 Reassessed / VariantScheduled。
 
 ---
 

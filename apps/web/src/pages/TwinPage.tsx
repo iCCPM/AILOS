@@ -1,4 +1,5 @@
 import type { PageDataSource } from "@ailos/contracts";
+import { GoalPortraitCard } from "../components/GoalPortraitCard";
 import { SourceBadge } from "../components/SourceBadge";
 import { loadTwinPanel } from "../mocks/load";
 
@@ -24,7 +25,9 @@ export function TwinPage() {
     <section className="page">
       <SourceBadge source={source} />
       <h1>Twin 面板</h1>
-      <p className="lead">先看 Drum 与缓冲颜色；完成率不是主指标。</p>
+      <p className="lead">先看 Drum、缓冲与目标画像；完成率不是主指标。</p>
+
+      <GoalPortraitCard portrait={data.goal_portrait} />
 
       <div className="twin-grid">
         <div className="panel drum-panel">

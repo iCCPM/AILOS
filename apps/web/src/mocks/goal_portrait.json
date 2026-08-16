@@ -1,0 +1,106 @@
+{
+  "anxiety_threshold": 0.55,
+  "goal": {
+    "goal_id": "44444444-4444-4444-8444-444444444401",
+    "student_id": "11111111-1111-4111-8111-111111111111",
+    "title": "冲刺深圳中学",
+    "success_criteria": "ALG-QUAD 目标 L4 达到考纲目标 Bloom 层级",
+    "deadline": "2027-06-15T00:00:00Z",
+    "domain_ids": ["ALG"],
+    "time_policy_ref": null,
+    "target_school": "深圳中学",
+    "reference_cutoff": 585,
+    "subject_target_profiles": [
+      {
+        "subject": "Mathematics",
+        "topic_targets": [
+          {
+            "l2_id": "ALG-QUAD",
+            "target_bloom_level": "apply",
+            "target_l4_ids": [
+              "ALG-QUAD-L4-concept",
+              "ALG-QUAD-L4-complete-square",
+              "ALG-QUAD-L4-formula",
+              "ALG-QUAD-L4-factor",
+              "ALG-QUAD-L4-disc",
+              "ALG-QUAD-L4-vieta",
+              "ALG-QUAD-L4-graph",
+              "ALG-QUAD-L4-word"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "topics": [
+    {
+      "l2_id": "ALG-QUAD",
+      "name": "一元二次方程",
+      "lit_count": 3,
+      "total_count": 8,
+      "cells": [
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-concept",
+          "name": "概念与一般形式",
+          "verified_highest_bloom": "understand",
+          "target_bloom_level": "apply",
+          "lit": false
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-complete-square",
+          "name": "配方法",
+          "verified_highest_bloom": "recall",
+          "target_bloom_level": "apply",
+          "lit": false
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-formula",
+          "name": "公式法",
+          "verified_highest_bloom": "apply",
+          "target_bloom_level": "apply",
+          "lit": true
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-factor",
+          "name": "因式分解法",
+          "verified_highest_bloom": "understand",
+          "target_bloom_level": "apply",
+          "lit": false
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-disc",
+          "name": "判别式",
+          "verified_highest_bloom": "analyze",
+          "target_bloom_level": "apply",
+          "lit": true
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-vieta",
+          "name": "根与系数",
+          "verified_highest_bloom": null,
+          "target_bloom_level": "apply",
+          "lit": false
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-graph",
+          "name": "图象联系",
+          "verified_highest_bloom": "recall",
+          "target_bloom_level": "apply",
+          "lit": false
+        },
+        {
+          "knowledge_point_id": "ALG-QUAD-L4-word",
+          "name": "应用题建模",
+          "verified_highest_bloom": "apply",
+          "target_bloom_level": "apply",
+          "lit": true
+        }
+      ]
+    }
+  ],
+  "week_trends": [
+    { "week_label": "本周", "newly_lit_count": 2 },
+    { "week_label": "上周", "newly_lit_count": 1 },
+    { "week_label": "两周前", "newly_lit_count": 0 }
+  ]
+}

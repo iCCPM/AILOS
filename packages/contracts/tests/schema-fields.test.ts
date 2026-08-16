@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  BLOOM_COLOR_TONES,
+  BLOOM_LEVELS,
+  bloomToColorTone,
   EMOTION_STATE_FIELDS,
   FORBIDDEN_SCHEMA_KEYS,
   KNOWLEDGE_POINT_FIELDS,
@@ -21,5 +24,13 @@ describe("@ailos/contracts field catalogs", () => {
     expect(FORBIDDEN_SCHEMA_KEYS).toEqual(
       expect.arrayContaining(["points", "badges", "checkin", "mastery_percent"]),
     );
+  });
+
+  it("exposes Bloom enums for goal portrait (TP-00C)", () => {
+    expect(BLOOM_LEVELS).toContain("apply");
+    expect(BLOOM_COLOR_TONES).toEqual(["none", "recall", "understand", "apply", "analyze"]);
+    expect(bloomToColorTone(null)).toBe("none");
+    expect(bloomToColorTone("understand")).toBe("understand");
+    expect(bloomToColorTone("create")).toBe("analyze");
   });
 });

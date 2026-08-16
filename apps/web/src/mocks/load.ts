@@ -1,5 +1,6 @@
 import type {
   CompanionChatQuery,
+  GoalPortraitView,
   KnowledgeMapQuery,
   MistakeBookQuery,
   TodayViewQuery,
@@ -7,12 +8,32 @@ import type {
 } from "@ailos/contracts";
 import companionEvents from "./companion_events.json";
 import emotionState from "./emotion_state.json";
+import goalPortraitRaw from "./goal_portrait.json";
 import knowledgeEdges from "./knowledge_edges.json";
 import knowledgePoints from "./knowledge_points.json";
 import masteryStates from "./mastery_states.json";
 import mistakes from "./mistakes.json";
 import studentProfile from "./student_profile.json";
 import twinState from "./twin_state.json";
+
+const goalPortraitFixture = goalPortraitRaw as unknown as {
+  anxiety_threshold: number;
+  goal: GoalPortraitView["goal"];
+  topics: GoalPortraitView["topics"];
+  week_trends: GoalPortraitView["week_trends"];
+};
+
+function buildGoalPortrait(): GoalPortraitView {
+  const anxiety = emotionState.anxiety;
+  const threshold = goalPortraitFixture.anxiety_threshold;
+  return {
+    goal: goalPortraitFixture.goal,
+    topics: goalPortraitFixture.topics,
+    week_trends: goalPortraitFixture.week_trends,
+    anxiety_threshold: threshold,
+    anxiety_softened: anxiety > threshold,
+  };
+}
 
 export function loadTodayView(): TodayViewQuery {
   return {
@@ -29,6 +50,7 @@ export function loadKnowledgeMap(): KnowledgeMapQuery {
     knowledge_points: knowledgePoints,
     knowledge_edges: knowledgeEdges,
     mastery_states: masteryStates,
+    goal_portrait: buildGoalPortrait(),
   };
 }
 
@@ -45,6 +67,7 @@ export function loadTwinPanel(): TwinPanelQuery {
     twin_state: twinState,
     emotion_state: emotionState,
     mastery_states: masteryStates,
+    goal_portrait: buildGoalPortrait(),
   };
 }
 
@@ -58,6 +81,7 @@ export function loadCompanionChat(): CompanionChatQuery {
 export {
   companionEvents,
   emotionState,
+  goalPortraitRaw,
   knowledgeEdges,
   knowledgePoints,
   masteryStates,

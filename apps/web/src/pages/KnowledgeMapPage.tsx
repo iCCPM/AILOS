@@ -1,10 +1,15 @@
-import type { PageDataSource } from "@ailos/contracts";
+import {
+  BLOOM_TONE_LABEL_ZH,
+  bloomToColorTone,
+  type PageDataSource,
+} from "@ailos/contracts";
+import { BloomLegend } from "../components/BloomLegend";
 import { SourceBadge } from "../components/SourceBadge";
 import { loadKnowledgeMap } from "../mocks/load";
 
 const source: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-04"],
+  pending_tps: ["TP-04", "TP-05", "TP-10", "TP-11", "TP-20"],
 };
 
 const levelLabel: Record<number, string> = {
@@ -16,8 +21,10 @@ const levelLabel: Record<number, string> = {
 
 export function KnowledgeMapPage() {
   const data = loadKnowledgeMap();
-  const masteryByKp = new Map(
-    data.mastery_states.map((m) => [m.knowledge_point_id, m]),
+  const bloomById = new Map(
+    data.goal_portrait.topics.flatMap((t) =>
+      t.cells.map((c) => [c.knowledge_point_id, c] as const),
+    ),
   );
 
   return (
@@ -25,7 +32,8 @@ export function KnowledgeMapPage() {
       <SourceBadge source={source} />
       <h1>知识地图</h1>
       <p className="lead">
-        按 L1 领域 → L2 主题 → L3 课时 → L4 技能单元看见结构；掌握挂 L4，不是完成打卡。
+        按 L1 领域 → L2 主题 → L3 课时 → L4 技能单元看见结构；L4
+        色阶与目标画像相同（已验证最高 Bloom），不是完成打卡。
       </p>
 
       <div className="map-grid">
@@ -36,25 +44,33 @@ export function KnowledgeMapPage() {
               {data.knowledge_points
                 .filter((kp) => kp.level === level)
                 .map((kp) => {
-                  const mastery = masteryByKp.get(kp.id);
+                  const cell = bloomById.get(kp.id);
+                  if (level === 4) {
+                    const tone = bloomToColorTone(cell?.verified_highest_bloom ?? null);
+                    return (
+                      <li key={kp.id} className="node-item">
+                        <button type="button" className={`node-btn bloom-edge tone-${tone}`}>
+                          <strong>{kp.name}</strong>
+                          <span className="muted">{kp.id}</span>
+                          <span className={`chip tone-${tone}`}>
+                            {BLOOM_TONE_LABEL_ZH[tone]}
+                            {cell?.lit ? " · 已达标" : ""}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  }
                   return (
                     <li key={kp.id} className="node-item">
                       <button type="button" className="node-btn">
                         <strong>{kp.name}</strong>
                         <span className="muted">{kp.id}</span>
-                        {mastery ? (
-                          <span className="chip">
-                            p_know {mastery.p_know.toFixed(2)} · R{" "}
-                            {mastery.retrievability.toFixed(2)} · {mastery.grain}
-                          </span>
-                        ) : (
-                          <span className="chip quiet">尚无 L4 技能单元掌握行</span>
-                        )}
                       </button>
                     </li>
                   );
                 })}
             </ul>
+            {level === 4 ? <BloomLegend /> : null}
           </div>
         ))}
       </div>

@@ -1,7 +1,13 @@
 [
   { "from_id": "ALG", "to_id": "ALG-QUAD", "type": "Contains" },
   { "from_id": "ALG-QUAD", "to_id": "ALG-QUAD-L3-solve", "type": "Contains" },
-  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-disc", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-concept", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-complete-square", "type": "Contains" },
   { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-formula", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-factor", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-disc", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-vieta", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-graph", "type": "Contains" },
+  { "from_id": "ALG-QUAD-L3-solve", "to_id": "ALG-QUAD-L4-word", "type": "Contains" },
   { "from_id": "ALG-QUAD-L4-disc", "to_id": "ALG-QUAD-L4-formula", "type": "Prerequisite" }
 ]

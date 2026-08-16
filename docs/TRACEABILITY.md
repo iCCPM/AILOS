@@ -20,7 +20,7 @@ Product Constitution
 
 | ID | 原则 | 业务规则 | 领域 | 需求 | 测试 |
 |---|---|---|---|---|---|
-| T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | 无 Goal 时 Next Action = 设定目标 |
+| T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | TP-00C：目标画像覆盖式展示；无 Goal 时 Next Action = 设定目标 |
 | T-P2 | Knowledge First | Task/Question/Mistake 必须绑定已发布 KnowledgePoint | Knowledge, Learning | R-KG-01 | 无绑定对象无法 Assigned |
 | T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TaskCompleted 不变 Mastery |
 | T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | 重放无证据日志快照不变 |

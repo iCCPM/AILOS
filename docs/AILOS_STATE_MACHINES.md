@@ -74,9 +74,9 @@ Submitted → Disputed → Evaluated（复评）
 ## 4. Mistake
 
 ```text
-Detected → OcrDone → Classified → PracticeAssigned → Reassessed
+Detected → OcrDone → Classified → VariantScheduled → Reassessed
 Reassessed → Resolved
-Reassessed → Recurring → PracticeAssigned
+Reassessed → Recurring → VariantScheduled
 Classified → Disputed → Classified
 ```
 

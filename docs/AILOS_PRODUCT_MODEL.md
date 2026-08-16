@@ -163,6 +163,30 @@ Goal → Constraint Identification → Critical Learning Chain
 
 ---
 
+## 7b. 目标画像 `[P1 构建]`
+
+目标画像把 Goal（`target_school` + `subject_target_profiles`）可视化为**覆盖式进展**，而不是分数榜。
+
+### 设计原则
+
+1. **覆盖式展示**：按 L4 技能单元「已点亮 / 未点亮」；可附区间与周趋势；**禁止**展示单点分数差距（如“还差 N 分”）。
+2. **学生视图**：不出现分数缺口；`reference_cutoff` 与差距细节仅家长视图（本 Phase **不建**家长视图）。
+3. **情绪联动**：当 `emotion_state.anxiety` 超阈时，目标画像卡弱化为「本周前进方向」（不强调未点亮密度）。
+4. **色阶语义（权威）**：按每个 L4 技能单元**【已验证的最高 Bloom 层级】**着色；层级数据来自 KP×Skill 矩阵。色阶为**单色相绿阶**：
+   - 灰 = 未开始
+   - 浅绿 = 记忆（recall）
+   - 绿 = 理解（understand）
+   - 深绿 = 应用（apply）
+   - 墨绿 = 分析（analyze）  
+   **禁止用红色表示掌握不足**（红 / 黄 / 绿仅属学习缓冲 Buffer）。
+5. **板块全绿**：该板块全部目标 L4 达到 `subject_target_profiles` 中的**【目标层级】**，不是达到绝对最高 Bloom；目标层级按考纲权重设定，防止低权重知识点过度学习。
+
+### 与 Twin / 知识地图
+
+Twin 展示目标画像卡；知识地图 L4 列复用同一绿阶色语言。实现见 Task Package **TP-00C**（mock）及后续 TP-05 / TP-10 / TP-11 / TP-20。
+
+---
+
 ## 8. MVP 边界（产品）
 
 **MVP 必须有：**

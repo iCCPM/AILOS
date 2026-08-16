@@ -70,10 +70,23 @@ School（主系统约束，非掌握来源）
 | 职责 | 可验证的学习目的与约束 |
 | Owner | Goal |
 | 生命周期 | 见状态机 Draft→…→Achieved/Abandoned |
-| 核心字段 | title, success_criteria, deadline?, domain_ids, time_policy_ref |
-| 关系 | 含 Objectives；驱动 Plan |
+| 核心字段 | title, success_criteria, deadline?, domain_ids, time_policy_ref, target_school, reference_cutoff, subject_target_profiles |
+| 关系 | 含 Objectives；驱动 Plan；`subject_target_profiles` 定义每科目标 L2 板块集合与每板块目标 Bloom 层级（目标画像，见 PRODUCT_MODEL） |
 | 修改 | 学生命令 + 系统风险标记 |
 | 只读 | AI 解释器 |
+
+`subject_target_profiles` 结构（逻辑）：
+
+```text
+subject_target_profiles[]:
+  subject                  # Mathematics / …
+  topic_targets[]:
+    l2_id                  # 目标 L2 板块
+    target_bloom_level     # 该板块达标所需 Bloom（非绝对最高层）
+    target_l4_ids[]        # 该板块纳入目标的 L4 技能单元
+```
+
+`target_school` / `reference_cutoff`：学校目标与参考分数线；**学生视图不展示分数缺口**，差距细节仅家长视图（Phase 1 家长视图不建）。
 
 ### 2.3 LearningObjective
 
@@ -182,7 +195,7 @@ Successor 可作为 Prerequisite 的反向投影，但存储可只存一种方�
 |---|---|
 | 职责 | 错误实例与跨题模式；**必须闭环** |
 | Owner | Mistake |
-| 生命周期 | Detected → Classified → VariantScheduled → Reassessed → Resolved / Recurring |
+| 生命周期 | Detected → OcrDone → Classified → VariantScheduled → Reassessed → Resolved / Recurring |
 | 核心字段 | image_ref?, ocr_text, error_type, kp_ids, source_attempt_id |
 | 错误类型 | 8 类枚举权威定义见 [AILOS_MISTAKE_ENGINE.md](./AILOS_MISTAKE_ENGINE.md) §2 |
 | 修改 | 引擎 + 学生确认分类；AI 只提议 |

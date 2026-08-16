@@ -14,6 +14,7 @@ import type {
   StudentProfile,
   TwinState,
 } from "./schema.js";
+import type { GoalPortraitView } from "./goal-portrait.js";
 
 export interface TodayViewQuery {
   student_profile: StudentProfile;
@@ -27,6 +28,8 @@ export interface KnowledgeMapQuery {
   knowledge_points: KnowledgePoint[];
   knowledge_edges: KnowledgeEdge[];
   mastery_states: MasteryState[];
+  /** L4 bloom tones shared with Twin goal portrait (TP-00C). */
+  goal_portrait: GoalPortraitView;
 }
 
 export interface MistakeBookQuery {
@@ -39,6 +42,7 @@ export interface TwinPanelQuery {
   twin_state: TwinState;
   emotion_state: EmotionState;
   mastery_states: MasteryState[];
+  goal_portrait: GoalPortraitView;
 }
 
 export interface CompanionChatQuery {
