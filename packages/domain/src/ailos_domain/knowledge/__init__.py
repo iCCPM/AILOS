@@ -22,7 +22,11 @@ from ailos_domain.knowledge.fixtures import (
     load_multi_subject_catalog,
     load_sz_junior_math_graph,
 )
-from ailos_domain.knowledge.grain import mastery_attachment_grain
+from ailos_domain.knowledge.grain import (
+    GrainResolutionError,
+    mastery_attachment_grain,
+    resolve_attachment_grain,
+)
 from ailos_domain.knowledge.graph import KnowledgeGraph, KnowledgeGraphError
 from ailos_domain.knowledge.models import (
     CANONICAL_EDGE_TYPES,
@@ -75,6 +79,8 @@ __all__ = [
     "load_multi_subject_catalog",
     "load_student_a_competency_store",
     "load_sz_junior_math_graph",
+    "GrainResolutionError",
     "mastery_attachment_grain",
+    "resolve_attachment_grain",
     "verified_highest_bloom",
 ]

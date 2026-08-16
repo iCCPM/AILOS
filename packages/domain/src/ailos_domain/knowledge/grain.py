@@ -1,9 +1,17 @@
-"""Mastery attachment grain — default L4; explicit l2_fallback when no L4 (R-L4-01)."""
+"""Mastery attachment grain — default L4; explicit l2_fallback when no L4 (R-L4-01).
+
+``resolve_attachment_grain`` is the shared FSRS/BKT attachment rule (TP-08/TP-09).
+Never silently change grain; callers must persist the explicit label.
+"""
 
 from __future__ import annotations
 
 from ailos_domain.knowledge.graph import KnowledgeGraph
 from ailos_domain.knowledge.models import EdgeType
+
+
+class GrainResolutionError(ValueError):
+    """Attachment grain cannot be resolved without a silent upgrade/downgrade."""
 
 
 def mastery_attachment_grain(graph: KnowledgeGraph, node_id: str) -> str:
@@ -21,6 +29,29 @@ def mastery_attachment_grain(graph: KnowledgeGraph, node_id: str) -> str:
     if _has_l4_under(graph, node_id):
         return "l4"
     return "l2_fallback"
+
+
+def resolve_attachment_grain(graph: KnowledgeGraph, knowledge_point_id: str) -> str:
+    """Explicit grain for Mastery (BKT/FSRS) cards. Shared by TP-08 and TP-09.
+
+    - L4 node → ``l4``
+    - L2 without L4 descendants → ``l2_fallback``
+    - L2 that already has L4 children → refuse (must attach to an L4 id)
+    """
+    node = graph.require_node(knowledge_point_id)
+    if node.level == 4:
+        return "l4"
+    if node.level == 2:
+        grain = mastery_attachment_grain(graph, knowledge_point_id)
+        if grain == "l4":
+            raise GrainResolutionError(
+                f"mastery must attach to an L4 under {knowledge_point_id!r}; "
+                "silent L2 attach forbidden when L4 exists"
+            )
+        return "l2_fallback"
+    raise GrainResolutionError(
+        f"mastery attachment only for L2/L4; got level={node.level} id={knowledge_point_id}"
+    )
 
 
 def _has_l4_under(graph: KnowledgeGraph, l2_id: str) -> bool:

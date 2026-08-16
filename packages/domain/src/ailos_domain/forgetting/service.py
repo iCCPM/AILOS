@@ -23,7 +23,10 @@ from ailos_domain.forgetting.models import (
     FsrsCardKey,
     FsrsMemoryState,
 )
-from ailos_domain.knowledge.grain import mastery_attachment_grain
+from ailos_domain.knowledge.grain import (
+    GrainResolutionError,
+    resolve_attachment_grain as _resolve_attachment_grain,
+)
 from ailos_domain.knowledge.graph import KnowledgeGraph
 from ailos_domain.knowledge.skill import CANONICAL_BLOOM_LEVELS
 
@@ -47,26 +50,16 @@ _EVIDENCE_TYPE_TO_RATING: Mapping[str, Rating] = {
 
 
 def resolve_attachment_grain(graph: KnowledgeGraph, knowledge_point_id: str) -> str:
-    """Explicit grain for FSRS card. Never silently downgrade/upgrade.
-
-    - L4 node → ``l4``
-    - L2 without L4 descendants → ``l2_fallback``
-    - L2 that already has L4 children → refuse (must attach to an L4 id)
-    """
-    node = graph.require_node(knowledge_point_id)
-    if node.level == 4:
-        return "l4"
-    if node.level == 2:
-        grain = mastery_attachment_grain(graph, knowledge_point_id)
-        if grain == "l4":
-            raise FsrsServiceError(
-                f"FSRS must attach to an L4 under {knowledge_point_id!r}; "
-                "silent L2 attach forbidden when L4 exists"
-            )
-        return "l2_fallback"
-    raise FsrsServiceError(
-        f"FSRS attachment only for L2/L4; got level={node.level} id={knowledge_point_id}"
-    )
+    """Explicit grain for FSRS card — delegates to shared knowledge.grain (TP-08/09)."""
+    try:
+        return _resolve_attachment_grain(graph, knowledge_point_id)
+    except GrainResolutionError as exc:
+        msg = str(exc)
+        if msg.startswith("mastery must attach"):
+            msg = "FSRS" + msg[len("mastery") :]
+        elif msg.startswith("mastery attachment"):
+            msg = "FSRS" + msg[len("mastery") :]
+        raise FsrsServiceError(msg) from exc
 
 
 def rating_from_evidence_type(evidence_type: str) -> Rating:

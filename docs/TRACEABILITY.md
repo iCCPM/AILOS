@@ -22,14 +22,14 @@ Product Constitution
 |---|---|---|---|---|---|
 | T-P1 | Goal First | 无 Active Goal 不得进入无目标刷题主路径 | Goal, Planning | R-GOAL-01 | TP-00C：目标画像覆盖式展示；无 Goal 时 Next Action = 设定目标 |
 | T-P2 | Knowledge First | Task/Question/Mistake 必须绑定已发布 KnowledgePoint | Knowledge, Learning | R-KG-01 | 无绑定对象无法 Assigned |
-| T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TaskCompleted 不变 Mastery |
+| T-P3 | Mastery First | UI 主指标非完成率；Completed ≠ Mastery | Mastery, Task | R-MAS-01 | TP-09：TaskCompleted 无 Evidence 时 BKT/`p_know` 与 Snapshot 不变（`on_task_completed` 显式 no-op）；仅 committed Evidence 可步进 |
 | T-P4 | Evidence Driven | 无 committed Evidence 不更新 Mastery | Evidence | R-EVD-01 | TP-07：Proposed→Committed 状态机；权重表 `evidence-weights:v1` 确定性（TimeOnTask=0）；无 commit 时 Mastery/mastery_competency 门禁拒绝；事件仅经 TP-03 append-only store |
 | T-P5 | AI Native | 六角色可用；AI 不写内核 | AI | R-AI-01 | 坏 JSON 被拒；无 Mastery 副作用 |
 | T-P6 | Adaptive | Evidence 后可改编计划 | Planning | R-PLN-01 | MasteryUpdated 触发 PlanAdapted 或显式不需要改编的记录 |
 | T-P7 | Learning Science | Recall 在遗忘队列非空时优先 | Forgetting, Plan | R-SRS-01 | 到期 FSRS 项压制新课 |
 | T-G1 | 图谱非树 | 必须支持 7 类边 | KnowledgeEdge | R-KG-02 | TP-04：夹具含 7 类边；`ancestors(FUN-QUAD)` 含关键链；非树-only API；TP-00D 全景 L1/L2 对齐权威清单 |
 | T-C1 | 知识≠能力 | Bloom 向量独立 | Skill, Evidence | R-CMP-01 | TP-05：同一 L4 Recall≠Apply 独立取值；`mastery_competency` 为 Bloom 向量（禁止单一 mastery 列）；KP×Skill 为矩阵非 Bloom 子树 |
-| T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | 对照 FSRS/BKT 黄金向量 |
+| T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`，固定 Corbett–Anderson 默认）黄金作答序列复现；不可变 `MasterySnapshot`；挂 L4 / 显式 l2_fallback（共用 `resolve_attachment_grain`） |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | 冲突计划失败 |
 | T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | 仅收藏不 Resolved |
@@ -62,3 +62,4 @@ Product Constitution
 | T-W1 | TP-06 | 应用层 Command/Query 边界；UI 不得 import domain；架构测试执法 |
 | T-P4 | TP-07 | Evidence 状态机 + 权重表；无 commit 不碰 Mastery；事件走统一信封 |
 | T-F1 | TP-08 | 官方 py-fsrs 适配；L4/l2_fallback；committed Evidence 门禁 |
+| T-P3 / T-M1 | TP-09 | 标准 4 参数 BKT（`bkt:v1`）+ 不可变 Snapshot；TaskCompleted 无证据不变；共用 `resolve_attachment_grain` |
