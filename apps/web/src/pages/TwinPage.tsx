@@ -6,7 +6,7 @@ import { loadTwinPanel } from "../mocks/load";
 
 const source: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-10", "TP-16", "TP-24"],
+  pending_tps: ["TP-16", "TP-24"],
 };
 
 const emotionDims = [

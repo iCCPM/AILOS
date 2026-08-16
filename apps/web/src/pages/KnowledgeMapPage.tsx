@@ -9,7 +9,7 @@ import { loadKnowledgeMap } from "../mocks/load";
 
 const source: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-10", "TP-11", "TP-20"],
+  pending_tps: ["TP-11", "TP-20"],
 };
 
 const levelLabel: Record<number, string> = {
