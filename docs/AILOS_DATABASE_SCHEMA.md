@@ -236,6 +236,32 @@ L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允
 
 ---
 
+## 9b. LearningGoal / LearningObjective（TP-11 落地，2026-08-16 补）
+
+**对齐：** 字段语义权威见 DOMAIN_MODEL §2.2/§2.3；状态迁移权威见 STATE_MACHINES §1；事件权威见 EVENT_MODEL §1。本节只做逻辑落地，不重复定义语义。
+
+| learning_goal | 类型 | 必填 | 约束 / 来源 |
+|---|---|---|---|
+| goal_id | uuid | 是 | PK |
+| student_id | uuid | 是 | FK |
+| title | text | 是 | |
+| state | text | 是 | Draft/Active/Paused/AtRisk/Achieved/Abandoned 检查约束；迁移仅允许 STATE_MACHINES §1 合法路径 |
+| success_criteria | jsonb | 是 | Draft→Active 前置之一 |
+| deadline | date | 否 | |
+| domain_ids | text[] | 是 | Active 前必须绑定知识域 |
+| time_policy_ref | text | 否 | Draft→Active 前置之一（TimeProfile 可用） |
+| target_school | text | 否 | |
+| reference_cutoff | numeric | 否 | 仅家长视图（Phase 1 不建），学生视图禁止渲染 |
+| subject_target_profiles | jsonb | 是 | 结构见 DOMAIN_MODEL §2.2；`subject` 必须 ∈ `student_profile.enabled_subjects`（**未启用学科的 Goal 拒绝创建/激活**） |
+| created_at, updated_at | timestamptz | 是 | |
+| last_event_id | uuid | 是 | 溯源 |
+
+`learning_objective`：`objective_id` uuid PK、`goal_id` uuid FK、`knowledge_point_ids` text[]、`competency_targets` jsonb（Bloom 目标）、`mastery_threshold` numeric(4,3)。生命周期随 Goal。
+
+**Achieved 禁止条件：** 仅「全部任务 Completed」不得置 Achieved；需总结性 Evidence + 掌握阈值（+ 配置的 Transfer），判定为确定性规则，无 LLM 路径。
+
+---
+
 ## 10. School
 
 `school_calendar`、`semester`、`class_schedule`、`teaching_progress`、`exam_schedule`、`homework_item`：字段见 SCHOOL_CONTEXT。  
@@ -249,6 +275,8 @@ L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允
 | 事件 | 写入 |
 |---|---|
 | *（全部） | learning_event 追加 |
+| GoalCreated / GoalUpdated | learning_goal |
+| GoalActivated / GoalPaused / GoalMarkedAtRisk / GoalAchieved / GoalAbandoned | learning_goal.state |
 | EvidenceCreated | evidence |
 | MasteryUpdated | mastery_state + mastery_snapshot |
 | Mistake* | mistake |
