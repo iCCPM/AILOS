@@ -480,7 +480,19 @@
   2. 显示名映射统一进 `labels.ts`（单一事实源），角色/能力域复用既有 `AI_ROLE_ZH` / `AI_CAPABILITY_ZH`。
   3. 仅改显示层：contracts / API / 存储的英文枚举值与字段名一律不动。
 - **预估：** ~3 文件，4h。
-- **AC：** 设置中心页面无裸英文 label（web vitest 断言关键面板无指定英文串）；既有功能测试不回归。
+- **Trace：** T-P5。
+
+### TP-36 档案字段枚举锁定与后端校验 `[P1 构建]`（owner 2026-08-17 裁决——实证：自由文本致非法枚举落库，学科门控静默失效）
+
+- **Objective：** 学生档案枚举字段（启用学科/目标考试/学段/启用内容包）改下拉锁定输入；后端硬校验拒绝非法值。
+- **背景实证：** 设置页自由文本导致 `'数学'/'深圳中考'/'深圳初中数学'` 落库，与领域枚举（`Mathematics`/`shenzhen_zhongkao`/`sz_junior_math`）不匹配，`dispatch` 的 enabled_subjects 门控会拒掉一切数学任务；owner 已手工修正存量数据。
+- **Dep：** TP-35。
+- **交付物：**
+  1. contracts：可用选项 Query（学科 / 目标考试 / 学段 / 内容包四组选项，值=英文枚举、显示=中文）。
+  2. api：`UpdateStudentProfile` 校验——`enabled_subjects ⊆ Subject`、`target_exam ∈ TargetExam`、`stage ∈ Stage`、`content_packs_enabled ⊆ 已发布内容包`；非法值返回结构化错误（`status=error` + 指明哪个字段哪个值非法），禁止静默落库。
+  3. web：四字段改下拉/多选锁定（中文显示，走 `labels.ts`），删除自由文本框。
+- **预估：** ~3 文件，4h。
+- **AC：** 非法值被后端拒绝（api 测试）；四字段无自由文本输入（web vitest）；存量合法值回显正确。
 - **Trace：** T-P5。
 
 ---
@@ -494,8 +506,8 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–35 | 见上 | ~246h |
-| 合计粗估 | | ~616h（一人，不含内容生产） |
+| TP-21–36 | 见上 | ~250h |
+| 合计粗估 | | ~620h（一人，不含内容生产） |
 
 ---
 
