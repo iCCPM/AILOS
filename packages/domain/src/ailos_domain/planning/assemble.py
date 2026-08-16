@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from ailos_domain.emotion.load_reduction import LoadReductionPolicy, scale_minutes
 from ailos_domain.planning.models import (
     BufferKind,
     CriticalLearningChain,
@@ -34,24 +35,33 @@ def build_plan_items(
     exam_related_kp_ids: frozenset[str] | set[str] = frozenset(),
     node_durations: dict[str, int] | None = None,
     include_chain_learn: bool = True,
+    load_reduction: LoadReductionPolicy | None = None,
+    hard_l4_ids: frozenset[str] | set[str] = frozenset(),
 ) -> tuple[PlanItem, ...]:
     """Build items: Recall first, then chain (if allowed), then buffer protect / exam reassess.
 
     When due queue non-empty (T-P7) or exam 48h (SCHOOL §3), ChainLearn is suppressed
     unless KP is exam-related.
+
+    TP-24 Emotion load reduction (anxiety/frustration ≥ 0.7): shorten sessions,
+    prefer Rest, ban hard L4 ChainLearn — without changing school/recall priority.
     """
     durations = node_durations or {}
     items: list[PlanItem] = []
     recall_blocks_new = len(due_cards) > 0
     school_blocks_new = bool(school and school.suppress_unrelated_new_lessons)
+    lr = load_reduction
+    session_scale = float(lr.session_scale) if lr and lr.active else 1.0
+    ban_hard = bool(lr and lr.active and lr.ban_hard_l4_chain_learn)
+    hard = frozenset(hard_l4_ids)
 
-    # 1) Due Recall — buffer action (Review/Forgetting)
+    # 1) Due Recall — buffer action (Review/Forgetting); priority unchanged under LR.
     for i, card in enumerate(due_cards):
         items.append(
             PlanItem(
                 item_id=f"recall:{card.knowledge_point_id}:{i}",
                 kind=ScheduleItemKind.RECALL,
-                duration_minutes=card.estimated_minutes,
+                duration_minutes=scale_minutes(card.estimated_minutes, session_scale),
                 knowledge_point_ids=(card.knowledge_point_id,),
                 buffer_kind=BufferKind.FORGETTING,
                 suppresses_new_lesson=True,
@@ -59,7 +69,19 @@ def build_plan_items(
             )
         )
 
-    # 2) ChainLearn — only when not suppressed
+    # 1b) Emotion load reduction — Rest (does not replace school/recall gates).
+    if lr and lr.active and lr.prefer_recall_rest:
+        items.append(
+            PlanItem(
+                item_id="emotion:rest:load_reduction",
+                kind=ScheduleItemKind.REST,
+                duration_minutes=scale_minutes(15, session_scale),
+                knowledge_point_ids=(),
+                label="Emotion load reduction Rest",
+            )
+        )
+
+    # 2) ChainLearn — only when not suppressed (school/recall first; then hard L4 ban).
     prev_id: str | None = None
     if include_chain_learn:
         for idx, nid in enumerate(chain.node_ids):
@@ -72,9 +94,11 @@ def build_plan_items(
                     knowledge_point_id=nid,
                     exam_related_kp_ids=exam_related_kp_ids,
                 )
+            if ban_hard and nid in hard:
+                allow = False
             if not allow:
                 continue
-            minutes = int(durations.get(nid, 30))
+            minutes = scale_minutes(int(durations.get(nid, 30)), session_scale)
             item_id = f"chain:{nid}:{idx}"
             items.append(
                 PlanItem(
@@ -95,7 +119,9 @@ def build_plan_items(
             PlanItem(
                 item_id="buffer:exam:reassess",
                 kind=ScheduleItemKind.REASSESS,
-                duration_minutes=min(buffers.exam.allocated_minutes, 45),
+                duration_minutes=scale_minutes(
+                    min(buffers.exam.allocated_minutes, 45), session_scale
+                ),
                 knowledge_point_ids=tuple(chain.target_ids)[:1] or tuple(chain.node_ids[:1]),
                 buffer_kind=BufferKind.EXAM,
                 label="Exam Buffer Reassess",

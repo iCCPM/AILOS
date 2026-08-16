@@ -1,8 +1,9 @@
-"""Command dispatch — Interface envelopes → tutor / content handlers.
+"""Command dispatch — Interface envelopes → tutor / content / emotion handlers.
 
 Known ``command_type`` values align with ``packages/contracts`` commands.ts.
 Teacher / Examiner / Companion never write Mastery / Evidence.
 Content commands never auto-publish AI drafts.
+Emotion commands never allow AI to UPDATE dims without behavior evidence.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "RemoveSiteSource",
         "IngestContentPaste",
         "UpdateCrawlPolicy",
+        "ApplyEmotionBehavior",
+        "CommitEmotionProposal",
     }
 )
 
@@ -47,6 +50,12 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
     "RemoveSiteSource": frozenset({"command_type", "site_source_id"}),
     "IngestContentPaste": frozenset({"command_type", "text"}),
     "UpdateCrawlPolicy": frozenset({"command_type"}),
+    "ApplyEmotionBehavior": frozenset(
+        {"command_type", "student_id", "signals", "behavior_event_ids"}
+    ),
+    "CommitEmotionProposal": frozenset(
+        {"command_type", "student_id", "proposal", "behavior_event_ids"}
+    ),
 }
 
 _DEFERRED = frozenset({"StartNextAction", "OpenMistake"})
@@ -64,6 +73,12 @@ _TUTOR_COMMANDS = frozenset(
         "RequestTeaching",
         "RequestImageTeaching",
         "RequestExamItem",
+    }
+)
+_EMOTION_COMMANDS = frozenset(
+    {
+        "ApplyEmotionBehavior",
+        "CommitEmotionProposal",
     }
 )
 
@@ -122,7 +137,75 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
     if command_type in _TUTOR_COMMANDS:
         return _dispatch_tutor(command_type, payload)
 
+    if command_type in _EMOTION_COMMANDS:
+        return _dispatch_emotion(command_type, payload)
+
     raise CommandNotImplementedError(f"unhandled command_type {command_type!r}")
+
+
+def _dispatch_emotion(
+    command_type: str, payload: Mapping[str, Any]
+) -> CommandResult:
+    from ailos_domain.emotion import EmotionProposalRejected
+
+    from ailos_api.emotion_runtime import get_emotion_service
+
+    svc = get_emotion_service()
+    student_id = UUID(str(payload["student_id"]))
+    signals_or_ids = payload.get("behavior_event_ids")
+    if not isinstance(signals_or_ids, list):
+        raise CommandRejected("behavior_event_ids must be a list")
+    evidence = [str(x) for x in signals_or_ids]
+
+    try:
+        if command_type == "ApplyEmotionBehavior":
+            raw_signals = payload.get("signals")
+            if not isinstance(raw_signals, list):
+                raise CommandRejected("signals must be a list")
+            result = svc.apply_behavior(
+                student_id,
+                signals=[str(s) for s in raw_signals],
+                behavior_event_ids=evidence,
+            )
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="emotion_behavior_applied",
+                payload={
+                    "emotion_state": result.state.to_dict(),
+                    "load_reduction": result.load_reduction.to_dict(),
+                    "event_id": str(result.event.event_id),
+                },
+            )
+
+        if command_type == "CommitEmotionProposal":
+            proposal = payload.get("proposal")
+            if not isinstance(proposal, Mapping):
+                raise CommandRejected("proposal must be a mapping")
+            result = svc.hybrid_commit(
+                student_id,
+                proposal=dict(proposal),
+                behavior_event_ids=evidence,
+            )
+            return CommandResult(
+                status="ok",
+                command_type=command_type,
+                detail="emotion_hybrid_commit",
+                payload={
+                    "emotion_state": result.state.to_dict(),
+                    "load_reduction": result.load_reduction.to_dict(),
+                    "event_id": str(result.event.event_id),
+                },
+            )
+    except EmotionProposalRejected as exc:
+        return CommandResult(
+            status="rejected",
+            command_type=command_type,
+            detail=str(exc),
+            payload={"emotion_state": svc.get_or_init(student_id).to_dict()},
+        )
+
+    raise CommandNotImplementedError(f"unhandled emotion command {command_type!r}")
 
 
 def _dispatch_content(

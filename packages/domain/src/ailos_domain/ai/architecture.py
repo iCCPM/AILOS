@@ -28,6 +28,8 @@ FORBIDDEN_IMPORT_SNIPPETS: tuple[str, ...] = (
     "ailos_domain.constraint.engine",
     "ailos_domain.assessment.service",
     "ailos_domain.learning.service",
+    "ailos_domain.emotion.service",
+    "EmotionService",
     "score_constraints",
     "identify_drum",
 )

@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from ailos_domain.emotion.load_reduction import (
+    LoadReductionPolicy,
+    evaluate_load_reduction,
+    hard_l4_ids_from_graph,
+)
+from ailos_domain.emotion.models import EmotionState
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import InMemoryEventStore
 from ailos_domain.forgetting.models import FsrsMemoryState
@@ -104,6 +110,7 @@ class PlanGenerationResult:
     school_exam_48h: bool
     chain_event_id: UUID
     plan_event_id: UUID
+    load_reduction: LoadReductionPolicy | None = None
 
 
 def _utc_now() -> datetime:
@@ -167,6 +174,8 @@ class PlanService:
         elevate_on_infeasible: bool = True,
         at_risk_rule: AtRiskRule | None = None,
         adapt_from: LearningPlan | None = None,
+        emotion_state: EmotionState | None = None,
+        load_reduction: LoadReductionPolicy | None = None,
     ) -> PlanGenerationResult:
         """Full CCPM pipeline. Adapting supersedes the previous Active plan."""
         if goal.student_id != student.student_id:
@@ -216,7 +225,13 @@ class PlanService:
             now=clock,
         )
 
-        # 3) Items — recall-first + school suppress new lessons
+        # 2b) TP-24 Emotion load reduction (does not alter school/recall priority).
+        lr = load_reduction or evaluate_load_reduction(emotion_state)
+        hard_ids = (
+            hard_l4_ids_from_graph(graph, chain.node_ids) if lr.active else frozenset()
+        )
+
+        # 3) Items — recall-first + school suppress new lessons (+ emotion LR)
         items = build_plan_items(
             chain,
             buffers,
@@ -225,6 +240,8 @@ class PlanService:
             exam_related_kp_ids=exam_related_kp_ids,
             node_durations=node_durations,
             include_chain_learn=True,
+            load_reduction=lr,
+            hard_l4_ids=hard_ids,
         )
         validate_plan_structure(chain=chain, items=items, buffers=buffers)
 
@@ -332,6 +349,7 @@ class PlanService:
                 "school_exam_48h": school.exam_within_48h,
                 "recall_due_count": len(due),
                 "requires_replanning": requires_replanning(buffers),
+                "load_reduction": lr.to_dict() if lr.active else None,
                 "supersedes_plan_id": (
                     str(adapt_from.plan_id) if adapt_from else None
                 ),
@@ -350,6 +368,7 @@ class PlanService:
             school_exam_48h=school.exam_within_48h,
             chain_event_id=chain_event.event_id,
             plan_event_id=plan_event.event_id,
+            load_reduction=lr,
         )
 
     def adapt_plan(

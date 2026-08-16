@@ -74,6 +74,11 @@ export interface ContentSourcesQuery {
   idle_windows: CrawlIdleWindow[];
 }
 
+/** TP-24 EmotionState read — field names match DATABASE_SCHEMA §8 / EmotionState. */
+export interface EmotionStateQuery {
+  emotion_state: EmotionState;
+}
+
 /** Data-source annotation required on every page. */
 export interface PageDataSource {
   mode: "mock" | "api";

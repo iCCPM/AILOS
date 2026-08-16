@@ -1,12 +1,15 @@
-import type { PageDataSource } from "@ailos/contracts";
+import { useEffect, useState } from "react";
+import type { EmotionState, PageDataSource, TwinPanelQuery } from "@ailos/contracts";
 import { GoalPortraitCard } from "../components/GoalPortraitCard";
 import { SourceBadge } from "../components/SourceBadge";
 import { BUFFER_ZH, constraintLabel, kpLabel } from "../labels";
 import { loadTwinPanel } from "../mocks/load";
+import { queryEmotionState } from "../api/client";
 
+/** TP-24 emotion domain + HTTP landed; Twin still awaits TP-16 drum API. */
 const source: PageDataSource = {
   mode: "mock",
-  pending_tps: ["TP-16", "TP-24"],
+  pending_tps: ["TP-16"],
 };
 
 const emotionDims = [
@@ -18,9 +21,34 @@ const emotionDims = [
 ] as const;
 
 export function TwinPage() {
-  const data = loadTwinPanel();
+  const base = loadTwinPanel();
+  const [data, setData] = useState<TwinPanelQuery>(base);
   const drum = data.twin_state.payload.constraint;
   const buffers = data.twin_state.payload.buffers;
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const live = await queryEmotionState(base.student_profile.student_id);
+        if (cancelled) return;
+        const emotion = live.emotion_state as EmotionState;
+        setData((prev) => ({
+          ...prev,
+          emotion_state: emotion,
+          goal_portrait: {
+            ...prev.goal_portrait,
+            anxiety_softened: emotion.anxiety > prev.goal_portrait.anxiety_threshold,
+          },
+        }));
+      } catch {
+        /* keep mock emotion when API down */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [base.student_profile.student_id]);
 
   return (
     <section className="page">

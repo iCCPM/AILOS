@@ -79,6 +79,22 @@ export interface UpdateCrawlPolicyCommand {
   enabled?: boolean;
 }
 
+/** TP-24 — deterministic behavior → emotion_state (rule writer). */
+export interface ApplyEmotionBehaviorCommand {
+  command_type: "ApplyEmotionBehavior";
+  student_id: string;
+  signals: string[];
+  behavior_event_ids: string[];
+}
+
+/** TP-24 — AI EmotionProposal hybrid commit; empty evidence → rejected, no dim write. */
+export interface CommitEmotionProposalCommand {
+  command_type: "CommitEmotionProposal";
+  student_id: string;
+  proposal: Record<string, unknown>;
+  behavior_event_ids: string[];
+}
+
 export type AilosCommand =
   | StartNextActionCommand
   | OpenMistakeCommand
@@ -89,4 +105,6 @@ export type AilosCommand =
   | AddSiteSourceCommand
   | RemoveSiteSourceCommand
   | IngestContentPasteCommand
-  | UpdateCrawlPolicyCommand;
+  | UpdateCrawlPolicyCommand
+  | ApplyEmotionBehaviorCommand
+  | CommitEmotionProposalCommand;

@@ -265,6 +265,7 @@ L2 上卷为读模型，不单独当 BKT 真相。P1 若某节点尚无 L4，允
 | updated_at | timestamptz | 是 | |
 | last_event_id | uuid | 是 | |
 
+**写入纪律（TP-24）：** 仅规则服务（`emotion-rule:v1`）写入五维；AI 提案经 `hybrid_commit` 且必须携带行为事件证据，否则拒绝且不落库。Planning 读 `anxiety`/`frustration`≥0.7 触发降载（不改 Drum/学校优先级语义）。  
 深度情感模型特征列：`[仅架构占位]` 不建。
 
 ---

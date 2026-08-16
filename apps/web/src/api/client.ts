@@ -1,6 +1,10 @@
-/** Thin HTTP client for TP-19 companion / tutor wiring. */
+/** Thin HTTP client for TP-19 companion / tutor + TP-24 emotion wiring. */
 
-import type { AilosCommand, CompanionChatQuery } from "@ailos/contracts";
+import type {
+  AilosCommand,
+  CompanionChatQuery,
+  EmotionStateQuery,
+} from "@ailos/contracts";
 
 const API_BASE =
   (typeof import.meta !== "undefined" &&
@@ -13,6 +17,14 @@ export async function queryCompanionChat(studentId: string) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`companion-chat ${res.status}`);
   return res.json() as Promise<CompanionChatQuery>;
+}
+
+export async function queryEmotionState(studentId: string) {
+  const url = new URL("/queries/emotion-state", API_BASE);
+  url.searchParams.set("student_id", studentId);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`emotion-state ${res.status}`);
+  return res.json() as Promise<EmotionStateQuery>;
 }
 
 export async function postCommand(body: AilosCommand) {
