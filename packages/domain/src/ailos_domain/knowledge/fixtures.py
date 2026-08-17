@@ -148,6 +148,12 @@ _PREREQ: list[tuple[str, str]] = [
     ("ALG-EQ2", "ZKS-EQ"),
     ("ALG-INEQ", "ZKS-EQ"),
     ("ALG-QUAD", "ZKS-EQ"),
+    # §2 ZKS-CALC 计算与化简专练的前置（原孤儿节点，2026-08-17 补）
+    ("ALG-RAT", "ZKS-CALC"),
+    ("ALG-EXP", "ZKS-CALC"),
+    ("ALG-MUL", "ZKS-CALC"),
+    ("ALG-FRAC", "ZKS-CALC"),
+    ("ALG-RAD", "ZKS-CALC"),
     # §3 functions
     ("ALG-EQ1", "FUN-VAR"),
     ("FUN-VAR", "FUN-CON"),
@@ -230,6 +236,38 @@ _EXTRA_EDGES: list[tuple[str, str, str]] = [
     ("GEO-PYTH", "ALG-RAD", EdgeType.RELATED.value),
     # Derived: mixed L4 hangs on L2 across L3s
     ("ALG-QUAD", "ALG-QUAD-L4-mixed", EdgeType.DERIVED.value),
+    # Related: 新定义/阅读理解 ← 代数推理（原孤儿节点，2026-08-17 补）
+    ("ALG-REASON", "ZKS-NEW", EdgeType.RELATED.value),
+]
+
+# ZKS 专题 → 关键 L4 锚点（Related；供考前组卷抽题与 ego 局部网，dep graph §5b）
+_ZKS_L4_RELATED: list[tuple[str, str]] = [
+    ("ZKS-CALC", "ALG-RAT-L4-mixed-ops"),
+    ("ZKS-CALC", "ALG-MUL-L4-formula-use"),
+    ("ZKS-CALC", "ALG-FRAC-L4-add-sub"),
+    ("ZKS-CALC", "ALG-RAD-L4-add-sub"),
+    ("ZKS-EQ", "ALG-EQ2-L4-word"),
+    ("ZKS-EQ", "ALG-INEQ-L4-word"),
+    ("ZKS-EQ", "ALG-QUAD-L4-word"),
+    ("ZKS-FUN", "FUN-LIN-L4-solve-k"),
+    ("ZKS-FUN", "FUN-INV-L4-area"),
+    ("ZKS-FUN", "FUN-QUAD-L4-max-min"),
+    ("ZKS-PRF", "GEO-TRI-L4-use"),
+    ("ZKS-PRF", "GEO-PROOF-L4-aux"),
+    ("ZKS-PRF", "GEO-PROOF-L4-comprehensive"),
+    ("ZKS-CIRC", "GEO-CIRC-L4-tangent"),
+    ("ZKS-CIRC", "GEO-CIRC-L4-shadow"),
+    ("ZKS-CIRC", "GEO-TRIG-L4-elevation"),
+    ("ZKS-STP", "STP-PR2-L4-tree"),
+    ("ZKS-STP", "STP-APP-L4-multi-chart"),
+    ("ZKS-STP", "STP-APP-L4-decision"),
+    ("ZKS-DYN", "GEO-QUAD-L4-proof"),
+    ("ZKS-DYN", "GEO-SQ-L4-mixed"),
+    ("ZKS-NEW", "ALG-REASON-L4-pattern"),
+    ("ZKS-NEW", "ALG-REASON-L4-proof"),
+    ("ZKS-CAP", "ALG-QUAD-L4-mixed"),
+    ("ZKS-CAP", "FUN-QUAD-L4-mixed"),
+    ("ZKS-CAP", "GEO-SIM-L4-model"),
 ]
 
 
@@ -443,6 +481,10 @@ def load_sz_junior_math_graph() -> KnowledgeGraph:
         )
     for frm, to, typ in _EXTRA_EDGES:
         graph.add_edge(KnowledgeEdge(from_id=frm, to_id=to, type=typ))
+    for frm, to in _ZKS_L4_RELATED:
+        graph.add_edge(
+            KnowledgeEdge(from_id=frm, to_id=to, type=EdgeType.RELATED.value)
+        )
     # Explicit Successor sample (also derivable from Prerequisite)
     graph.add_edge(
         KnowledgeEdge(

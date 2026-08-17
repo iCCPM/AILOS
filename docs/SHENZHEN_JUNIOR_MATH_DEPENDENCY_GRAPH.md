@@ -38,7 +38,10 @@ ALG-RAT → ALG-REAL → ALG-RAD
 ALG-FAC + ALG-EQ1 + ALG-REAL → ALG-QUAD
 ALG-MUL → ALG-REASON
 ALG-EQ1 + ALG-EQ2 + ALG-INEQ + ALG-QUAD → ZKS-EQ
+ALG-RAT + ALG-EXP + ALG-MUL + ALG-FRAC + ALG-RAD → ZKS-CALC（2026-08-17 补：原孤儿节点）
 ```
+
+`ALG-REASON —Related→ ZKS-NEW`（2026-08-17 补：新定义/阅读理解的代数推理支撑；跨切技能不作 Prerequisite）
 
 ---
 
@@ -89,6 +92,27 @@ GEO-PYTH + GEO-TRIG → MOD-GEO
 STP-ANA → MOD-STA
 MOD-* → MOD-PRJ
 ```
+
+---
+
+## 5b. 中考专题 → 关键 L4 锚点（Related，2026-08-17 补）
+
+专题不发明新数学对象（KG §2.6），但组卷与 ego 局部网需要知道每个专题**抽到哪些技能单元**。
+以下 `ZKS-* —Related→ L4` 边是这个映射的权威清单（实现在 fixtures `_ZKS_L4_RELATED`）：
+
+```text
+ZKS-CALC → ALG-RAT-L4-mixed-ops, ALG-MUL-L4-formula-use, ALG-FRAC-L4-add-sub, ALG-RAD-L4-add-sub
+ZKS-EQ   → ALG-EQ2-L4-word, ALG-INEQ-L4-word, ALG-QUAD-L4-word
+ZKS-FUN  → FUN-LIN-L4-solve-k, FUN-INV-L4-area, FUN-QUAD-L4-max-min
+ZKS-PRF  → GEO-TRI-L4-use, GEO-PROOF-L4-aux, GEO-PROOF-L4-comprehensive
+ZKS-CIRC → GEO-CIRC-L4-tangent, GEO-CIRC-L4-shadow, GEO-TRIG-L4-elevation
+ZKS-STP  → STP-PR2-L4-tree, STP-APP-L4-multi-chart, STP-APP-L4-decision
+ZKS-DYN  → GEO-QUAD-L4-proof, GEO-SQ-L4-mixed
+ZKS-NEW  → ALG-REASON-L4-pattern, ALG-REASON-L4-proof
+ZKS-CAP  → ALG-QUAD-L4-mixed, FUN-QUAD-L4-mixed, GEO-SIM-L4-model
+```
+
+规则：Related 只用于**抽题与展示**，不解锁、不进关键链（Planning 仍只读 Prerequisite，§6）。
 
 ---
 

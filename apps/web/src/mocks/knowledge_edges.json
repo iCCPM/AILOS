@@ -1850,6 +1850,31 @@
     "type": "Prerequisite"
   },
   {
+    "from_id": "ALG-RAT",
+    "to_id": "ZKS-CALC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-EXP",
+    "to_id": "ZKS-CALC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-MUL",
+    "to_id": "ZKS-CALC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-FRAC",
+    "to_id": "ZKS-CALC",
+    "type": "Prerequisite"
+  },
+  {
+    "from_id": "ALG-RAD",
+    "to_id": "ZKS-CALC",
+    "type": "Prerequisite"
+  },
+  {
     "from_id": "ALG-EQ1",
     "to_id": "FUN-VAR",
     "type": "Prerequisite"
@@ -2198,6 +2223,141 @@
     "from_id": "ALG-QUAD",
     "to_id": "ALG-QUAD-L4-mixed",
     "type": "Derived"
+  },
+  {
+    "from_id": "ALG-REASON",
+    "to_id": "ZKS-NEW",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CALC",
+    "to_id": "ALG-RAT-L4-mixed-ops",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CALC",
+    "to_id": "ALG-MUL-L4-formula-use",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CALC",
+    "to_id": "ALG-FRAC-L4-add-sub",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CALC",
+    "to_id": "ALG-RAD-L4-add-sub",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-EQ",
+    "to_id": "ALG-EQ2-L4-word",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-EQ",
+    "to_id": "ALG-INEQ-L4-word",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-EQ",
+    "to_id": "ALG-QUAD-L4-word",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-FUN",
+    "to_id": "FUN-LIN-L4-solve-k",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-FUN",
+    "to_id": "FUN-INV-L4-area",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-FUN",
+    "to_id": "FUN-QUAD-L4-max-min",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-PRF",
+    "to_id": "GEO-TRI-L4-use",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-PRF",
+    "to_id": "GEO-PROOF-L4-aux",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-PRF",
+    "to_id": "GEO-PROOF-L4-comprehensive",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CIRC",
+    "to_id": "GEO-CIRC-L4-tangent",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CIRC",
+    "to_id": "GEO-CIRC-L4-shadow",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CIRC",
+    "to_id": "GEO-TRIG-L4-elevation",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-STP",
+    "to_id": "STP-PR2-L4-tree",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-STP",
+    "to_id": "STP-APP-L4-multi-chart",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-STP",
+    "to_id": "STP-APP-L4-decision",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-DYN",
+    "to_id": "GEO-QUAD-L4-proof",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-DYN",
+    "to_id": "GEO-SQ-L4-mixed",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-NEW",
+    "to_id": "ALG-REASON-L4-pattern",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-NEW",
+    "to_id": "ALG-REASON-L4-proof",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CAP",
+    "to_id": "ALG-QUAD-L4-mixed",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CAP",
+    "to_id": "FUN-QUAD-L4-mixed",
+    "type": "Related"
+  },
+  {
+    "from_id": "ZKS-CAP",
+    "to_id": "GEO-SIM-L4-model",
+    "type": "Related"
   },
   {
     "from_id": "ALG-FAC",
