@@ -28,13 +28,14 @@ class AIRole(StrEnum):
 
 
 class AICapability(StrEnum):
-    """Five Phase 0.6 capability domains (AI_ARCHITECTURE §2.9)."""
+    """Capability domains (AI_ARCHITECTURE §2.9 + TP-38 Collecting)."""
 
     DIAGNOSING = "Diagnosing"
     REVIEWING = "Reviewing"
     GENERATING = "Generating"
     CURATING = "Curating"
     OCR_ANALYSIS = "OCR Analysis"
+    COLLECTING = "Collecting"
 
 
 ROLES: frozenset[str] = frozenset(r.value for r in AIRole)
@@ -48,6 +49,7 @@ _ROLE_CAPABILITY: Mapping[AICapability, frozenset[AIRole]] = {
     AICapability.GENERATING: frozenset({AIRole.EXAMINER}),
     AICapability.CURATING: frozenset(),  # governance; optional persona
     AICapability.OCR_ANALYSIS: frozenset({AIRole.TEACHER, AIRole.EXAMINER}),
+    AICapability.COLLECTING: frozenset({AIRole.TEACHER}),
 }
 
 # Roles that may interact without an explicit capability (dialogue-only personas).

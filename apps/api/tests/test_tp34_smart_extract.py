@@ -243,6 +243,17 @@ def test_resolve_llm_config_picks_app_settings_flash_profile(
     """
     reset_settings_runtime()
     settings = get_settings_runtime()
+    from ailos_domain.ai.model_routes import ModelRouteEntry
+    from ailos_domain.ai.registry import AICapability
+
+    # Flash fallback must not be shadowed by a Collecting binding (TP-38).
+    for key, entry in list(settings.route_store.routes.items()):
+        if entry.capability == AICapability.COLLECTING.value:
+            settings.route_store.routes[key] = ModelRouteEntry(
+                role=entry.role,
+                capability=entry.capability,
+                profile_ref=None,
+            )
     flash_row = {
         "profile_id": "profile-deepseek4flash",
         "display_name": "deepseek4flash",

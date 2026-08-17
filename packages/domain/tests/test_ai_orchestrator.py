@@ -68,12 +68,13 @@ def _orch(
 # --- Registry -----------------------------------------------------------------
 
 
-def test_registry_exposes_six_roles_and_five_capabilities() -> None:
+def test_registry_exposes_six_roles_and_six_capabilities() -> None:
     snap = registry_snapshot()
     assert set(snap["roles"]) == {r.value for r in AIRole}
     assert len(snap["roles"]) == 6
     assert set(snap["capabilities"]) == {c.value for c in AICapability}
-    assert len(snap["capabilities"]) == 5
+    assert len(snap["capabilities"]) == 6
+    assert AICapability.COLLECTING.value in snap["capabilities"]
 
 
 def test_undeclared_role_refused() -> None:

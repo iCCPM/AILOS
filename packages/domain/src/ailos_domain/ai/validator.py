@@ -124,6 +124,12 @@ def _validate_curating(obj: Mapping[str, Any]) -> None:
     _require_str(obj, "content_item_id")
 
 
+def _validate_collecting(obj: Mapping[str, Any]) -> None:
+    """Collecting primary path is browser-use; orchestrator only needs an object."""
+    if not isinstance(obj, Mapping):
+        raise OutputValidationError("Collecting output must be an object")
+
+
 def _validate_ocr(obj: Mapping[str, Any]) -> bool:
     """Returns True when low-confidence → Dispute path."""
     _require_str(obj, "text")
@@ -160,6 +166,7 @@ _CAPABILITY_VALIDATORS = {
     AICapability.REVIEWING: _validate_reviewing,
     AICapability.GENERATING: _validate_generating,
     AICapability.CURATING: _validate_curating,
+    AICapability.COLLECTING: _validate_collecting,
 }
 
 

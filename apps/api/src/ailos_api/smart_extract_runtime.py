@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
+from ailos_domain.ai.registry import AICapability, AIRole
 from ailos_domain.content import SourceLayer
 from ailos_domain.content.errors import SiteSourceError
 
@@ -72,27 +73,69 @@ def _llm_config_from_public_row(row: Mapping[str, Any], store: Any) -> dict[str,
     }
 
 
+def _public_row_for_profile_id(
+    pid: str,
+    public_rows: list[Mapping[str, Any]],
+    store: Any,
+) -> dict[str, Any] | None:
+    row = next((p for p in public_rows if str(p.get("profile_id")) == pid), None)
+    if row is not None:
+        return dict(row)
+    profile = store.get_profile(pid)
+    if profile is None:
+        return None
+    return profile.to_public_dict()
+
+
+def _collecting_bound_row(
+    store: Any, public_rows: list[Mapping[str, Any]]
+) -> dict[str, Any] | None:
+    """Return the Collecting route's profile row when a profile_ref is bound."""
+    cap = AICapability.COLLECTING.value
+    entries = [
+        e
+        for e in store.routes.values()
+        if e.capability == cap and e.profile_ref
+    ]
+    entries.sort(
+        key=lambda e: (0 if e.role == AIRole.TEACHER.value else 1, e.route_key())
+    )
+    for entry in entries:
+        row = _public_row_for_profile_id(str(entry.profile_ref), public_rows, store)
+        if row is not None:
+            return row
+    return None
+
+
 def _resolve_llm_config(profile_id: str | None) -> dict[str, Any]:
-    """Pick LLM config from the same profile list as GET /queries/app-settings."""
+    """Two-level pick: Collecting route binding, else flash from AppSettingsQuery."""
     settings = get_settings_runtime()
     public_rows = list(settings.app_settings_query().get("model_profiles") or [])
     store = settings.route_store
 
     row: Mapping[str, Any] | None = None
+    source = "flash_pick"
+
     if profile_id:
-        want = str(profile_id)
-        row = next(
-            (p for p in public_rows if str(p.get("profile_id")) == want),
-            None,
-        )
+        row = _public_row_for_profile_id(str(profile_id), public_rows, store)
+        if row is not None:
+            source = "profile_id"
+
+    if row is None:
+        bound = _collecting_bound_row(store, public_rows)
+        if bound is not None:
+            row = bound
+            source = "collecting_route"
+
     if row is None:
         picked = pick_flash_profile(public_rows)
         row = dict(picked) if picked is not None else None
+        source = "flash_pick"
 
     if row is not None:
-        # Use the AppSettingsQuery row even if route_store.get_profile misses
-        # (owner 真机实证：选中后回落到 Teacher/stub).
-        return _llm_config_from_public_row(row, store)
+        cfg = _llm_config_from_public_row(row, store)
+        cfg["profile_source"] = source
+        return cfg
 
     profile = store.resolve_profile("Teacher", None)
     api_key = ""
@@ -105,6 +148,7 @@ def _resolve_llm_config(profile_id: str | None) -> dict[str, Any]:
         "model_id": profile.model_id,
         "endpoint": profile.endpoint,
         "api_key": api_key,
+        "profile_source": "teacher_fallback",
     }
 
 
@@ -218,6 +262,7 @@ def run_smart_extract(
         "profile_id": llm_config.get("profile_id"),
         "display_name": llm_config.get("display_name"),
         "provider": llm_config.get("provider"),
+        "profile_source": llm_config.get("profile_source"),
         "extracted_count": len(result.questions),
         "ingested_count": len(item_ids),
         # Newly ingested items are never QA-passed / selectable.

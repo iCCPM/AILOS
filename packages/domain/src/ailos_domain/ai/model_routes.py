@@ -155,6 +155,14 @@ def default_model_routes() -> list[ModelRouteEntry]:
                 profile_ref=DEFAULT_STUB_PROFILE_ID,
             )
         )
+    # TP-38: visible Collecting row; unbound until AI 路由页 selects a profile.
+    routes.append(
+        ModelRouteEntry(
+            role=AIRole.TEACHER.value,
+            capability=AICapability.COLLECTING.value,
+            profile_ref=None,
+        )
+    )
     return routes
 
 

@@ -111,6 +111,7 @@ export const AI_CAPABILITY_ZH: Record<string, string> = {
   Generating: "出题",
   Curating: "选题",
   "OCR Analysis": "识图",
+  Collecting: "采集抽取",
 };
 
 export function kpLabel(id: string): string {

@@ -64,6 +64,7 @@ const CAPABILITY_DOMAINS = [
   "Generating",
   "Curating",
   "OCR Analysis",
+  "Collecting",
 ] as const;
 
 function routeKey(route: Pick<ModelRoute, "role" | "capability">): string {

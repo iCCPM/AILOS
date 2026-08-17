@@ -83,6 +83,17 @@ describe("TP-28/32 settings center", () => {
     expect(page).toContain('"OCR Analysis"');
   });
 
+  it("TP-38 AI 路由页 shows Collecting 采集抽取 as a configurable capability", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    const labels = readFileSync(join(webRoot, "src/labels.ts"), "utf8");
+    expect(labels).toContain('Collecting: "采集抽取"');
+    expect(page).toContain('"Collecting"');
+    expect(page).toContain("CAPABILITY_DOMAINS");
+    expect(page).toContain("选择档案");
+    expect(page).toContain("UpdateModelRoute");
+    expect(page).toContain("aiCapabilityLabel");
+  });
+
   it("connection test does not market stub mode as live success", () => {
     const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
     expect(page).toContain("未真实拨测");
