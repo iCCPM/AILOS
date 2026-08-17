@@ -19,6 +19,8 @@ from typing import Any, Protocol
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
+from ailos_domain.ai.openai_compatible import normalize_openai_base
+
 _FLASH_HINTS = ("flash", "mini", "lite", "nano", "small", "haiku", "fast")
 _ABANDON_MARKERS = (
     ("captcha", "captcha"),
@@ -321,7 +323,10 @@ class LiveBrowserUseRunner:
             )
 
         model = str(llm_config.get("model_id") or "gpt-4.1-mini")
-        base = str(llm_config.get("endpoint") or "").strip() or None
+        raw_base = str(llm_config.get("endpoint") or "").strip() or None
+        # openai SDK appends /chat/completions itself — strip it from pasted full URLs
+        # (owner live evidence 2026-08-17: full path caused .../chat/completions/chat/completions 404).
+        base = normalize_openai_base(raw_base) if raw_base else None
         key = str(llm_config.get("api_key") or "").strip() or "missing"
         llm_kwargs: dict[str, Any] = {"model": model, "api_key": key}
         if base:
