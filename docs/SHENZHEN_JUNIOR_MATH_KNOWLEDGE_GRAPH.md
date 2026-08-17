@@ -173,7 +173,8 @@ Constitution 字段 + `subject`（Mathematics 等）、`stage`、`level`、`cont
 **Status：** 已发布（AI 草案 → owner 裁决发布，2026-08-17，内容治理流程见 DOMAIN_MODEL §2.4「修改：内容治理；AI 仅草案」）。  
 **实现：** `packages/domain/src/ailos_domain/knowledge/l34_catalog.py`（ fixtures.py 建图时消费）。  
 **ID 规范：** §3，`{L2}-L3-{slug}` / `{L2}-L4-{slug}`；下表只列 slug。  
-**范围：** 43 个非 ZKS L2（104 个 L3 课时、181 个 L4 技能单元）；ZKS 专题引用其他节点（§2.6），不展开，mastery 维持 `l2_fallback`。
+**范围：** 43 个非 ZKS L2（104 个 L3 课时、181 个 L4 技能单元）；ZKS 专题引用其他节点（§2.6），不展开，mastery 维持 `l2_fallback`。  
+**能力矩阵：** 全部 190 个 L4（含 §4 ALG-QUAD）已挂 KP×Skill 矩阵的 recall/understand/apply/analyze 四层 Bloom Skill（2026-08-17 owner 批准；evaluate/create P1 不挂；实现在 `skill_fixtures.py`，权威见 DOMAIN_MODEL §2.4b）。
 
 ### ALG 数与代数（ALG-QUAD 见 §4）
 

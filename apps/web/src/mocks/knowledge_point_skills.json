@@ -1,5 +1,581 @@
 [
   {
+    "knowledge_point_id": "ALG-EQ1-L4-basic",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-basic",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-basic",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-basic",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-bracket-frac",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-bracket-frac",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-bracket-frac",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-bracket-frac",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-quantity",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-quantity",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-quantity",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-quantity",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-trip",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-trip",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-trip",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ1-L4-word-trip",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-elimination",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-elimination",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-elimination",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-elimination",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-graph-link",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-graph-link",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-graph-link",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-graph-link",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-substitution",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-substitution",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-substitution",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-substitution",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EQ2-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-add-sub",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-add-sub",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-add-sub",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-add-sub",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-bracket",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-bracket",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-bracket",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-bracket",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-expression",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-expression",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-expression",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-expression",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-like-terms",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-like-terms",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-like-terms",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-like-terms",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-value",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-value",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-value",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-EXP-L4-value",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-common-factor",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-common-factor",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-common-factor",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-common-factor",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-cross",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-cross",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-cross",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-cross",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-formula",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-formula",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-formula",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-formula",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-group",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-group",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-group",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-group",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-mixed",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-mixed",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-mixed",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FAC-L4-mixed",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-add-sub",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-add-sub",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-add-sub",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-add-sub",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-mul-div",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-mul-div",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-mul-div",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-mul-div",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-simplify",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-simplify",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-simplify",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-simplify",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-solve",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-solve",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-solve",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-solve",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-FRAC-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-number-line",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-number-line",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-number-line",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-number-line",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-solve",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-solve",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-solve",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-solve",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-system",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-system",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-system",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-system",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-INEQ-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-div",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-div",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-div",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-div",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-formula-use",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-formula-use",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-formula-use",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-formula-use",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-mul",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-mul",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-mul",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-mul",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-power-rules",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-power-rules",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-power-rules",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-power-rules",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-square",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-square",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-square",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-MUL-L4-square",
+    "skill_id": "bloom-understand"
+  },
+  {
     "knowledge_point_id": "ALG-QUAD-L4-complete-square",
     "skill_id": "bloom-analyze"
   },
@@ -178,5 +754,2325 @@
   {
     "knowledge_point_id": "ALG-QUAD-L4-word",
     "skill_id": "math-quad-model"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-add-sub",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-add-sub",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-add-sub",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-add-sub",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-mul-div",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-mul-div",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-mul-div",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-mul-div",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-simplify",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-simplify",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-simplify",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAD-L4-simplify",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-add-sub",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-add-sub",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-add-sub",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-add-sub",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-law",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-law",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-law",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-law",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mixed-ops",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mixed-ops",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mixed-ops",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mixed-ops",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mul-div",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mul-div",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mul-div",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-mul-div",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-number-line",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-number-line",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-number-line",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-RAT-L4-number-line",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-cbrt",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-cbrt",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-cbrt",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-cbrt",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-classify",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-classify",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-classify",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-classify",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-estimate",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-estimate",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-estimate",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-estimate",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-ops",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-ops",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-ops",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-ops",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-sqrt",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-sqrt",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-sqrt",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REAL-L4-sqrt",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-complete-square",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-complete-square",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-complete-square",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-complete-square",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-pattern",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-pattern",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-pattern",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-pattern",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-proof",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-proof",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-proof",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-proof",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-transform",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-transform",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-transform",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "ALG-REASON-L4-transform",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-choose-model",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-choose-model",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-choose-model",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-choose-model",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-optimize",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-optimize",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-optimize",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-optimize",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-piecewise",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-piecewise",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-piecewise",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-APP-L4-piecewise",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-repr",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-repr",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-repr",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-repr",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-value",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-value",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-value",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-CON-L4-value",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-area",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-area",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-area",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-area",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-solve-k",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-solve-k",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-solve-k",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-solve-k",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-INV-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-solve-k",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-solve-k",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-solve-k",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-solve-k",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-word",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-word",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-word",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-LIN-L4-word",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-forms",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-forms",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-forms",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-forms",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-max-min",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-max-min",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-max-min",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-max-min",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-mixed",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-mixed",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-mixed",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-mixed",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-transform",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-transform",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-transform",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-QUAD-L4-transform",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-discriminant-link",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-discriminant-link",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-discriminant-link",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-discriminant-link",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-ineq-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-ineq-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-ineq-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-ineq-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-root-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-root-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-root-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-REL-L4-root-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-formula-graph",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-formula-graph",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-formula-graph",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-formula-graph",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-graph-read",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-graph-read",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-graph-read",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-graph-read",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-table",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-table",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-table",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "FUN-VAR-L4-table",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-classify",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-classify",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-classify",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-classify",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-unfold",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-unfold",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-unfold",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-unfold",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-view",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-view",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-view",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-3D-L4-view",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-fold",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-fold",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-fold",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-fold",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-shortest",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-shortest",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-shortest",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-AX-L4-shortest",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-angle",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-angle",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-angle",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-angle",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-line",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-line",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-line",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-line",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-polygon",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-polygon",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-polygon",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-BASIC-L4-polygon",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-angle",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-angle",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-angle",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-angle",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-arc",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-arc",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-arc",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-arc",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-chord",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-chord",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-chord",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-chord",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-point-line",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-point-line",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-point-line",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-point-line",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-shadow",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-shadow",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-shadow",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-shadow",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-tangent",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-tangent",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-tangent",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-CIRC-L4-tangent",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-coord",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-coord",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-coord",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-coord",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-distance",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-distance",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-distance",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-distance",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-position",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-position",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-position",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-position",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-symmetry",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-symmetry",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-symmetry",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-COORD-L4-symmetry",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-angle-calc",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-angle-calc",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-angle-calc",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-angle-calc",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-judge",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-judge",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-judge",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-judge",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-perpendicular",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-perpendicular",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-perpendicular",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-perpendicular",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-vertical",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-vertical",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-vertical",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PAR-L4-vertical",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-parallel",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-parallel",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-parallel",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-parallel",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-restore",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-restore",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-restore",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-restore",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-view-draw",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-view-draw",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-view-draw",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROJ-L4-view-draw",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-aux",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-aux",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-aux",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-aux",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-chain",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-chain",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-chain",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-chain",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-comprehensive",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-comprehensive",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-comprehensive",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-comprehensive",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-format",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-format",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-format",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PROOF-L4-format",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-app",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-app",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-app",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-app",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-compute",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-compute",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-compute",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-compute",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-converse",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-converse",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-converse",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-converse",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-grid",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-grid",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-grid",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-PYTH-L4-grid",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-judge",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-judge",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-judge",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-judge",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-midline",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-midline",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-midline",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-midline",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-proof",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-proof",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-proof",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-proof",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-QUAD-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-app",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-app",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-app",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-app",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-homothety",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-homothety",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-homothety",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-homothety",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-judge",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-judge",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-judge",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-judge",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-model",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-model",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-model",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-model",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-property",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-property",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-property",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-property",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-ratio",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-ratio",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-ratio",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SIM-L4-ratio",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-mixed",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-mixed",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-mixed",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-mixed",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rect",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rect",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rect",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rect",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rhombus",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rhombus",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rhombus",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-rhombus",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-square",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-square",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-square",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-SQ-L4-square",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-construct",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-construct",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-construct",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-construct",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-coord",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-coord",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-coord",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-rotate-coord",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-concept",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-concept",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-concept",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-concept",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-coord",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-coord",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-coord",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRANS-L4-translate-coord",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-angle",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-angle",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-angle",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-angle",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-isosceles",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-isosceles",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-isosceles",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-isosceles",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-judge",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-judge",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-judge",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-judge",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-right",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-right",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-right",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-right",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-side",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-side",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-side",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-side",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-use",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-use",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-use",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRI-L4-use",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-definition",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-definition",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-definition",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-definition",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-elevation",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-elevation",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-elevation",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-elevation",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-slope",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-slope",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-slope",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-slope",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-solve",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-solve",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-solve",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-solve",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-special",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-special",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-special",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "GEO-TRIG-L4-special",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-build",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-build",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-build",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-build",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-extract",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-extract",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-extract",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-extract",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-verify",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-verify",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-verify",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-EQ-L4-verify",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-choose",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-choose",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-choose",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-choose",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-params",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-params",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-params",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-params",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-predict",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-predict",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-predict",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-FUN-L4-predict",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-path",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-path",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-path",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-path",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-similar-measure",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-similar-measure",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-similar-measure",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-similar-measure",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-trig-measure",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-trig-measure",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-trig-measure",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-GEO-L4-trig-measure",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-design",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-design",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-design",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-design",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-report",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-report",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-report",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-PRJ-L4-report",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-compare",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-compare",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-compare",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-compare",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-estimate",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-estimate",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-estimate",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "MOD-STA-L4-estimate",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-decision",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-decision",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-decision",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-decision",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-mean",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-mean",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-mean",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-mean",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-median-mode",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-median-mode",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-median-mode",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-median-mode",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-variance",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-variance",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-variance",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-ANA-L4-variance",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-complete-chart",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-complete-chart",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-complete-chart",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-complete-chart",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-decision",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-decision",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-decision",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-decision",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-multi-chart",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-multi-chart",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-multi-chart",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-APP-L4-multi-chart",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-draw",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-draw",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-draw",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-draw",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-read",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-read",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-read",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-chart-read",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-sample",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-sample",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-sample",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-sample",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-survey",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-survey",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-survey",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-COL-L4-survey",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-classical",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-classical",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-classical",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-classical",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-frequency",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-frequency",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-frequency",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-frequency",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-geometric",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-geometric",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-geometric",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR1-L4-geometric",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-estimate",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-estimate",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-estimate",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-estimate",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-fairness",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-fairness",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-fairness",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-fairness",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-tree",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-tree",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-tree",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-tree",
+    "skill_id": "bloom-understand"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-with-without",
+    "skill_id": "bloom-analyze"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-with-without",
+    "skill_id": "bloom-apply"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-with-without",
+    "skill_id": "bloom-recall"
+  },
+  {
+    "knowledge_point_id": "STP-PR2-L4-with-without",
+    "skill_id": "bloom-understand"
   }
 ]

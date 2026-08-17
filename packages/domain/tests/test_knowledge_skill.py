@@ -21,7 +21,7 @@ from ailos_domain.knowledge import (
     mastery_attachment_grain,
     verified_highest_bloom,
 )
-from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS
+from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS, EXPANSION_L4_IDS
 from ailos_domain.knowledge.skill_fixtures import (
     BLOOM_SKILL_IDS,
     EXPECTED_VERIFIED_HIGHEST,
@@ -38,12 +38,20 @@ def test_canonical_bloom_levels_are_six() -> None:
 def test_skill_matrix_is_not_a_bloom_tree() -> None:
     matrix = load_bloom_skill_matrix()
     assert matrix.is_matrix_not_tree()
-    # Same reusable Bloom skill hangs on every ALG-QUAD L4 (reuse, not copies).
+    # Same reusable Bloom skill hangs on every L4 — ALG-QUAD 范例 + §4b 全量展开。
     recall_kps = matrix.kps_for_skill(BLOOM_SKILL_IDS["recall"])
-    assert set(recall_kps) == set(ALG_QUAD_L4_IDS)
+    assert set(recall_kps) == set(ALG_QUAD_L4_IDS) | set(EXPANSION_L4_IDS)
     # Same L4 links multiple skills / bloom axes.
     formula_blooms = matrix.bloom_levels_for_kp("ALG-QUAD-L4-formula")
     assert {"recall", "understand", "apply", "analyze"} <= formula_blooms
+
+
+def test_expansion_l4s_link_four_core_blooms() -> None:
+    """§4b 展开的每个 L4 都挂齐 recall/understand/apply/analyze 四层（evaluate/create P1 不挂）。"""
+    matrix = load_bloom_skill_matrix()
+    core = {"recall", "understand", "apply", "analyze"}
+    for kp_id in EXPANSION_L4_IDS:
+        assert matrix.bloom_levels_for_kp(kp_id) == core
 
 
 def test_duplicate_matrix_link_rejected() -> None:

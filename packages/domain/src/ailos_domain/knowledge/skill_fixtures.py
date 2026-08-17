@@ -2,13 +2,17 @@
 
 Authority: DOMAIN §2.4b / §2.6, DATABASE_SCHEMA §3 / §5 mastery_competency.
 Portrait verified_highest_bloom values align with apps/web goal_portrait mock (TP-00D).
+
+Matrix coverage: every L4 (ALG-QUAD §4 + §4b full expansion) links the four core
+Bloom skills (recall/understand/apply/analyze); evaluate/create stay unlinked in P1.
+ALG-QUAD L4s additionally link the subject skill math-quad-model.
 """
 
 from __future__ import annotations
 
 from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge.competency import CompetencyStore, MasteryCompetency
-from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS
+from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS, EXPANSION_L4_IDS
 from ailos_domain.knowledge.skill import (
     BloomLevel,
     KnowledgePointSkill,
@@ -36,8 +40,9 @@ _BLOOM_DESCRIPTIONS: dict[str, str] = {
     BloomLevel.CREATE.value: "创造：综合建模或构造新解法",
 }
 
-# Bloom levels linked on every ALG-QUAD L4 (Recall≠Apply independence needs both).
-_ALG_QUAD_L4_BLOOMS: tuple[str, ...] = (
+# Bloom levels linked on every L4 (Recall≠Apply independence needs both).
+# 典型 Bloom 目标层级见 KG 文档；矩阵挂全下档是因为同一 L4 可在多个层级出题。
+_L4_CORE_BLOOMS: tuple[str, ...] = (
     BloomLevel.RECALL.value,
     BloomLevel.UNDERSTAND.value,
     BloomLevel.APPLY.value,
@@ -74,7 +79,7 @@ _STUDENT_A_COMPETENCY: list[tuple[str, str, float]] = [
 
 
 def load_bloom_skill_matrix() -> SkillMatrix:
-    """Six reusable Bloom skills + ALG-QUAD L4 matrix links (not a Bloom tree)."""
+    """Six reusable Bloom skills + full L4 matrix links (not a Bloom tree)."""
     matrix = SkillMatrix()
     for bloom, skill_id in BLOOM_SKILL_IDS.items():
         matrix.add_skill(
@@ -95,7 +100,7 @@ def load_bloom_skill_matrix() -> SkillMatrix:
         )
     )
     for kp_id in ALG_QUAD_L4_IDS:
-        for bloom in _ALG_QUAD_L4_BLOOMS:
+        for bloom in _L4_CORE_BLOOMS:
             matrix.link(
                 KnowledgePointSkill(
                     knowledge_point_id=kp_id,
@@ -108,6 +113,15 @@ def load_bloom_skill_matrix() -> SkillMatrix:
                 skill_id="math-quad-model",
             )
         )
+    # §4b expansion L4s: same four core Bloom skills (no subject skill yet).
+    for kp_id in EXPANSION_L4_IDS:
+        for bloom in _L4_CORE_BLOOMS:
+            matrix.link(
+                KnowledgePointSkill(
+                    knowledge_point_id=kp_id,
+                    skill_id=BLOOM_SKILL_IDS[bloom],
+                )
+            )
     return matrix
 
 
