@@ -94,18 +94,44 @@ def _build_engine() -> ContentEngine:
         on_fetch_logs_changed=upsert_fetch_logs,
     )
     if mode == "stub":
-        return ContentEngine(
+        engine = ContentEngine(
             **common,
             fetcher=load_recorded_fetcher(),
             live_throttle=False,
         )
-    from ailos_api.http_fetcher import HttpxContentFetcher
+    else:
+        from ailos_api.http_fetcher import HttpxContentFetcher
 
-    return ContentEngine(
-        **common,
-        fetcher=HttpxContentFetcher(),
-        live_throttle=True,
-    )
+        engine = ContentEngine(
+            **common,
+            fetcher=HttpxContentFetcher(),
+            live_throttle=True,
+        )
+    _publish_owner_approved_banks(engine)
+    return engine
+
+
+def _publish_owner_approved_banks(engine: ContentEngine) -> None:
+    """Publish owner-approved draft banks through the pipeline at engine build.
+
+    owner 2026-08-17 裁决「直接发」：ALG-QUAD 草案库逐条走完整流水线 + QA 门。
+    幂等：PG 已发布指纹跳过，重启不重复产生 ContentPublished 事件。
+    """
+    import logging
+
+    from ailos_domain.content.alg_quad_draft_bank import publish_alg_quad_draft_bank
+
+    from ailos_api.content_persist import load_published_fingerprints
+
+    log = logging.getLogger(__name__)
+    try:
+        stats = publish_alg_quad_draft_bank(
+            engine.pipeline, skip_fingerprints=load_published_fingerprints()
+        )
+        if stats["published"]:
+            log.info("owner-approved bank published: %s", stats)
+    except Exception:
+        log.exception("owner-approved bank publish failed")
 
 
 def get_content_engine() -> ContentEngine:

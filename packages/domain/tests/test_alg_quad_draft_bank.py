@@ -96,3 +96,59 @@ def test_every_draft_survives_pipeline_to_review_without_publish() -> None:
             assert item.parsed.spec["accepted"]
     # 草案纪律：干跑全程零发布，选题器看不到任何题。
     assert pipe.store.questions_published() == ()
+
+
+def test_publish_bank_is_idempotent_and_selectable() -> None:
+    """owner 批准发布：全量过流水线可选中；同进程二刷全跳过；换库+指纹集模拟重启也全跳过。"""
+    from ailos_domain.content import ItemSelector
+    from ailos_domain.content.alg_quad_draft_bank import (
+        _draft_fingerprint,
+        publish_alg_quad_draft_bank,
+    )
+    from ailos_domain.events import InMemoryEventStore
+
+    events = InMemoryEventStore()
+    pipe = ContentPipeline(
+        store=ContentItemStore(),
+        graph=load_sz_junior_math_graph(),
+        event_store=events,
+    )
+    stats = publish_alg_quad_draft_bank(pipe)
+    assert stats == {"published": len(ALG_QUAD_DRAFT_ITEMS), "skipped_existing": 0}
+
+    published_events = [
+        e for e in events.list_all() if e.event_type == "ContentPublished"
+    ]
+    assert len(published_events) == len(ALG_QUAD_DRAFT_ITEMS)
+    # 事件载荷必须带题干/知识点，PG 投影（question 表）依赖这些字段。
+    sample = published_events[0].payload
+    assert sample["stem"]
+    assert sample["l4_id"]
+    assert ALG_QUAD_L2_ID in sample["knowledge_point_ids"]
+    assert sample["l4_id"] in sample["knowledge_point_ids"]
+
+    # 每个 L4 都能被 ItemSelector 选中（按 L4 精确抽题）。
+    selector = ItemSelector(store=pipe.store)
+    for l4_id in {d["l4"] for d in ALG_QUAD_DRAFT_ITEMS}:
+        hit = selector.select(knowledge_point_ids=[l4_id])
+        assert hit is not None, l4_id
+
+    # 同进程二刷：指纹已在 store，全部跳过、零新事件。
+    again = publish_alg_quad_draft_bank(pipe)
+    assert again == {"published": 0, "skipped_existing": len(ALG_QUAD_DRAFT_ITEMS)}
+    assert len(events.list_all()) == len(ALG_QUAD_DRAFT_ITEMS)
+
+    # 模拟重启：新 store + PG 投影来的指纹集 → 全跳过、零新事件。
+    fresh_events = InMemoryEventStore()
+    fresh = ContentPipeline(
+        store=ContentItemStore(),
+        graph=load_sz_junior_math_graph(),
+        event_store=fresh_events,
+    )
+    skip = frozenset(_draft_fingerprint(d) for d in ALG_QUAD_DRAFT_ITEMS)
+    after_restart = publish_alg_quad_draft_bank(fresh, skip_fingerprints=skip)
+    assert after_restart == {
+        "published": 0,
+        "skipped_existing": len(ALG_QUAD_DRAFT_ITEMS),
+    }
+    assert fresh_events.list_all() == ()

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -164,6 +164,84 @@ class ContentEngine:
             store=self.store,
             fetch_log=logs,
             recent_n=recent_n,
+        )
+
+    def question_bank(
+        self,
+        *,
+        attempt_summaries: Mapping[str, Any] | None = None,
+        inventory_status: str | None = None,
+        l1_id: str | None = None,
+        l2_id: str | None = None,
+        l3_id: str | None = None,
+        l4_id: str | None = None,
+        item_kind: str | None = None,
+        source_layer: str | None = None,
+        difficulty_band: str | None = None,
+        subject: str | None = None,
+        q: str | None = None,
+        limit: int = 200,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Settings「题库」read model — ContentItem + KP chain + attempt rollup."""
+        from ailos_domain.content.question_bank import (
+            AttemptSummary,
+            build_question_bank,
+        )
+
+        summaries: dict[str, AttemptSummary] | None = None
+        if attempt_summaries:
+            summaries = {}
+            for k, v in attempt_summaries.items():
+                if isinstance(v, AttemptSummary):
+                    summaries[k] = v
+                elif isinstance(v, Mapping):
+                    summaries[k] = AttemptSummary(
+                        attempt_count=int(v.get("attempt_count") or 0),
+                        correct_count=int(v.get("correct_count") or 0),
+                        incorrect_count=int(v.get("incorrect_count") or 0),
+                        last_elapsed_ms=(
+                            int(v["last_elapsed_ms"])
+                            if v.get("last_elapsed_ms") is not None
+                            else None
+                        ),
+                        avg_elapsed_ms=(
+                            float(v["avg_elapsed_ms"])
+                            if v.get("avg_elapsed_ms") is not None
+                            else None
+                        ),
+                        last_is_correct=(
+                            v["last_is_correct"]
+                            if isinstance(v.get("last_is_correct"), bool)
+                            else None
+                        ),
+                        last_response=(
+                            str(v["last_response"])
+                            if v.get("last_response") is not None
+                            else None
+                        ),
+                        last_hint_level=(
+                            int(v["last_hint_level"])
+                            if v.get("last_hint_level") is not None
+                            else None
+                        ),
+                    )
+        return build_question_bank(
+            self.store,
+            self.graph,
+            attempt_summaries=summaries,
+            inventory_status=inventory_status,
+            l1_id=l1_id,
+            l2_id=l2_id,
+            l3_id=l3_id,
+            l4_id=l4_id,
+            item_kind=item_kind,
+            source_layer=source_layer,
+            difficulty_band=difficulty_band,
+            subject=subject,
+            q=q,
+            limit=limit,
+            offset=offset,
         )
 
     # --- manual paste fallback --------------------------------------------------

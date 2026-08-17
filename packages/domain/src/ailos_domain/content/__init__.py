@@ -61,6 +61,12 @@ from ailos_domain.content.pipeline import (
 from ailos_domain.content.ports import ContentFetcher, FetchResult, StubFetcher
 from ailos_domain.content.progress import build_content_progress
 from ailos_domain.content.qa import QualityReviewResult, review_content_item
+from ailos_domain.content.question_bank import (
+    AttemptSummary,
+    build_attempt_summaries,
+    build_question_bank,
+    inventory_status_for,
+)
 from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
 from ailos_domain.content.scheduler import (
     CrawlFetchLogEntry,
@@ -116,9 +122,13 @@ __all__ = [
     "StubFetcher",
     "StubSiteSearchProvider",
     "TaggingInput",
+    "AttemptSummary",
+    "build_attempt_summaries",
     "build_content_progress",
+    "build_question_bank",
     "default_crawl_policy",
     "default_idle_windows",
+    "inventory_status_for",
     "load_recorded_fetcher",
     "new_content_item_id",
     "new_phase1_content_store",

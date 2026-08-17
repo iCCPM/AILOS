@@ -108,6 +108,12 @@ export function TodayPage() {
       <SourceBadge source={source} />
       <h1>今日</h1>
       <p className="lead">不着急一次做完，先走好系统觉得最值得的下一步。</p>
+      <p className="guide-entry">
+        <Link className="guide-entry-link" to="/help">
+          使用说明
+        </Link>
+        <span className="muted"> · 了解各页面怎么走</span>
+      </p>
 
       <div className="actions primary-row">
         <button type="button" className="btn primary">

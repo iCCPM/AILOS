@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes } from "react-router-dom";
 import { CompanionPage } from "./pages/CompanionPage";
 import { ContentConsolePage } from "./pages/ContentConsolePage";
+import { HelpPage } from "./pages/HelpPage";
 import { KnowledgeMapPage } from "./pages/KnowledgeMapPage";
 import { MistakesPage } from "./pages/MistakesPage";
 import { SchoolPage } from "./pages/SchoolPage";
@@ -17,6 +18,7 @@ const nav = [
   { to: "/companion", label: "陪伴" },
   { to: "/crawl", label: "采集" },
   { to: "/settings", label: "设置" },
+  { to: "/help", label: "说明" },
 ];
 
 export function App() {
@@ -50,6 +52,7 @@ export function App() {
           <Route path="/companion" element={<CompanionPage />} />
           <Route path="/crawl" element={<ContentConsolePage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/help" element={<HelpPage />} />
         </Routes>
       </main>
     </div>

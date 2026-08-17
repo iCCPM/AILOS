@@ -103,6 +103,58 @@ body {
   max-width: 40rem;
 }
 
+.guide-entry {
+  margin: -0.55rem 0 1.1rem;
+  font-size: 0.95rem;
+}
+
+.guide-entry-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(47, 111, 94, 0.35);
+}
+
+.guide-entry-link:hover {
+  border-bottom-color: var(--accent);
+}
+
+.guide-steps {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.guide-page-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.guide-page-list li {
+  margin: 0;
+}
+
+.guide-page-list p {
+  margin: 0.2rem 0 0;
+}
+
+.guide-page-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.guide-page-link:hover {
+  text-decoration: underline;
+}
+
+.guide-back {
+  margin-top: 1.25rem;
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -528,6 +580,77 @@ body {
   min-width: 0;
 }
 
+.question-bank .bank-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin: 0.75rem 0 1rem;
+}
+
+.question-bank .bank-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.question-bank .bank-pager {
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.question-bank .bank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.question-bank .bank-card {
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.question-bank .bank-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.question-bank .bank-stem {
+  margin: 0.35rem 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.question-bank .bank-options {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.1rem;
+}
+
+.question-bank .bank-answer {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.4rem;
+  background: rgba(47, 111, 94, 0.08);
+}
+
+.question-bank .bank-attempt {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.tiny {
+  font-size: 0.85rem;
+}
+
 .route-bind-list {
   list-style: none;
   margin: 0;
@@ -719,7 +842,7 @@ body {
   }
 }
 
-/* Goal portrait ? single-hue green ramp (PRODUCT_MODEL §7b). Never red for mastery. */
+/* Goal portrait ? single-hue green ramp (PRODUCT_MODEL ?7b). Never red for mastery. */
 :root {
   --bloom-none: #d5ddd8;
   --bloom-recall: #c5e4d6;

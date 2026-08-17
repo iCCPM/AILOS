@@ -4,6 +4,7 @@
 领域支持初中/高中五学科；**Phase 1 仅启用**深圳初中数学（北师大版 / 深圳中考）。
 
 蓝图：[docs/INDEX.md](docs/INDEX.md)  
+使用说明：[docs/USER_GUIDE.md](docs/USER_GUIDE.md)（Web 内「说明」页 `/help`）  
 宪法与修正案：`prompts/PHASE0_PRODUCT_CONSTITUTION.md`、`AMENDMENT_001`、`AMENDMENT_002`。  
 施工纪律：[AGENTS.md](AGENTS.md) · 任务包：[docs/AILOS_TASK_PACKAGES.md](docs/AILOS_TASK_PACKAGES.md)
 

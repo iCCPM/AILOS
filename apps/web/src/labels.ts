@@ -220,3 +220,46 @@ export function stageLabel(code: string): string {
 export function contentPackLabel(code: string): string {
   return CONTENT_PACK_ZH[code] ?? code;
 }
+
+const SOURCE_LAYER_ZH: Record<string, string> = {
+  official: "官方题库",
+  student: "学生上传",
+  internet: "互联网采集",
+  ai: "AI 生成",
+};
+
+const ITEM_KIND_ZH: Record<string, string> = {
+  multiple_choice: "选择题",
+  fill_blank: "填空题",
+  open: "解答题",
+  unknown: "未解析",
+};
+
+const DIFFICULTY_BAND_ZH: Record<string, string> = {
+  easy: "较易",
+  medium: "中等",
+  hard: "较难",
+  unknown: "未知",
+};
+
+const INVENTORY_STATUS_ZH: Record<string, string> = {
+  pending: "待入库",
+  published: "已入库",
+  rejected: "已拒绝",
+};
+
+export function sourceLayerLabel(code: string): string {
+  return SOURCE_LAYER_ZH[code] ?? code;
+}
+
+export function itemKindLabel(code: string): string {
+  return ITEM_KIND_ZH[code] ?? code;
+}
+
+export function difficultyBandLabel(code: string): string {
+  return DIFFICULTY_BAND_ZH[code] ?? code;
+}
+
+export function inventoryStatusLabel(code: string): string {
+  return INVENTORY_STATUS_ZH[code] ?? code;
+}

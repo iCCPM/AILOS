@@ -32,8 +32,24 @@ describe("TP-28/32 settings center", () => {
     expect(page).toContain('"大模型"');
     expect(page).toContain('"AI 路由"');
     expect(page).toContain('"采集策略"');
+    expect(page).toContain('"题库"');
     expect(page).toContain('"学生档案"');
     expect(page).toContain('"规划策略"');
+    expect(page).toContain("QuestionBankPanel");
+  });
+
+  it("题库 panel supports filters hide-answers and attempt summary", () => {
+    const panel = readFileSync(
+      join(webRoot, "src/pages/QuestionBankPanel.tsx"),
+      "utf8",
+    );
+    expect(panel).toContain("隐藏答案与解析");
+    expect(panel).toContain("待入库");
+    expect(panel).toContain("已入库");
+    expect(panel).toContain("queryQuestionBank");
+    expect(panel).toContain("attempt_summary");
+    expect(panel).toContain("l1_id");
+    expect(panel).toContain("source_layer");
   });
 
   it("TP-32 大模型 panel upserts profiles + TestModelProfile", () => {

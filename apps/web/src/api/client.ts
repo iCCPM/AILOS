@@ -10,6 +10,7 @@ import type {
   EmotionStateQuery,
   KnowledgeMapQuery,
   MistakeBookQuery,
+  QuestionBankQuery,
   SchoolContextQuery,
   SiteDiscoveryQuery,
   StudentProfileOptionsQuery,
@@ -90,6 +91,32 @@ export async function queryContentProgress(recentN = 20) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`content-progress ${res.status}`);
   return res.json() as Promise<ContentProgressQuery>;
+}
+
+export type QuestionBankFilterParams = {
+  inventory_status?: string;
+  l1_id?: string;
+  l2_id?: string;
+  l3_id?: string;
+  l4_id?: string;
+  item_kind?: string;
+  source_layer?: string;
+  difficulty_band?: string;
+  subject?: string;
+  q?: string;
+  limit?: number;
+  offset?: number;
+};
+
+export async function queryQuestionBank(filters: QuestionBankFilterParams = {}) {
+  const url = new URL("/queries/question-bank", API_BASE);
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === undefined || value === null || value === "") continue;
+    url.searchParams.set(key, String(value));
+  }
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`question-bank ${res.status}`);
+  return res.json() as Promise<QuestionBankQuery>;
 }
 
 export async function querySiteDiscovery() {

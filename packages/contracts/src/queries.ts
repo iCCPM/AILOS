@@ -187,6 +187,81 @@ export interface StudentProfileOptionsQuery {
   content_packs: StudentProfileEnumOption[];
 }
 
+/** Settings「题库」— per-question attempt rollup (QuestionAttempt fields). */
+export interface QuestionAttemptSummary {
+  attempt_count: number;
+  correct_count: number;
+  incorrect_count: number;
+  last_elapsed_ms: number | null;
+  avg_elapsed_ms: number | null;
+  last_is_correct: boolean | null;
+  last_response: string | null;
+  last_hint_level: number | null;
+}
+
+/**
+ * Settings「题库」row — content_item + optional published question + KP chain.
+ * inventory_status: pending=待入库 / published=已入库 / rejected=已拒绝.
+ */
+export interface QuestionBankItem {
+  content_item_id: string;
+  question_id: string | null;
+  inventory_status: string;
+  pipeline_status: string;
+  subject: string;
+  source_layer: string;
+  source_url: string | null;
+  item_kind: string;
+  difficulty_est: number | null;
+  difficulty_band: string;
+  competency: string | null;
+  stem: string;
+  options: Record<string, string> | null;
+  answer: string | null;
+  explanation: string | null;
+  l1_id: string | null;
+  l1_name: string | null;
+  l2_id: string | null;
+  l2_name: string | null;
+  l3_id: string | null;
+  l3_name: string | null;
+  l4_id: string | null;
+  l4_name: string | null;
+  incomplete_tag: boolean;
+  quality_reviewed: boolean;
+  created_at: string;
+  collected_at: string | null;
+  attempt_summary: QuestionAttemptSummary;
+}
+
+export interface QuestionBankKpOption {
+  id: string;
+  name: string;
+}
+
+export interface QuestionBankFacets {
+  inventory_status: Record<string, number>;
+  item_kind: Record<string, number>;
+  source_layer: Record<string, number>;
+  difficulty_band: Record<string, number>;
+  l2_id: Record<string, number>;
+  knowledge_points: {
+    l1: QuestionBankKpOption[];
+    l2: QuestionBankKpOption[];
+    l3: QuestionBankKpOption[];
+    l4: QuestionBankKpOption[];
+  };
+}
+
+/** Settings「题库」Query — browse/filter published + pipeline content_item. */
+export interface QuestionBankQuery {
+  total: number;
+  limit: number;
+  offset: number;
+  items: QuestionBankItem[];
+  facets: QuestionBankFacets;
+}
+
 /** Data-source annotation required on every page. */
 export interface PageDataSource {
   mode: "mock" | "api";

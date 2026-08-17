@@ -505,3 +505,63 @@ def render_draft_text(item: DraftItem) -> str:
     if item.get("explanation"):
         lines.append(f"解析: {item['explanation']}")
     return "\n".join(lines)
+
+
+def _draft_fingerprint(item: DraftItem) -> str:
+    """Fingerprint exactly as the pipeline computes it (normalize→fingerprint)."""
+    from ailos_domain.content.fingerprint import stem_fingerprint
+    from ailos_domain.content.pipeline import _normalize_latexish, _parse_simple
+
+    stem, _spec, _answer, _explain = _parse_simple(render_draft_text(item))
+    return stem_fingerprint(_normalize_latexish(stem))
+
+
+def publish_alg_quad_draft_bank(
+    pipeline: "ContentPipeline",  # noqa: F821
+    *,
+    skip_fingerprints: frozenset[str] = frozenset(),
+    reviewer: str = "owner-approved:2026-08-17",
+) -> dict[str, int]:
+    """Owner-approved publication of the draft bank through the full pipeline.
+
+    人工发布动作（owner 2026-08-17 裁决「直接发」）：每条草案仍走完整九步流水线
+    + QA 门（run_to_publish），不是绕过评审的直写。幂等：已发布指纹
+    （PG 投影 skip_fingerprints 或本 store 内）跳过，不重复产生事件。
+    """
+    from ailos_domain.content.models import SourceLayer
+    from ailos_domain.content.pipeline import TaggingInput
+    from ailos_domain.subjects import Subject
+
+    stats = {"published": 0, "skipped_existing": 0}
+    for draft in ALG_QUAD_DRAFT_ITEMS:
+        fp = _draft_fingerprint(draft)
+        if fp in skip_fingerprints:
+            stats["skipped_existing"] += 1
+            continue
+        if pipeline.store.published_fingerprint_owner(fp) is not None:
+            stats["skipped_existing"] += 1
+            continue
+        item = pipeline.ingest_text(
+            text=render_draft_text(draft),
+            source_layer=SourceLayer.AI,
+            subject=Subject.MATHEMATICS.value,
+            source_url="draft://alg_quad_draft_bank",
+        )
+        published, question = pipeline.run_to_publish(
+            item.id,
+            TaggingInput(
+                l2_id=ALG_QUAD_L2_ID,
+                l4_id=draft["l4"],
+                incomplete_tag=False,
+                competency=draft["competency"],
+                skill_ids=(f"bloom-{draft['competency']}",),
+            ),
+            reviewer=reviewer,
+        )
+        if question is None:
+            raise RuntimeError(
+                f"draft failed pipeline publish: {draft['stem']!r} "
+                f"status={published.pipeline_status.value}"
+            )
+        stats["published"] += 1
+    return stats

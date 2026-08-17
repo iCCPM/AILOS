@@ -29,6 +29,7 @@ import {
   stageLabel,
   subjectLabel,
 } from "../labels";
+import { QuestionBankPanel } from "./QuestionBankPanel";
 
 const STUDENT_A = "11111111-1111-4111-8111-111111111111";
 
@@ -37,12 +38,14 @@ type SettingsSection =
   | "routes"
   | "crawl"
   | "student"
-  | "planning";
+  | "planning"
+  | "bank";
 
 const NAV_ITEMS: { id: SettingsSection; label: string }[] = [
   { id: "profiles", label: "大模型" },
   { id: "routes", label: "AI 路由" },
   { id: "crawl", label: "采集策略" },
+  { id: "bank", label: "题库" },
   { id: "student", label: "学生档案" },
   { id: "planning", label: "规划策略" },
 ];
@@ -1004,6 +1007,8 @@ export function SettingsPage() {
               </div>
             </section>
           ) : null}
+
+          {section === "bank" ? <QuestionBankPanel /> : null}
 
           {section === "student" ? (
             <section className="panel soft">

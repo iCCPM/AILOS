@@ -59,3 +59,5 @@
 单体仓库骨架（TP-01）+ 前端契约与 Mock 原型（TP-00B）+ 目标画像 Mock（TP-00C/00D）：  
 `apps/api`（Python）、`apps/web`（五页 mock + 目标画像全景）、`packages/domain`、`packages/contracts` + CI。  
 边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。
+
+本地试用与各页用法：[USER_GUIDE.md](./USER_GUIDE.md)（应用内路径 `/help`）。

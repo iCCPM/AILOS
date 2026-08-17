@@ -105,6 +105,38 @@ def create_app() -> FastAPI:
         engine = get_content_engine()
         return engine.content_progress(recent_n=max(0, recent_n))
 
+    @app.get("/queries/question-bank")
+    def question_bank(
+        inventory_status: str | None = None,
+        l1_id: str | None = None,
+        l2_id: str | None = None,
+        l3_id: str | None = None,
+        l4_id: str | None = None,
+        item_kind: str | None = None,
+        source_layer: str | None = None,
+        difficulty_band: str | None = None,
+        subject: str | None = None,
+        q: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """QuestionBankQuery — Settings「题库」browse/filter (content_item + KP)."""
+        engine = get_content_engine()
+        return engine.question_bank(
+            inventory_status=inventory_status or None,
+            l1_id=l1_id or None,
+            l2_id=l2_id or None,
+            l3_id=l3_id or None,
+            l4_id=l4_id or None,
+            item_kind=item_kind or None,
+            source_layer=source_layer or None,
+            difficulty_band=difficulty_band or None,
+            subject=subject or None,
+            q=q or None,
+            limit=max(1, min(limit, 500)),
+            offset=max(0, offset),
+        )
+
     @app.get("/queries/site-discovery")
     def site_discovery() -> dict[str, Any]:
         """SiteDiscoveryQuery — discovery buffer only (not site_source)."""
