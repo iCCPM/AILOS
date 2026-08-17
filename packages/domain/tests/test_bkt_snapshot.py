@@ -64,7 +64,8 @@ def test_bkt_replay_twice_identical() -> None:
 def test_attachment_grain_reuses_tp08_resolve() -> None:
     graph = load_sz_junior_math_graph()
     assert resolve_attachment_grain(graph, "ALG-QUAD-L4-formula") == "l4"
-    assert resolve_attachment_grain(graph, "GEO-BASIC") == "l2_fallback"
+    # ZKS 引用型专题不展开 L4：仍是 l2_fallback 的合法样例。
+    assert resolve_attachment_grain(graph, "ZKS-CAP") == "l2_fallback"
     with pytest.raises(Exception, match="must attach to an L4"):
         resolve_attachment_grain(graph, "ALG-QUAD")
 
@@ -91,7 +92,8 @@ def test_l2_fallback_explicit_when_no_l4() -> None:
     graph = load_sz_junior_math_graph()
     state = initial_state(
         student_id=STUDENT_A_ID,
-        knowledge_point_id="GEO-BASIC",
+        # ZKS 引用型专题不展开 L4（§4b），仍是 l2_fallback 的合法样例。
+        knowledge_point_id="ZKS-CAP",
         graph=graph,
         updated_at=datetime(2026, 8, 16, 12, 0, tzinfo=UTC),
     )

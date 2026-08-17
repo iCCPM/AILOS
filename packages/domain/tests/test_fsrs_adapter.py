@@ -90,7 +90,8 @@ def test_official_memo_state_stability_difficulty() -> None:
 def test_attachment_grain_l4_and_explicit_l2_fallback() -> None:
     graph = load_sz_junior_math_graph()
     assert resolve_attachment_grain(graph, "ALG-QUAD-L4-formula") == "l4"
-    assert resolve_attachment_grain(graph, "GEO-BASIC") == "l2_fallback"
+    # ZKS 引用型专题不展开 L4：仍是 l2_fallback 的合法样例。
+    assert resolve_attachment_grain(graph, "ZKS-CAP") == "l2_fallback"
     with pytest.raises(FsrsServiceError, match="must attach to an L4"):
         resolve_attachment_grain(graph, "ALG-QUAD")
 

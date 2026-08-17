@@ -115,9 +115,12 @@ def test_bloom_cross_does_not_silently_change_grain() -> None:
         grain = mastery_attachment_grain(graph, kp_id)
         assert grain == "l4"
         assert competency_attachment_grain(graph, kp_id) == grain
-    # L2 without L4 descendants: explicit l2_fallback; Bloom must not upgrade it.
-    assert mastery_attachment_grain(graph, "GEO-BASIC") == "l2_fallback"
-    assert competency_attachment_grain(graph, "GEO-BASIC") == "l2_fallback"
+    # ZKS 引用型专题无 L4 descendants：显式 l2_fallback；Bloom 不得提升粒度。
+    assert mastery_attachment_grain(graph, "ZKS-CAP") == "l2_fallback"
+    assert competency_attachment_grain(graph, "ZKS-CAP") == "l2_fallback"
+    # 已展开 L2（§4b 全量展开）粒度为 l4。
+    assert mastery_attachment_grain(graph, "GEO-BASIC") == "l4"
+    assert competency_attachment_grain(graph, "GEO-BASIC") == "l4"
 
 
 def test_competency_store_keeps_axes_separate_after_upsert() -> None:

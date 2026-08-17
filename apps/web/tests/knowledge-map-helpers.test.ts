@@ -56,13 +56,25 @@ describe("knowledge map §7b drill helpers", () => {
     expect(countable.some((l) => l.id === "ALG-QUAD-L4-mixed")).toBe(false);
   });
 
-  it("L1 with only L2 children uses l2_fallback leaves when no L4", () => {
+  it("FUN countable leaves are now L4 after §4b full expansion", () => {
     const leaves = countableLeavesUnder(points, "FUN", data.goal_portrait);
+    expect(leaves.length).toBeGreaterThan(0);
+    expect(leaves.every((l) => points.find((p) => p.id === l.id)?.level === 4)).toBe(
+      true,
+    );
+    // 尚无 mastery/competency 证据：全部未达标。
+    const cov = coverageFor(points, "FUN", data.goal_portrait);
+    expect(cov.lit_count).toBe(0);
+    expect(cov.tone).toBe("none");
+  });
+
+  it("ZKS stays l2_fallback (引用型专题不展开 L4)", () => {
+    const leaves = countableLeavesUnder(points, "ZKS", data.goal_portrait);
     expect(leaves.length).toBeGreaterThan(0);
     expect(leaves.every((l) => points.find((p) => p.id === l.id)?.level === 2)).toBe(
       true,
     );
-    const cov = coverageFor(points, "FUN", data.goal_portrait);
+    const cov = coverageFor(points, "ZKS", data.goal_portrait);
     expect(cov.lit_count).toBe(0);
     expect(cov.tone).toBe("none");
   });

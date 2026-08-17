@@ -26,7 +26,10 @@ from ailos_domain.knowledge.fixtures import (
     ALG_QUAD_L4_IDS,
     AUTHORITATIVE_L1_IDS,
     AUTHORITATIVE_L2_IDS,
+    EXPANSION_L3_IDS,
+    EXPANSION_L4_IDS,
 )
+from ailos_domain.knowledge.l34_catalog import ZKS_UNEXPANDED_L2_IDS
 from ailos_domain.knowledge.models import KnowledgePointStatus
 from ailos_domain.subjects import CONTENT_PACK_SZ_JUNIOR_MATH, Subject
 
@@ -95,11 +98,32 @@ def test_sz_junior_math_publishes_authoritative_l1_l2() -> None:
 
 def test_alg_quad_l3_l4_example_data() -> None:
     graph = load_sz_junior_math_graph()
-    assert {n.id for n in graph.nodes(level=3)} == set(ALG_QUAD_L3_IDS)
-    assert {n.id for n in graph.nodes(level=4)} == set(ALG_QUAD_L4_IDS)
+    # ALG-QUAD 范例保持原样（§4），并包含在全量展开（§4b）之中。
+    l3_ids = {n.id for n in graph.nodes(level=3)}
+    l4_ids = {n.id for n in graph.nodes(level=4)}
+    assert set(ALG_QUAD_L3_IDS) <= l3_ids
+    assert set(ALG_QUAD_L4_IDS) <= l4_ids
     assert mastery_attachment_grain(graph, "ALG-QUAD") == "l4"
     assert mastery_attachment_grain(graph, "ALG-QUAD-L4-disc") == "l4"
-    assert mastery_attachment_grain(graph, "ALG-RAT") == "l2_fallback"
+
+
+def test_full_l3_l4_expansion_published() -> None:
+    """§4b（owner 2026-08-17 裁决）：非 ZKS L2 全部展开；ZKS 引用型不展开。"""
+    graph = load_sz_junior_math_graph()
+    l3_ids = {n.id for n in graph.nodes(level=3)}
+    l4_ids = {n.id for n in graph.nodes(level=4)}
+    assert set(EXPANSION_L3_IDS) == l3_ids - set(ALG_QUAD_L3_IDS)
+    assert set(EXPANSION_L4_IDS) == l4_ids - set(ALG_QUAD_L4_IDS)
+    # 展开后的 L2 mastery 粒度升级为 l4（不再 l2_fallback）。
+    assert mastery_attachment_grain(graph, "ALG-RAT") == "l4"
+    # ZKS 专题引用其他节点、不发明新数学对象：维持显式 l2_fallback。
+    for zks_id in ZKS_UNEXPANDED_L2_IDS:
+        assert mastery_attachment_grain(graph, zks_id) == "l2_fallback"
+    # 每个非 ZKS L2 都有 L4 叶子。
+    for l2_id in AUTHORITATIVE_L2_IDS:
+        if l2_id in ZKS_UNEXPANDED_L2_IDS:
+            continue
+        assert mastery_attachment_grain(graph, l2_id) == "l4"
 
 
 def test_prerequisite_closure_fixture() -> None:

@@ -1,13 +1,22 @@
 """sz_junior_math published fixture + multi-subject placeholder.
 
 Authority:
-- docs/SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md §1–§2, §4
+- docs/SHENZHEN_JUNIOR_MATH_KNOWLEDGE_GRAPH.md §1–§2, §4, §4b
 - docs/SHENZHEN_JUNIOR_MATH_DEPENDENCY_GRAPH.md
+
+L3/L4：ALG-QUAD 为 §4 范例（含 L4 精细 Prerequisite）；其余 43 个非 ZKS
+L2 的全量展开见 l34_catalog.py（§4b，owner 2026-08-17 裁决发布）。
+ZKS 专题为引用型节点，不展开 L3/L4（KG 文档 §2.6），mastery 维持 l2_fallback。
 """
 
 from __future__ import annotations
 
 from ailos_domain.knowledge.graph import KnowledgeGraph
+from ailos_domain.knowledge.l34_catalog import (
+    L34_EXPANSION,
+    expansion_l3_id,
+    expansion_l4_id,
+)
 from ailos_domain.knowledge.models import (
     EdgeType,
     KnowledgeEdge,
@@ -318,6 +327,53 @@ def _build_math_nodes() -> list[KnowledgePoint]:
                 estimated_learning_time_min=45,
             )
         )
+    # Full L3/L4 expansion (§4b): every non-ZKS L2 except ALG-QUAD.
+    l2_grade = {nid: grade for nid, _parent, _name, grade in _L2}
+    for l2_id, (lessons, derived_l4s) in L34_EXPANSION.items():
+        grade = l2_grade[l2_id]
+        for l3_slug, l3_name, l4s in lessons:
+            l3_id = expansion_l3_id(l2_id, l3_slug)
+            nodes.append(
+                _kp(
+                    id=l3_id,
+                    name=l3_name,
+                    level=3,
+                    parent_id=l2_id,
+                    grade=grade,
+                    description=f"课时：{l3_name}",
+                    difficulty=0.5,
+                    importance=0.8,
+                    estimated_learning_time_min=90,
+                )
+            )
+            for l4_slug, l4_name in l4s:
+                nodes.append(
+                    _kp(
+                        id=expansion_l4_id(l2_id, l4_slug),
+                        name=l4_name,
+                        level=4,
+                        parent_id=l3_id,
+                        grade=grade,
+                        description=f"技能单元：{l4_name}",
+                        difficulty=0.55,
+                        importance=0.9,
+                        estimated_learning_time_min=45,
+                    )
+                )
+        for l4_slug, l4_name in derived_l4s:
+            nodes.append(
+                _kp(
+                    id=expansion_l4_id(l2_id, l4_slug),
+                    name=l4_name,
+                    level=4,
+                    parent_id=l2_id,
+                    grade=grade,
+                    description=f"技能单元：{l4_name}",
+                    difficulty=0.55,
+                    importance=0.9,
+                    estimated_learning_time_min=45,
+                )
+            )
     return nodes
 
 
@@ -337,15 +393,49 @@ def _contains_edges() -> list[KnowledgeEdge]:
         edges.append(
             KnowledgeEdge(from_id=l3, to_id=nid, type=EdgeType.CONTAINS.value)
         )
+    # Full expansion (§4b): L2→L3 and L3→L4 Contains.
+    for l2_id, (lessons, _derived) in L34_EXPANSION.items():
+        for l3_slug, _l3_name, l4s in lessons:
+            l3_id = expansion_l3_id(l2_id, l3_slug)
+            edges.append(
+                KnowledgeEdge(
+                    from_id=l2_id, to_id=l3_id, type=EdgeType.CONTAINS.value
+                )
+            )
+            for l4_slug, _l4_name in l4s:
+                edges.append(
+                    KnowledgeEdge(
+                        from_id=l3_id,
+                        to_id=expansion_l4_id(l2_id, l4_slug),
+                        type=EdgeType.CONTAINS.value,
+                    )
+                )
+    return edges
+
+
+def _derived_expansion_edges() -> list[KnowledgeEdge]:
+    """L4 综合技能直接挂 L2（Derived，可跨课时）——与 ALG-QUAD-L4-mixed 同构。"""
+    edges: list[KnowledgeEdge] = []
+    for l2_id, (_lessons, derived_l4s) in L34_EXPANSION.items():
+        for l4_slug, _l4_name in derived_l4s:
+            edges.append(
+                KnowledgeEdge(
+                    from_id=l2_id,
+                    to_id=expansion_l4_id(l2_id, l4_slug),
+                    type=EdgeType.DERIVED.value,
+                )
+            )
     return edges
 
 
 def load_sz_junior_math_graph() -> KnowledgeGraph:
-    """Published Phase 1 math pack: full L1/L2 + ALG-QUAD L3/L4 + 7 edge kinds."""
+    """Published Phase 1 math pack: full L1/L2 + full L3/L4 (§4 + §4b) + 7 edge kinds."""
     graph = KnowledgeGraph()
     for node in _build_math_nodes():
         graph.add_node(node)
     for edge in _contains_edges():
+        graph.add_edge(edge)
+    for edge in _derived_expansion_edges():
         graph.add_edge(edge)
     for frm, to in _PREREQ:
         graph.add_edge(
@@ -403,3 +493,16 @@ AUTHORITATIVE_L1_IDS: tuple[str, ...] = tuple(x[0] for x in _L1)
 AUTHORITATIVE_L2_IDS: tuple[str, ...] = tuple(x[0] for x in _L2)
 ALG_QUAD_L3_IDS: tuple[str, ...] = tuple(x[0] for x in _ALG_QUAD_L3)
 ALG_QUAD_L4_IDS: tuple[str, ...] = tuple(x[0] for x in _ALG_QUAD_L4)
+
+# §4b full expansion IDs (ALG-QUAD excluded — constants above stay authoritative).
+EXPANSION_L3_IDS: tuple[str, ...] = tuple(
+    expansion_l3_id(l2, slug)
+    for l2, (lessons, _d) in L34_EXPANSION.items()
+    for slug, _name, _l4s in lessons
+)
+EXPANSION_L4_IDS: tuple[str, ...] = tuple(
+    expansion_l4_id(l2, slug)
+    for l2, (lessons, derived) in L34_EXPANSION.items()
+    for slug in [s for _s3, _n3, l4s in lessons for s, _n4 in l4s]
+    + [s for s, _n in derived]
+)

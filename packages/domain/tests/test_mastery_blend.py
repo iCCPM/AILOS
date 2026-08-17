@@ -180,4 +180,5 @@ def test_l2_rollup_mean_of_leaves_is_read_only() -> None:
 
 def test_l2_fallback_leaf_is_self() -> None:
     graph = load_sz_junior_math_graph()
-    assert leaf_ids_for_l2(graph, "GEO-BASIC") == ("GEO-BASIC",)
+    # ZKS 引用型专题不展开 L4：l2_fallback 时叶子即自身。
+    assert leaf_ids_for_l2(graph, "ZKS-CAP") == ("ZKS-CAP",)
