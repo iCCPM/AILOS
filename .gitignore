@@ -40,5 +40,9 @@ Thumbs.db
 apps/api/.uploads/
 .uploads/
 
+# PaddleOCR / PaddleX model cache (ASCII path; see apps/api/README.md)
+.paddlex_cache/
+**/official_models/
+
 # Local family notes (not product source)
 family/

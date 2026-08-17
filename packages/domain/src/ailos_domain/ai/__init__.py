@@ -43,7 +43,11 @@ from ailos_domain.ai.orchestrator import (
     InteractResult,
     require_role_declared,
 )
-from ailos_domain.ai.paddle_ocr import PaddleOcrTool, resolve_ocr_tool
+from ailos_domain.ai.paddle_ocr import (
+    PaddleOcrTool,
+    ensure_paddlex_ascii_cache,
+    resolve_ocr_tool,
+)
 from ailos_domain.ai.model_routes import (
     ApiKeyStore,
     ConfigurableModelRouter,
@@ -146,6 +150,7 @@ __all__ = [
     "SttTool",
     "default_model_profiles",
     "default_model_routes",
+    "ensure_paddlex_ascii_cache",
     "is_stub_provider",
     "mask_api_key",
     "normalize_provider",

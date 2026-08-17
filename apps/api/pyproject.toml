@@ -27,6 +27,15 @@ smart-crawl = [
   "browser-use>=0.1.40,<1",
   "playwright>=1.40,<2",
 ]
+# TP-22 real OCR (owner-verified 2026-08-17, Win + Python 3.13 CPU).
+# Do NOT bump paddlepaddle to 3.3.x without re-verification (create_predictor /
+# oneDNN PIR bugs). Prefer installing paddlepaddle from the official CPU index
+# first — see apps/api/README.md 「本机 OCR」.
+ocr = [
+  "paddlepaddle==3.2.2",
+  "paddleocr==3.7.0",
+  "paddlex==3.7.2",
+]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.hatch.build.targets.wheel]

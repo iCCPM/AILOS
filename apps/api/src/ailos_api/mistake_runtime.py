@@ -62,12 +62,12 @@ class MistakeRuntime:
         seed_phase1_published_questions(engine.store)
         self.selector = ItemSelector(store=engine.store)
         pipe = EvidencePipeline(store=self.store, graph=graph)
+        # CI/pytest → Stub via resolve_ocr_tool; runtime AILOS_OCR=paddle → Paddle.
         ocr = resolve_ocr_tool(
             stub=StubOcrTool(
                 text="Δ = b² − 4ac，我写成了 b² + 4ac",
                 confidence=0.92,
             ),
-            force_stub=True,
         )
         self.service = MistakeService(
             store=self.store,

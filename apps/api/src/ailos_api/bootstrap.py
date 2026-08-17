@@ -334,18 +334,22 @@ def reset_runtimes_for_rebuild() -> None:
 
 
 def bootstrap_on_startup(*, dsn: str | None = None) -> dict[str, Any]:
-    """Hydrate settings from DB + replay events into runtimes (TP-37)."""
+    """Hydrate settings from DB + replay events into runtimes (TP-37).
+
+    Settings hydrate requires ``AILOS_DATABASE_URL``. Event replay always runs
+    against the process EventStore (in-memory or Postgres) so restart helpers
+    and no-DSN local runs still rebuild mistake/school/emotion registries.
+    """
     active_dsn = dsn if dsn is not None else database_url()
     summary: dict[str, Any] = {"hydrated": {}, "replay": {}}
-    if not active_dsn:
-        log.info("bootstrap_on_startup skipped (no AILOS_DATABASE_URL)")
-        return summary
-
-    try:
-        summary["hydrated"] = hydrate_settings_from_db()
-    except Exception as exc:
-        log.error("settings hydrate failed: %s", type(exc).__name__)
-        summary["hydrate_error"] = type(exc).__name__
+    if active_dsn:
+        try:
+            summary["hydrated"] = hydrate_settings_from_db()
+        except Exception as exc:
+            log.error("settings hydrate failed: %s", type(exc).__name__)
+            summary["hydrate_error"] = type(exc).__name__
+    else:
+        log.info("settings hydrate skipped (no AILOS_DATABASE_URL)")
 
     try:
         summary["replay"] = replay_events_into_runtimes()
