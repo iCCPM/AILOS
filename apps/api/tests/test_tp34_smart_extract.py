@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import sys
+import types
+from typing import Any
 from uuid import UUID
 
+import httpx
 import pytest
+from ailos_domain.ai.openai_compatible import chat_completions_url
 from ailos_domain.content import SourceLayer
 from ailos_domain.content.selector import ItemSelector
 from fastapi.testclient import TestClient
@@ -13,7 +18,10 @@ from fastapi.testclient import TestClient
 from ailos_api.browser_use_agent import (
     BrowserUseExtractionAgent,
     ExtractedQuestion,
+    LiveBrowserUseRunner,
     MockBrowserRunner,
+    chat_openai_ainvoke_body,
+    chat_openai_kwargs,
     parse_agent_json_payload,
 )
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
@@ -231,6 +239,151 @@ def test_parse_agent_json_payload() -> None:
     assert qs[0].stem == "s"
     assert abandon is None
     assert pages == 2
+
+
+def test_parse_agent_json_payload_without_structured_output_fence() -> None:
+    """Closing json_schema still leaves text JSON; parser does not need response_format."""
+    raw = (
+        "Done. Extracted questions follow.\n"
+        '{"questions":[{"stem":"无结构化输出","options":[],"answer":"1",'
+        '"explanation":null,"knowledge_point_candidates":[],'
+        '"source_url":"https://x"}],"pages_visited":1,"abandon_reason":null}'
+    )
+    qs, abandon, pages = parse_agent_json_payload(raw)
+    assert len(qs) == 1
+    assert qs[0].stem == "无结构化输出"
+    assert abandon is None
+    assert pages == 1
+
+
+def test_chat_openai_kwargs_disable_json_schema_response_format() -> None:
+    """Official browser-use 0.13.8 flags for upstreams that reject json_schema."""
+    kwargs = chat_openai_kwargs(
+        {
+            "model_id": "deepseek-v4-flash",
+            "endpoint": "https://llm.mock.test/v1/chat/completions",
+            "api_key": "sk-test",
+        }
+    )
+    assert kwargs["model"] == "deepseek-v4-flash"
+    assert kwargs["base_url"] == "https://llm.mock.test/v1"
+    assert kwargs["dont_force_structured_output"] is True
+    assert kwargs["add_schema_to_system_prompt"] is True
+
+
+def test_mock_llm_request_body_omits_response_format() -> None:
+    """Regression (owner 真机): ChatOpenAI default json_schema → OpenCode Go 400.
+
+    Mock the LLM HTTP layer (httpx.MockTransport) — CI zero network / zero browser.
+    Agent steps pass a Pydantic output_format; with official flags the body must
+    not carry response_format (or at least not type=json_schema).
+    """
+    kwargs = chat_openai_kwargs(
+        {
+            "model_id": "deepseek-v4-flash",
+            "endpoint": "https://llm.mock.test/v1",
+            "api_key": "sk-test",
+        }
+    )
+    messages = [
+        {"role": "system", "content": "extract math questions as JSON"},
+        {"role": "user", "content": "from https://fixtures.ailos.local"},
+    ]
+    # Truthy output_format: browser-use Agent always passes AgentOutput schema.
+    body = chat_openai_ainvoke_body(
+        model=kwargs["model"],
+        messages=messages,
+        output_format=object(),
+        dont_force_structured_output=kwargs["dont_force_structured_output"],
+    )
+    assert "response_format" not in body
+    forced = chat_openai_ainvoke_body(
+        model=kwargs["model"],
+        messages=messages,
+        output_format=object(),
+        dont_force_structured_output=False,
+    )
+    assert forced["response_format"]["type"] == "json_schema"
+
+    captured: list[dict[str, Any]] = []
+    payload = {
+        "questions": [
+            {
+                "stem": "求根公式",
+                "options": [],
+                "answer": "x=1",
+                "explanation": "e",
+                "knowledge_point_candidates": [],
+                "source_url": "https://fixtures.ailos.local/q",
+            }
+        ],
+        "pages_visited": 1,
+        "abandon_reason": None,
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "llm.mock.test"
+        captured.append(json.loads(request.content.decode()))
+        content = "Here you go:\n```json\n" + json.dumps(payload) + "\n```"
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": content}}]},
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    url = chat_completions_url(str(kwargs["base_url"]))
+    resp = client.post(url, json=body)
+    assert resp.status_code == 200
+    assert captured, "LLM HTTP layer was not invoked"
+    sent = captured[0]
+    rf = sent.get("response_format")
+    assert rf is None or (
+        isinstance(rf, dict) and rf.get("type") != "json_schema"
+    )
+    content = resp.json()["choices"][0]["message"]["content"]
+    qs, abandon, pages = parse_agent_json_payload(content)
+    assert len(qs) == 1
+    assert qs[0].stem == "求根公式"
+    assert abandon is None
+    assert pages == 1
+
+
+def test_live_runner_wires_chat_openai_compat_flags(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """LiveBrowserUseRunner must pass official flags into ChatOpenAI (no Playwright)."""
+    seen: dict[str, Any] = {}
+
+    class FakeChatOpenAI:
+        def __init__(self, **kwargs: Any) -> None:
+            seen.update(kwargs)
+            raise RuntimeError("stop-before-agent-run")
+
+    class FakeAgent:
+        def __init__(self, **kwargs: Any) -> None:
+            raise AssertionError("Agent must not start in this test")
+
+    fake_mod = types.ModuleType("browser_use")
+    fake_mod.Agent = FakeAgent  # type: ignore[attr-defined]
+    fake_mod.ChatOpenAI = FakeChatOpenAI  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "browser_use", fake_mod)
+
+    result = LiveBrowserUseRunner().run(
+        task="extract",
+        base_url="https://fixtures.ailos.local",
+        max_pages=1,
+        llm_config={
+            "model_id": "deepseek-v4-flash",
+            "endpoint": "https://llm.mock.test/v1/chat/completions",
+            "api_key": "sk-test",
+        },
+    )
+    assert seen["dont_force_structured_output"] is True
+    assert seen["add_schema_to_system_prompt"] is True
+    assert seen["model"] == "deepseek-v4-flash"
+    assert seen["base_url"] == "https://llm.mock.test/v1"
+    assert result.status == "error"
+    assert "stop-before-agent-run" in (result.detail or "")
 
 
 def test_resolve_llm_config_picks_app_settings_flash_profile(

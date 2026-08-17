@@ -79,7 +79,7 @@ Product Constitution
 | T-SS1 / Content Engine | TP-27 | 进程内 asyncio 调度环（窗外不抓）；DuckDuckGo HTML search（CI stub）；crawl_fetch_log.content_item_id 回填落库；控制台粘贴入库 + policy 只读跳转设置中心 |
 | T-SS1 / Content Engine | TP-30 | 控制台「立即采集一轮」：跳过空闲窗手动 run_once；仍守 crawl_policy/robots；fetch_log.trigger_source=manual；自动环窗外零抓取不回归 |
 | T-SS1 / Content Engine | TP-33 | Bing HTML 搜索默认源（国内可达）；发现/抓取网络异常结构化 Command 错误（禁 500）；调度状态区可见 |
-| T-SS1 / Content Engine | TP-34 | browser-use 智能采集：ModelProfile；IngestContentPaste 同构；未经 Review 不可选题；CI mock 零浏览器 |
+| T-SS1 / Content Engine | TP-34 | browser-use 智能采集：ModelProfile；IngestContentPaste 同构；未经 Review 不可选题；CI mock 零浏览器；ChatOpenAI `dont_force_structured_output`（上游拒 json_schema response_format） |
 | T-EMO1 | TP-24 | EmotionState 五维 + 衰减；无行为证据 AI 提案不落库；anxiety 超阈 Planning 降载；深度情感仅架构占位 |
 | T-GM1 / T-EMO1 | TP-20 | Twin/今日/地图 mock→API；摘除 TP-16/TP-11 pending；CCPM Next Action；红缓冲不推无关新课；作答/错题/会话→emotion 规则自动对账；无积分徽章签到 |
 | T-SCH1 / School Context | TP-23 | exam_schedule + homework_item + CaptureMistakePhoto 上传→OCR；Planning 学校优先（48h）；学校页 mock→API；官方课表同步仅占位 |

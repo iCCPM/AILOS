@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 from urllib.parse import urlparse
@@ -199,6 +199,54 @@ def detect_abandon_in_text(text: str) -> str | None:
     return None
 
 
+def chat_openai_kwargs(llm_config: Mapping[str, Any]) -> dict[str, Any]:
+    """Kwargs for browser-use 0.13.8 ``ChatOpenAI``.
+
+    Default ``ainvoke`` attaches ``response_format={type: json_schema}``
+    (see ``browser_use/llm/openai/chat.py``). OpenCode Go rejects that type
+    (owner 2026-08-17: "This response_format type is unavailable now").
+    Official flags: ``dont_force_structured_output`` omits ``response_format``;
+    ``add_schema_to_system_prompt`` keeps Agent JSON via the system prompt.
+    Final question JSON is parsed by ``parse_agent_json_payload`` (text fallback).
+    """
+    model = str(llm_config.get("model_id") or "gpt-4.1-mini")
+    raw_base = str(llm_config.get("endpoint") or "").strip() or None
+    # openai SDK appends /chat/completions itself — strip it from pasted full URLs
+    # (owner live evidence 2026-08-17: full path caused .../chat/completions/chat/completions 404).
+    base = normalize_openai_base(raw_base) if raw_base else None
+    key = str(llm_config.get("api_key") or "").strip() or "missing"
+    kwargs: dict[str, Any] = {
+        "model": model,
+        "api_key": key,
+        "dont_force_structured_output": True,
+        "add_schema_to_system_prompt": True,
+    }
+    if base:
+        kwargs["base_url"] = base
+    return kwargs
+
+
+def chat_openai_ainvoke_body(
+    *,
+    model: str,
+    messages: Sequence[Mapping[str, Any]],
+    output_format: Any | None = None,
+    dont_force_structured_output: bool = True,
+) -> dict[str, Any]:
+    """Mirror browser-use 0.13.8 ``ChatOpenAI.ainvoke`` JSON body (no SDK).
+
+    Agent steps always pass a Pydantic ``output_format``. With
+    ``dont_force_structured_output=True`` the SDK omits ``response_format``.
+    """
+    body: dict[str, Any] = {"model": model, "messages": list(messages)}
+    if output_format is not None and not dont_force_structured_output:
+        body["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {"name": "agent_output", "strict": True},
+        }
+    return body
+
+
 def pick_flash_profile(
     profiles: Sequence[Mapping[str, Any]],
 ) -> Mapping[str, Any] | None:
@@ -311,7 +359,7 @@ class LiveBrowserUseRunner:
             import asyncio
 
             from browser_use import Agent, ChatOpenAI  # type: ignore[import-not-found]
-        except ImportError as exc:
+        except ImportError:
             return AgentRunResult(
                 status="error",
                 max_pages=max_pages,
@@ -322,22 +370,13 @@ class LiveBrowserUseRunner:
                 abandon_reason=None,
             )
 
-        model = str(llm_config.get("model_id") or "gpt-4.1-mini")
-        raw_base = str(llm_config.get("endpoint") or "").strip() or None
-        # openai SDK appends /chat/completions itself — strip it from pasted full URLs
-        # (owner live evidence 2026-08-17: full path caused .../chat/completions/chat/completions 404).
-        base = normalize_openai_base(raw_base) if raw_base else None
-        key = str(llm_config.get("api_key") or "").strip() or "missing"
-        llm_kwargs: dict[str, Any] = {"model": model, "api_key": key}
-        if base:
-            llm_kwargs["base_url"] = base
-        llm = ChatOpenAI(**llm_kwargs)
-
-        async def _go() -> Any:
-            agent = Agent(task=task, llm=llm)
-            return await agent.run(max_steps=max(1, max_pages))
-
         try:
+            llm = ChatOpenAI(**chat_openai_kwargs(llm_config))
+
+            async def _go() -> Any:
+                agent = Agent(task=task, llm=llm)
+                return await agent.run(max_steps=max(1, max_pages))
+
             history = asyncio.run(_go())
         except Exception as exc:  # noqa: BLE001
             abandon = detect_abandon_in_text(str(exc))
