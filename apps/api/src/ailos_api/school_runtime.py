@@ -25,7 +25,10 @@ class SchoolRuntime:
 
     def __post_init__(self) -> None:
         self.service = SchoolService(store=self.store)
-        self._seed_demo()
+        from ailos_api.bootstrap import should_seed_runtime_demos
+
+        if should_seed_runtime_demos():
+            self._seed_demo()
 
     def _seed_demo(self) -> None:
         student = load_student_a()

@@ -232,6 +232,125 @@ def persist_student_profile(profile: dict[str, Any]) -> None:
         raise SettingsPersistError("student_profile persist failed") from exc
 
 
+def load_planning_policy() -> PlanningPolicy | None:
+    """Return planning_policy row or None (caller keeps defaults)."""
+    dsn = database_url()
+    if not dsn:
+        return None
+    try:
+        with psycopg.connect(dsn) as conn:
+            row = conn.execute(
+                """
+                SELECT exam_priority_hours, homework_due_hours
+                FROM planning_policy WHERE id = 'default'
+                """
+            ).fetchone()
+    except Exception as exc:
+        _log_persist_failure("load_planning_policy", exc)
+        return None
+    if row is None:
+        return None
+    return PlanningPolicy(
+        exam_priority_hours=float(row[0]),
+        homework_due_hours=float(row[1]),
+    )
+
+
+def load_student_profiles() -> dict:
+    """Map student_id → StudentProfile from DB (empty dict if none / failure)."""
+    from uuid import UUID
+
+    from ailos_domain.student import StudentProfile
+
+    dsn = database_url()
+    if not dsn:
+        return {}
+    try:
+        with psycopg.connect(dsn) as conn:
+            rows = conn.execute(
+                """
+                SELECT student_id, enabled_subjects, target_exam, stage,
+                       content_packs_enabled
+                FROM student_profile
+                """
+            ).fetchall()
+    except Exception as exc:
+        _log_persist_failure("load_student_profiles", exc)
+        return {}
+    out: dict[UUID, StudentProfile] = {}
+    for student_id, subjects, exam, stage, packs in rows:
+        out[UUID(str(student_id))] = StudentProfile(
+            enabled_subjects=frozenset(subjects or []),
+            target_exam=str(exam),
+            stage=str(stage),
+            content_packs_enabled=frozenset(packs or []),
+        )
+    return out
+
+
+def load_crawl_policy() -> dict[str, Any] | None:
+    """Raw crawl_policy dict for CrawlPolicy.from_dict, or None."""
+    dsn = database_url()
+    if not dsn:
+        return None
+    try:
+        with psycopg.connect(dsn) as conn:
+            row = conn.execute(
+                """
+                SELECT max_concurrent, request_interval_seconds,
+                       max_urls_per_run, enabled
+                FROM crawl_policy WHERE id = 'default'
+                """
+            ).fetchone()
+    except Exception as exc:
+        _log_persist_failure("load_crawl_policy", exc)
+        return None
+    if row is None:
+        return None
+    return {
+        "max_concurrent": int(row[0]),
+        "request_interval_seconds": float(row[1]),
+        "max_urls_per_run": int(row[2]),
+        "enabled": bool(row[3]),
+    }
+
+
+def load_idle_windows() -> list[dict[str, Any]] | None:
+    """Idle window dicts (start/end/label). None = keep engine defaults; [] = empty."""
+    dsn = database_url()
+    if not dsn:
+        return None
+    try:
+        with psycopg.connect(dsn) as conn:
+            rows = conn.execute(
+                """
+                SELECT start_local, end_local, label
+                FROM crawl_idle_window
+                WHERE enabled = true
+                ORDER BY start_local
+                """
+            ).fetchall()
+    except Exception as exc:
+        _log_persist_failure("load_idle_windows", exc)
+        return None
+    if not rows:
+        # Table empty → treat as "no overlay" so defaults remain (seed night_idle).
+        # After an explicit persist of windows, rows are non-empty.
+        # Distinguishing "never written" vs "cleared" is not required for AC;
+        # empty table keeps defaults.
+        return None
+    out: list[dict[str, Any]] = []
+    for start_local, end_local, label in rows:
+        start = start_local
+        end = end_local
+        if hasattr(start, "isoformat"):
+            start = start.isoformat(timespec="minutes")
+        if hasattr(end, "isoformat"):
+            end = end.isoformat(timespec="minutes")
+        out.append({"start": str(start)[:5], "end": str(end)[:5], "label": label})
+    return out
+
+
 def load_model_routes_into(store: ModelRouteStore) -> None:
     """Overlay Postgres profiles + routes onto default seeds (TP-31/32).
 

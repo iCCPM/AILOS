@@ -36,11 +36,15 @@ from ailos_api.uploads import store_image_from_payload
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Apply pending SQL migrations; start TP-27 crawl loop when enabled."""
+    """Migrate → TP-37 hydrate/replay → TP-27 crawl loop."""
     dsn = database_url()
     skip = os.environ.get("AILOS_SKIP_MIGRATE", "").strip() in {"1", "true", "yes"}
     if dsn and not skip:
         apply_migrations(dsn)
+    if dsn:
+        from ailos_api.bootstrap import bootstrap_on_startup
+
+        bootstrap_on_startup(dsn=dsn)
     from ailos_api.crawl_loop import start_crawl_loop, stop_crawl_loop
 
     start_crawl_loop()
@@ -51,10 +55,12 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    from ailos_api.bootstrap import cors_allow_origins
+
     app = FastAPI(title="AILOS API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=cors_allow_origins(),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

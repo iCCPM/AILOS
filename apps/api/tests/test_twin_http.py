@@ -16,6 +16,9 @@ STUDENT_A = "11111111-1111-4111-8111-111111111111"
 def client() -> TestClient:
     reset_emotion_service()
     reset_twin_runtime()
+    from ailos_api.school_runtime import reset_school_runtime
+
+    reset_school_runtime()
     return TestClient(create_app())
 
 

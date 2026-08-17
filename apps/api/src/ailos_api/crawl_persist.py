@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import psycopg
-from ailos_domain.content.registry import SiteSource
+from ailos_domain.content.registry import SiteSource, SiteSourceRegistry
 from ailos_domain.content.scheduler import CrawlFetchLogEntry
 
 from ailos_api.event_store import database_url
@@ -38,6 +38,58 @@ def upsert_site_source(src: SiteSource) -> None:
             ),
         )
         conn.commit()
+
+
+def load_site_sources_into(registry: SiteSourceRegistry) -> int:
+    """Overlay site_source rows onto registry. Returns count loaded; 0 on miss/fail."""
+    import logging
+    from datetime import UTC
+
+    log = logging.getLogger(__name__)
+    dsn = database_url()
+    if not dsn:
+        return 0
+    try:
+        with psycopg.connect(dsn) as conn:
+            try:
+                rows = conn.execute(
+                    """
+                    SELECT id, name, base_url, enabled, notes, created_at, smart_extract
+                    FROM site_source
+                    ORDER BY created_at
+                    """
+                ).fetchall()
+            except Exception:
+                rows = conn.execute(
+                    """
+                    SELECT id, name, base_url, enabled, notes, created_at
+                    FROM site_source
+                    ORDER BY created_at
+                    """
+                ).fetchall()
+                rows = [(*r, False) for r in rows]
+    except Exception as exc:
+        log.error("load_site_sources_into failed: %s", type(exc).__name__)
+        return 0
+
+    loaded = 0
+    for row in rows:
+        sid, name, base_url, enabled, notes, created_at, smart_extract = row
+        created = created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=UTC)
+        src = SiteSource(
+            id=sid if hasattr(sid, "hex") else __import__("uuid").UUID(str(sid)),
+            name=str(name),
+            base_url=str(base_url),
+            enabled=bool(enabled),
+            created_at=created,
+            notes=notes,
+            smart_extract=bool(smart_extract),
+        )
+        registry._by_id[src.id] = src
+        loaded += 1
+    return loaded
 
 
 def upsert_fetch_logs(entries: Sequence[CrawlFetchLogEntry]) -> int:

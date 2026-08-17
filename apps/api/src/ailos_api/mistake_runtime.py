@@ -77,7 +77,10 @@ class MistakeRuntime:
             selector=self.selector,
             ocr=ocr,
         )
-        self._seed_demo_mistakes()
+        from ailos_api.bootstrap import should_seed_runtime_demos
+
+        if should_seed_runtime_demos():
+            self._seed_demo_mistakes()
 
     def _seed_demo_mistakes(self) -> None:
         student = load_student_a()
