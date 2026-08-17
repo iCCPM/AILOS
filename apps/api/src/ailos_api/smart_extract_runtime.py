@@ -7,6 +7,7 @@ QA / Review remain the sole path to ``published`` (iron rule #2).
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
@@ -38,24 +39,65 @@ def last_smart_extract_summary() -> dict[str, Any] | None:
     return dict(_LAST_SUMMARY) if _LAST_SUMMARY else None
 
 
-def _resolve_llm_config(profile_id: str | None) -> dict[str, Any]:
-    settings = get_settings_runtime()
-    store = settings.route_store
-    profile = None
-    if profile_id:
-        profile = store.get_profile(str(profile_id))
-    if profile is None:
-        public_rows = [p.to_public_dict() for p in store.profiles.values()]
-        picked = pick_flash_profile(public_rows)
-        if picked:
-            profile = store.get_profile(str(picked.get("profile_id")))
-    if profile is None:
-        profile = store.resolve_profile("Teacher", None)
+def _llm_config_from_public_row(row: Mapping[str, Any], store: Any) -> dict[str, Any]:
+    """Build runner config from an AppSettingsQuery model_profiles row."""
+    pid = str(row.get("profile_id") or "")
+    profile = store.get_profile(pid) if pid else None
+    api_key_ref = profile.api_key_ref if profile is not None else None
+    if not api_key_ref and row.get("api_key_ref"):
+        api_key_ref = str(row.get("api_key_ref"))
+    api_key = store.keys.get(api_key_ref) or "" if api_key_ref else ""
+    endpoint = row.get("endpoint")
+    if endpoint is None and profile is not None:
+        endpoint = profile.endpoint
+    return {
+        "profile_id": pid or (profile.profile_id if profile is not None else ""),
+        "display_name": str(
+            row.get("display_name")
+            or (profile.display_name if profile is not None else "")
+            or ""
+        ),
+        "provider": str(
+            row.get("provider")
+            or (profile.provider if profile is not None else "")
+            or ""
+        ),
+        "model_id": str(
+            row.get("model_id")
+            or (profile.model_id if profile is not None else "")
+            or ""
+        ),
+        "endpoint": endpoint,
+        "api_key": api_key,
+    }
 
+
+def _resolve_llm_config(profile_id: str | None) -> dict[str, Any]:
+    """Pick LLM config from the same profile list as GET /queries/app-settings."""
+    settings = get_settings_runtime()
+    public_rows = list(settings.app_settings_query().get("model_profiles") or [])
+    store = settings.route_store
+
+    row: Mapping[str, Any] | None = None
+    if profile_id:
+        want = str(profile_id)
+        row = next(
+            (p for p in public_rows if str(p.get("profile_id")) == want),
+            None,
+        )
+    if row is None:
+        picked = pick_flash_profile(public_rows)
+        row = dict(picked) if picked is not None else None
+
+    if row is not None:
+        # Use the AppSettingsQuery row even if route_store.get_profile misses
+        # (owner 真机实证：选中后回落到 Teacher/stub).
+        return _llm_config_from_public_row(row, store)
+
+    profile = store.resolve_profile("Teacher", None)
     api_key = ""
     if profile.api_key_ref:
-        secret = store.keys.get(profile.api_key_ref)
-        api_key = secret or ""
+        api_key = store.keys.get(profile.api_key_ref) or ""
     return {
         "profile_id": profile.profile_id,
         "display_name": profile.display_name,
@@ -165,11 +207,17 @@ def run_smart_extract(
                 errors.append({"detail": "ingest_failed", "message": str(exc)})
 
     summary = {
-        "status": result.status if not (result.status == "ok" and errors and not item_ids) else "error",
+        "status": (
+            result.status
+            if not (result.status == "ok" and errors and not item_ids)
+            else "error"
+        ),
         "detail": result.detail,
         "site_source_id": str(src.id),
         "site_name": src.name,
         "profile_id": llm_config.get("profile_id"),
+        "display_name": llm_config.get("display_name"),
+        "provider": llm_config.get("provider"),
         "extracted_count": len(result.questions),
         "ingested_count": len(item_ids),
         # Newly ingested items are never QA-passed / selectable.

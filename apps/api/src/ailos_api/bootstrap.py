@@ -79,20 +79,23 @@ def _as_time(value: object) -> time:
 
 def hydrate_settings_from_db() -> dict[str, Any]:
     """Load five config classes (+ model routes already in SettingsRuntime init)."""
+    from ailos_domain.planning.planning_policy import set_planning_policy
+
     from ailos_api.content_runtime import get_content_engine
     from ailos_api.crawl_persist import load_site_sources_into
     from ailos_api.settings_persist import (
         load_crawl_policy,
         load_idle_windows,
+        load_model_routes_into,
         load_planning_policy,
         load_student_profiles,
     )
     from ailos_api.settings_runtime import get_settings_runtime
-    from ailos_domain.planning.planning_policy import set_planning_policy
 
     summary: dict[str, Any] = {
         "planning_policy": False,
         "student_profiles": 0,
+        "model_profiles": 0,
         "crawl_policy": False,
         "idle_windows": 0,
         "site_sources": 0,
@@ -104,6 +107,10 @@ def hydrate_settings_from_db() -> dict[str, Any]:
         summary["planning_policy"] = True
 
     runtime = get_settings_runtime()
+    # Same store as GET /queries/app-settings. Overlay even if SettingsRuntime
+    # was first constructed before migrate / DSN (init hydrate would have missed).
+    load_model_routes_into(runtime.route_store)
+    summary["model_profiles"] = len(runtime.route_store.profiles)
     profiles = load_student_profiles()
     for sid, profile in profiles.items():
         runtime._profiles[sid] = profile

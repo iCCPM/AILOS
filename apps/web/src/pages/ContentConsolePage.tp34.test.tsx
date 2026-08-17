@@ -18,5 +18,7 @@ describe("TP-34 smart extract console", () => {
     expect(src).toContain("立即智能采集");
     expect(src).toContain("qa_pass_count");
     expect(src).toContain("token_usage");
+    expect(src).toContain("display_name");
+    expect(src).toContain("所用模型");
   });
 });

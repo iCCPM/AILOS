@@ -18,7 +18,9 @@ from ailos_api.browser_use_agent import (
 )
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
 from ailos_api.http_app import create_app
+from ailos_api.settings_runtime import get_settings_runtime, reset_settings_runtime
 from ailos_api.smart_extract_runtime import (
+    _resolve_llm_config,
     format_question_like_paste,
     run_smart_extract,
     set_smart_extract_agent_override,
@@ -229,6 +231,70 @@ def test_parse_agent_json_payload() -> None:
     assert qs[0].stem == "s"
     assert abandon is None
     assert pages == 2
+
+
+def test_resolve_llm_config_picks_app_settings_flash_profile(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression (owner 真机): non-stub flash in AppSettingsQuery must be selected.
+
+    Archives listed by GET /queries/app-settings are the source of truth, even
+    when they are not keyed in route_store.profiles (the previous miss path).
+    """
+    reset_settings_runtime()
+    settings = get_settings_runtime()
+    flash_row = {
+        "profile_id": "profile-deepseek4flash",
+        "display_name": "deepseek4flash",
+        "provider": "deepseek",
+        "model_id": "deepseek-chat",
+        "endpoint": "https://api.deepseek.com/v1",
+        "api_key_ref": None,
+    }
+    real_query = settings.app_settings_query
+
+    def _query(student_id=None):
+        body = real_query(student_id)
+        # Query payload is the only source of truth — not route_store.profiles.
+        body["model_profiles"] = [flash_row]
+        return body
+
+    monkeypatch.setattr(settings, "app_settings_query", _query)
+
+    cfg = _resolve_llm_config(None)
+    assert cfg["profile_id"] == flash_row["profile_id"]
+    assert cfg["provider"] != "stub"
+    assert cfg["display_name"] == "deepseek4flash"
+
+    monkeypatch.setattr(
+        "ailos_api.browser_use_agent.robots_allows", lambda *a, **k: True
+    )
+    set_smart_extract_agent_override(
+        BrowserUseExtractionAgent(
+            runner=MockBrowserRunner(
+                questions=[
+                    ExtractedQuestion(
+                        stem="档案优选回归",
+                        answer="ok",
+                        source_url="https://fixtures.ailos.local/p",
+                    )
+                ]
+            )
+        )
+    )
+    engine = get_content_engine()
+    src = engine.add_site_source(
+        name="flash-pick",
+        base_url="https://fixtures.ailos.local",
+        smart_extract=True,
+    )
+    try:
+        summary = run_smart_extract(site_source_id=src.id)
+        assert summary["profile_id"] == flash_row["profile_id"]
+        assert summary["provider"] != "stub"
+        assert summary["display_name"] == "deepseek4flash"
+    finally:
+        reset_settings_runtime()
 
 
 # Redline covered above: ingested ≠ published / selectable.

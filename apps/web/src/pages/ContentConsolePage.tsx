@@ -178,6 +178,9 @@ export function ContentConsolePage() {
   const [smartRunningId, setSmartRunningId] = useState<string | null>(null);
   const [smartSummary, setSmartSummary] = useState<{
     status?: string;
+    profile_id?: string;
+    display_name?: string;
+    provider?: string;
     extracted_count?: number;
     ingested_count?: number;
     qa_pass_count?: number;
@@ -315,7 +318,7 @@ export function ContentConsolePage() {
         );
       } else {
         setNotice(
-          `智能采集完成：抽取 ${summary?.extracted_count ?? 0}，入库 ${summary?.ingested_count ?? 0}，QA 通过 ${summary?.qa_pass_count ?? 0}（待 Review），token ${summary?.token_usage?.total_tokens ?? 0}`,
+          `智能采集完成：${summary?.display_name ?? "未选档案"}，抽取 ${summary?.extracted_count ?? 0}，入库 ${summary?.ingested_count ?? 0}，QA 通过 ${summary?.qa_pass_count ?? 0}（待 Review），token ${summary?.token_usage?.total_tokens ?? 0}`,
         );
       }
     } catch (err) {
@@ -573,6 +576,10 @@ export function ContentConsolePage() {
                 <div>
                   <dt>状态</dt>
                   <dd>{smartSummary.status ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>所用模型</dt>
+                  <dd>{smartSummary.display_name ?? smartSummary.profile_id ?? "—"}</dd>
                 </div>
                 <div>
                   <dt>抽取 / 入库</dt>
