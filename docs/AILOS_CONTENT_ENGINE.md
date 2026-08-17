@@ -71,4 +71,4 @@ Official 层提供 exam_weight 与 L1/L2 权威。
 
 - 未过 Review 的 Item 不能被 Item Selector 选中。
 - 重复指纹不得产生两条 published。
-- 无 L2 标签不得 published（L4 可在 P1 暂缺但必须 `incomplete_tag`）。
+- 无 L2 标签不得 published。**收紧（2026-08-17 owner 批准）：** L2 已有已发布 L4 时必须挂 L4；`incomplete_tag` 仅对无 L4 后代的 L2（如 ZKS 引用型专题）合法，禁止静默缺省。

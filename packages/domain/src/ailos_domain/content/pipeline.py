@@ -37,6 +37,7 @@ from ailos_domain.content.models import (
 from ailos_domain.content.qa import assert_review_passed, review_content_item
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import EventStore
+from ailos_domain.knowledge.grain import has_l4_descendant
 from ailos_domain.knowledge.graph import KnowledgeGraph
 
 EVENT_CONTENT_PUBLISHED = "ContentPublished"
@@ -196,6 +197,11 @@ class ContentPipeline:
             item.l4_id = None
             if not tagging.incomplete_tag:
                 raise PipelineError("L4 absent requires explicit incomplete_tag")
+            if has_l4_descendant(self.graph, tagging.l2_id):
+                raise PipelineError(
+                    f"L2 {tagging.l2_id!r} has published L4 descendants; "
+                    "l4_id required (CONTENT_ENGINE §6 tightened 2026-08-17)"
+                )
             item.incomplete_tag = True
         item.l2_id = tagging.l2_id
         item.competency = tagging.competency

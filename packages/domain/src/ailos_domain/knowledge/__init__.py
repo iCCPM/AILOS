@@ -24,6 +24,7 @@ from ailos_domain.knowledge.fixtures import (
 )
 from ailos_domain.knowledge.grain import (
     GrainResolutionError,
+    has_l4_descendant,
     mastery_attachment_grain,
     resolve_attachment_grain,
 )
@@ -80,6 +81,7 @@ __all__ = [
     "load_student_a_competency_store",
     "load_sz_junior_math_graph",
     "GrainResolutionError",
+    "has_l4_descendant",
     "mastery_attachment_grain",
     "resolve_attachment_grain",
     "verified_highest_bloom",

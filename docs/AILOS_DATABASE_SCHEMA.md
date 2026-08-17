@@ -94,8 +94,8 @@
 | pipeline_status | text | 是 | ingested…published/rejected |
 | fingerprint | text | 是 | UNIQUE（published 去重键） |
 | l2_id | text | published 时是 |
-| l4_id | text | 否 | P1 可缺，但须 incomplete_tag |
-| incomplete_tag | boolean | 是 | 缺 L4 时必须 true；禁止静默缺省 |
+| l4_id | text | 否 | L2 有已发布 L4 时必填（2026-08-17 收紧）；仅无 L4 的 L2 可缺但须 incomplete_tag |
+| incomplete_tag | boolean | 是 | 缺 L4 时必须 true 且 L2 须无 L4 后代；禁止静默缺省 |
 | subject | text | 是 |
 | difficulty_est | numeric | 否 |
 | quality_reviewer | text | 否 |

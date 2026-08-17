@@ -123,7 +123,7 @@ def test_review_failed_without_l2_blocks_publish_and_selection() -> None:
 
 
 def test_published_requires_l2_and_incomplete_tag_when_no_l4() -> None:
-    """CONTENT_ENGINE §6: no L2 → no published; L4缺省须 incomplete_tag."""
+    """CONTENT_ENGINE §6: no L2 → no published；incomplete_tag 仅对无 L4 的 L2（如 ZKS）合法。"""
     events = InMemoryEventStore()
     pipe = _pipeline(event_store=events)
     item = pipe.ingest_text(
@@ -132,9 +132,18 @@ def test_published_requires_l2_and_incomplete_tag_when_no_l4() -> None:
         subject=Subject.MATHEMATICS.value,
         source_url="https://fixtures.ailos.local/manual",
     )
-    published, question = pipe.run_to_publish(item.id, _tagging(incomplete=True))
+    published, question = pipe.run_to_publish(
+        item.id,
+        TaggingInput(
+            l2_id="ZKS-EQ",
+            l4_id=None,
+            incomplete_tag=True,
+            competency="apply",
+            skill_ids=("bloom-apply",),
+        ),
+    )
     assert published.pipeline_status == PipelineStatus.PUBLISHED
-    assert published.l2_id == "ALG-QUAD"
+    assert published.l2_id == "ZKS-EQ"
     assert published.l4_id is None
     assert published.incomplete_tag is True
     assert published.quality_reviewed is True
@@ -143,9 +152,24 @@ def test_published_requires_l2_and_incomplete_tag_when_no_l4() -> None:
     assert any(e.event_type == EVENT_CONTENT_PUBLISHED for e in events.list_all())
 
     selector = ItemSelector(store=pipe.store)
-    hit = selector.select(knowledge_point_ids=["ALG-QUAD"], competency="apply")
+    hit = selector.select(knowledge_point_ids=["ZKS-EQ"], competency="apply")
     assert hit is not None
     assert hit.content_item_id == published.id
+
+
+def test_l2_with_l4_descendants_must_tag_l4() -> None:
+    """§6 收紧（2026-08-17 owner 批准）：L2 已有已发布 L4 时，incomplete_tag 不再豁免。"""
+    pipe = _pipeline()
+    item = pipe.ingest_text(
+        text=f"{STEM_V1}\nA. 5\n答案: A\n",
+        source_layer=SourceLayer.OFFICIAL,
+        subject=Subject.MATHEMATICS.value,
+    )
+    pipe.run_ocr(item.id)
+    pipe.run_parsing(item.id)
+    pipe.run_normalization(item.id)
+    with pytest.raises(PipelineError, match="has published L4 descendants"):
+        pipe.run_tagging(item.id, _tagging(incomplete=True))
 
 
 def test_duplicate_fingerprint_does_not_create_second_published() -> None:

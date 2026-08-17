@@ -7,6 +7,7 @@ from typing import Any
 
 from ailos_domain.content.errors import QualityReviewRejected
 from ailos_domain.content.models import ContentItem, PipelineStatus
+from ailos_domain.knowledge.grain import has_l4_descendant
 from ailos_domain.knowledge.graph import KnowledgeGraph
 
 
@@ -64,8 +65,21 @@ def review_content_item(
             reasons.append(f"l4_id {item.l4_id!r} not in published graph")
         elif l4.level != 4:
             reasons.append(f"l4_id {item.l4_id!r} is level={l4.level}, expected 4")
-    elif not item.incomplete_tag:
-        reasons.append("missing l4_id requires explicit incomplete_tag")
+    else:
+        if not item.incomplete_tag:
+            reasons.append("missing l4_id requires explicit incomplete_tag")
+        # §6 tightened 2026-08-17: L2 with published L4 descendants must tag L4;
+        # incomplete_tag remains legal only for L2 without any L4 (e.g. ZKS).
+        l2_node = graph.get_node(item.l2_id) if item.l2_id else None
+        if (
+            l2_node is not None
+            and l2_node.level == 2
+            and has_l4_descendant(graph, item.l2_id or "")
+        ):
+            reasons.append(
+                f"l2_id {item.l2_id!r} has published L4 descendants; "
+                "l4_id required (incomplete_tag no longer exempts)"
+            )
 
     if not item.competency or not item.competency.strip():
         reasons.append("competency (Bloom) required")

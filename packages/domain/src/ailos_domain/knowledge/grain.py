@@ -54,6 +54,15 @@ def resolve_attachment_grain(graph: KnowledgeGraph, knowledge_point_id: str) -> 
     )
 
 
+def has_l4_descendant(graph: KnowledgeGraph, l2_id: str) -> bool:
+    """Public check: does this L2 have published L4 descendants (Contains/Derived)?
+
+    Shared by mastery grain (R-L4-01) and the Content QA gate (CONTENT_ENGINE §6
+    收紧 2026-08-17：有 L4 的 L2 必须挂 L4，incomplete_tag 不再豁免）。
+    """
+    return _has_l4_under(graph, l2_id)
+
+
 def _has_l4_under(graph: KnowledgeGraph, l2_id: str) -> bool:
     """Walk Contains/Derived outward from L2 looking for level-4 nodes."""
     seen: set[str] = set()
