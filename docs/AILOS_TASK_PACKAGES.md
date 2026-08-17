@@ -524,6 +524,21 @@
 - **AC：** 配置 Collecting 路由后智能采集走所选档案（测试断言 profile_id）；未配置时回退 flash 优选（测试）；AI 路由页可见可配（web vitest）。
 - **Trace：** T-P5。
 
+### TP-39 PG 测试防毁库守卫 `[P1 构建]`（owner 2026-08-17 裁决——两次真实配置被清空的根因收口，最高优先）
+
+- **Objective：** 任何测试不得破坏非测试数据库；owner 保存的有效配置在任何测试运行后必须原样存活。
+- **背景实证：** `test_postgres_event_store.py`（domain 包）与 `test_tp25/tp27/tp32`（api 包）中的 `DROP SCHEMA IF EXISTS public CASCADE` 直接作用于 DSN 指向的库；domain 包无隔离 conftest，带开发库 DSN 跑测试即整库清档——已两次清空 owner 真实配置（2026-08-17 07:28、09:11 各一次，含 owner 自己的复审触发）。
+- **Dep：** TP-31（隔离 conftest 所在）。
+- **交付物：**
+  1. **毁库守卫**：所有 DROP SCHEMA / DROP DATABASE / TRUNCATE 类测试助手统一收口到一个工具函数，执行前断言目标库名匹配 `ailos_test_*`，不匹配立即 fail fast 并打印目标库名。
+  2. **domain 包同等隔离**：`packages/domain/tests/conftest.py` 实现与 apps/api 相同的临时库重定向（`ailos_test_<uuid>`，跑完 drop）。
+  3. api conftest 的外科手术式 scrub 改为只在临时库内执行，禁止对开发库 DELETE。
+  4. 修正 `test_pg_suite_uses_temp_database_not_shared_ailos` 中硬编码 `/ailos` 后缀的断言，改为从环境推导开发库名。
+  5. **配置存活对账测试（终极 AC）**：套件开始时在开发库写入一行仿真配置（非 test 标记的 model_profile），全套件跑完后断言它仍在——任何路径毁了开发库都会红。
+- **预估：** ~4 文件，6h。
+- **AC：** 上述 1–5 全部有测试/证据；带 `AILOS_DATABASE_URL=.../ailos`（开发库）跑完 domain+api 全套件后，开发库内 owner 数据零损失（对账测试输出为证）。
+- **Trace：** T-P5。
+
 ---
 
 ## 汇总
@@ -535,8 +550,8 @@
 | TP-00D | `[P1 构建]` | ~6h |
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
-| TP-21–38 | 见上 | ~266h |
-| 合计粗估 | | ~636h（一人，不含内容生产） |
+| TP-21–39 | 见上 | ~272h |
+| 合计粗估 | | ~642h（一人，不含内容生产） |
 
 ---
 
