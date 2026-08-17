@@ -20,6 +20,7 @@ from ailos_domain.content import (
 from ailos_domain.content.discovery import DiscoveredSiteCandidate
 from ailos_domain.content.ports import FetchResult
 from ailos_domain.knowledge import load_sz_junior_math_graph
+from ailos_domain.testing.pg_guard import guarded_drop_schema_public
 from fastapi.testclient import TestClient
 
 from ailos_api.crawl_loop import (
@@ -127,7 +128,7 @@ def test_scheduler_status_query_and_toggle() -> None:
 def test_fetch_log_backfill_persists_to_postgres() -> None:
     assert _DSN is not None
     with psycopg.connect(_DSN, autocommit=True) as conn:
-        conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
+        guarded_drop_schema_public(conn)
         conn.execute("CREATE SCHEMA public")
     apply_migrations(_DSN)
 

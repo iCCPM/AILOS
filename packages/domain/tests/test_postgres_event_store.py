@@ -12,6 +12,7 @@ import pytest
 
 from ailos_domain.events import EventEnvelope, PostgresEventStore, replay_twice_consistent
 from ailos_domain.fixtures import STUDENT_A_ID
+from ailos_domain.testing.pg_guard import guarded_drop_schema_public
 
 _DSN = os.environ.get("AILOS_DATABASE_URL", "").strip() or None
 _MIGRATIONS = (
@@ -53,7 +54,7 @@ def _apply_migrations(dsn: str) -> None:
 def store() -> PostgresEventStore:
     assert _DSN is not None
     with psycopg.connect(_DSN, autocommit=True) as conn:
-        conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
+        guarded_drop_schema_public(conn)
         conn.execute("CREATE SCHEMA public")
     _apply_migrations(_DSN)
     s = PostgresEventStore(_DSN)

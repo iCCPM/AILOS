@@ -123,12 +123,14 @@ def test_pg_suite_uses_temp_database_not_shared_ailos() -> None:
     current = os.environ["AILOS_DATABASE_URL"]
     assert "ailos_test_" in current
     dev = os.environ.get("AILOS_DATABASE_URL_DEV", "")
-    assert dev.endswith("/ailos") or dev.rstrip("/").endswith("/ailos")
-    assert _database_name(current) != _database_name(dev)
+    from ailos_domain.testing.pg_guard import TEST_DB_PREFIX, database_name
 
-
-def _database_name(dsn: str) -> str:
-    return dsn.rsplit("/", 1)[-1].split("?", 1)[0]
+    current_name = database_name(current)
+    dev_name = database_name(dev)
+    assert current_name.startswith(TEST_DB_PREFIX)
+    assert dev_name
+    assert not dev_name.startswith(TEST_DB_PREFIX)
+    assert current_name != dev_name
 
 
 @pytest.mark.skipif(

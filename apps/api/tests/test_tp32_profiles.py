@@ -6,6 +6,13 @@ import os
 
 import psycopg
 import pytest
+from ailos_domain.ai.model_routes import (
+    ModelProfileEntry,
+    ModelRouteEntry,
+    ModelRouteStore,
+    default_model_routes,
+)
+from ailos_domain.testing.pg_guard import guarded_drop_schema_public
 from fastapi.testclient import TestClient
 
 from ailos_api.http_app import create_app
@@ -15,12 +22,6 @@ from ailos_api.settings_persist import (
 )
 from ailos_api.settings_runtime import reset_settings_runtime
 from ailos_api.tutor_runtime import reset_tutor_runtime
-from ailos_domain.ai.model_routes import (
-    ModelProfileEntry,
-    ModelRouteEntry,
-    ModelRouteStore,
-    default_model_routes,
-)
 
 STUDENT_A = "11111111-1111-4111-8111-111111111111"
 
@@ -123,7 +124,7 @@ def test_migration_converts_existing_model_routes_to_profiles() -> None:
 
     # Fresh schema through 0003 only, seed legacy rows, then apply 0004.
     with psycopg.connect(dsn, autocommit=True) as conn:
-        conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
+        guarded_drop_schema_public(conn)
         conn.execute("CREATE SCHEMA public")
 
     migrations_dir = __import__("ailos_api.db.migrate", fromlist=["migrations_dir"]).migrations_dir()

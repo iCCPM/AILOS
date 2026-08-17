@@ -1,0 +1,41 @@
+"""Test helpers — not part of the runtime domain kernel."""
+
+from ailos_domain.testing.pg_guard import (
+    CANARY_PROFILE_ID,
+    DEV_DSN_ENV,
+    ISOLATED_FLAG,
+    TEST_DB_ENV,
+    TEST_DB_PREFIX,
+    PgGuardError,
+    assert_dev_canary_alive,
+    assert_dsn_is_test_database,
+    assert_test_database_name,
+    bootstrap_isolated_database,
+    database_name,
+    guarded_drop_database,
+    guarded_drop_schema_public,
+    guarded_truncate,
+    replace_database_name,
+    teardown_isolated_database,
+    write_dev_canary,
+)
+
+__all__ = [
+    "CANARY_PROFILE_ID",
+    "DEV_DSN_ENV",
+    "ISOLATED_FLAG",
+    "TEST_DB_ENV",
+    "TEST_DB_PREFIX",
+    "PgGuardError",
+    "assert_dev_canary_alive",
+    "assert_dsn_is_test_database",
+    "assert_test_database_name",
+    "bootstrap_isolated_database",
+    "database_name",
+    "guarded_drop_database",
+    "guarded_drop_schema_public",
+    "guarded_truncate",
+    "replace_database_name",
+    "teardown_isolated_database",
+    "write_dev_canary",
+]

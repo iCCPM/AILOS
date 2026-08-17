@@ -20,6 +20,7 @@ from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.mastery import DEFAULT_BKT_PARAMS, bkt_update, take_snapshot
 from ailos_domain.mastery.models import ALGORITHM_BKT, BktSkillKey, BktSkillState
 from ailos_domain.mastery.snapshot import TWIN_VERSION_P1
+from ailos_domain.testing.pg_guard import guarded_drop_schema_public
 
 # Corbett–Anderson golden vector (DATA_EVIDENCE / TP-09).
 _GOLDEN_OBS = (True, True, True, False, True, True)
@@ -64,7 +65,7 @@ def migrated_dsn(dsn: str) -> str:
 def pg_store(migrated_dsn: str):
     """Isolated schema via transaction rollback after each test."""
     conn = psycopg.connect(migrated_dsn, autocommit=True)
-    conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
+    guarded_drop_schema_public(conn)
     conn.execute("CREATE SCHEMA public")
     conn.close()
     from ailos_api.db import apply_migrations
@@ -81,7 +82,7 @@ def test_migrate_idempotent_twice(dsn: str) -> None:
     from ailos_api.db import apply_migrations
 
     conn = psycopg.connect(dsn, autocommit=True)
-    conn.execute("DROP SCHEMA IF EXISTS public CASCADE")
+    guarded_drop_schema_public(conn)
     conn.execute("CREATE SCHEMA public")
     conn.close()
 
