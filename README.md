@@ -19,6 +19,7 @@
 | `packages/domain` | Python 确定性领域内核 |
 | `packages/contracts` | Command/Query TS 契约（字段对齐 DATABASE_SCHEMA） |
 | `packages/BOUNDARY.md` | 依赖方向与禁令（T-W1） |
+| `ops/` | P1 手工试用部署、备份恢复、回滚（TP-43；非 S2-5） |
 
 依赖只允许：`web → contracts`；`web → api → domain`。详见 [packages/BOUNDARY.md](packages/BOUNDARY.md)。
 

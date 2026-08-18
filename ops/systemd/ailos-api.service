@@ -1,0 +1,20 @@
+[Unit]
+Description=AILOS API (P1 trial)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=ailos
+Group=ailos
+WorkingDirectory=/opt/ailos/apps/api
+EnvironmentFile=/etc/ailos/ailos.env
+Environment=PYTHONPATH=/opt/ailos/apps/api/src:/opt/ailos/packages/domain/src
+ExecStart=/opt/ailos/.venv/bin/python -m uvicorn ailos_api.http_app:app --host 127.0.0.1 --port 8000 --app-dir /opt/ailos/apps/api/src
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -60,6 +60,7 @@ Phase 1 施工中（Architecture Freeze v2 已生效）。单体仓库：`apps/a
 Web 已经 `contracts` → HTTP → api 接线（今日 / 地图 / Twin / 学校 / 错题 / 陪伴 / 采集 / 设置 / 说明等），不是 mock-only 原型；学生主路径去 fixture 与 published 内容包见 TP-41 / TP-42；试用发布见 TP-43。  
 边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。  
 试用候选 commit 与测试基线：[P1_TRIAL_BASELINE.md](./P1_TRIAL_BASELINE.md)。  
-P1 关键链 published 覆盖矩阵：[P1_PUBLISHED_COVERAGE.md](./P1_PUBLISHED_COVERAGE.md)（显式 CLI 发布，禁止启动自动发布）。
+P1 关键链 published 覆盖矩阵：[P1_PUBLISHED_COVERAGE.md](./P1_PUBLISHED_COVERAGE.md)（显式 CLI 发布，禁止启动自动发布）。  
+P1 试用手工部署 / 备份恢复：[../ops/README.md](../ops/README.md)（非 S2-5）。
 
 本地试用与各页用法：[USER_GUIDE.md](./USER_GUIDE.md)（应用内路径 `/help`）。

@@ -1,7 +1,7 @@
 # P1 试用候选 commit 与测试基线
 
 **权威：** 本文。INDEX / TRACEABILITY 只指向此处，不重复定义哈希。  
-**阶段：** TP-40 收口锁定口径；发布 commit 在 TP-43 完成后回写本节。
+**阶段：** TP-40 口径已锁定；发布候选标记已回写（SHA 以 `git log -1 --grep=^TP-43:` 为准）。
 
 ---
 
@@ -26,7 +26,9 @@
 | PaddleOCR 本机实证 | `eb93a39` | owner 真机 OCR 环境打通；**不是** S2-7 |
 | TP-40 施工前 HEAD | `451a878` | 使用说明入口与设置题库浏览 |
 | TP-40 完成 | 本仓库 `TP-40: P1 SSOT 与试用基线收口` | SHA 以 `git log -1 --grep=^TP-40:` 为准 |
-| 发布候选 | （TP-43 完成后回填） | 唯一干净发布 commit |
+| TP-41 完成 | 本仓库 `TP-41: 单学生真实证据垂直闭环` | SHA 以 `git log -1 --grep=^TP-41:` 为准 |
+| TP-42 完成 | 本仓库 `TP-42: P1 关键链最小 published 内容包` | SHA 以 `git log -1 --grep=^TP-42:` 为准 |
+| 发布候选 | 本仓库 `TP-43: P1 VPS 手工试用发布与恢复演练` | SHA 以 `git log -1 --grep=^TP-43:` 为准；本地交付见 `ops/README.md` |
 
 ---
 

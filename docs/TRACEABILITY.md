@@ -96,4 +96,4 @@ Product Constitution
 | A1 / A4 / T-P1 / T-SCH1 / T-SS1 | TP-40 | P1 SSOT 与试用基线收口：配置启用、学校优先、无 robots 前置门槛、INDEX/TRACEABILITY 现状一致 |
 | T-P1 / T-P3 / T-P4 / T-P6 / T-D1 / T-X1 / T-SCH1 / T-L4 | TP-41 | 单学生真实 Goal→作答→committed Evidence→L4 Mastery/FSRS→Constraint 重算→PlanAdapted 或 no-adaptation 审计；学生主路径去 golden/_MASTERY_FIXTURE；API 不可达 fail closed；重启 Query 一致（`test_tp41_learning_loop.py`） |
 | T-SS1 / T-L4 / T-SCP1 / T-X1 | TP-42 | ALG 关键链 `alg_chain_draft_bank` 经现行 QA 门一次性 CLI 发布（`python -m ailos_domain.content.publish_p1_pack`）；每 L4 ≥6 客观+≥2 骨架；Selector 全 K 抽样；启动不自动发布；`docs/P1_PUBLISHED_COVERAGE.md` |
-| OD-DEPLOY / T-D1 / T-W1 | TP-43 | P1 VPS 手工发布、HTTPS、备份恢复、回滚与 smoke E2E；不启动 S2-5 |
+| OD-DEPLOY / T-D1 / T-W1 | TP-43 | P1 手工试用：`ops/` systemd/nginx（API 仅 127.0.0.1 + HTTPS 反代）；备份/恢复带时间戳与 SHA256；独立 `ailos_test_*` 对账 event/evidence/mistake/uploads；回滚不删事件；密钥不进库；缺 VPS 先交本地交付物 |
