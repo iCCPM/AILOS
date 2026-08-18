@@ -14,7 +14,7 @@
 
 | 路径 | 职责 |
 |---|---|
-| `apps/web` | TypeScript Interface — 只发 Command / Query；TP-00B 五页 mock 原型 |
+| `apps/web` | TypeScript Interface — 只发 Command / Query；经 contracts→HTTP 接线（非仅五页 mock） |
 | `apps/api` | Python 应用层适配器 |
 | `packages/domain` | Python 确定性领域内核 |
 | `packages/contracts` | Command/Query TS 契约（字段对齐 DATABASE_SCHEMA） |

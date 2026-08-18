@@ -75,7 +75,7 @@ current_drum = ConstraintEngine.identify(twin_version, goal_id)
 > 当前最大约束：Knowledge · 因式分解（卡住一元二次方程 → 二次函数关键链）  
 > Score=0.72（Impact 0.9 × Urgency 0.8 × Risk 0.85 × Dep 1.0）
 
-没有 Active Goal 时：最大约束定义为 **Goal Constraint（缺失目标）**，Next Action = 设定深圳中考数学目标。不进入刷题。
+没有 Active Goal 时：最大约束定义为 **Goal Constraint（缺失目标）**，Next Action = 设定目标（`subject` ∈ `enabled_subjects`，对齐 `target_exam`；Phase 1 产品配置为深圳中考数学）。不进入刷题。
 
 ---
 

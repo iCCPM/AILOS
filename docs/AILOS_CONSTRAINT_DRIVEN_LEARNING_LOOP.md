@@ -38,12 +38,12 @@ PDCA/OODA 的嵌套见 [AILOS_ADAPTIVE_LEARNING_ENGINE.md](./AILOS_ADAPTIVE_LEAR
 | 项 | 规格 |
 |---|---|
 | 输入 | 深圳中考日期、年级、北师大版进度、学生声明 |
-| 输出 | Active `LearningGoal`（学科=深圳初中数学）+ Objectives |
-| 业务规则 | Phase 1 禁止非数学 Goal；必须可评估；必须绑定本图谱节点 |
-| 算法 | 状态机；校验 Goal.subject ∈ enabled_subjects（Phase 1 **仅启用**数学包） |
+| 输出 | Active `LearningGoal`（`subject` ∈ `enabled_subjects`）+ Objectives |
+| 业务规则 | Goal.subject 必须 ∈ `enabled_subjects` 且对齐 `target_exam`；必须可评估；必须绑定已启用内容包图谱节点。学科启用是产品配置，不是领域禁令。Phase 1 **仅启用** `sz_junior_math` / `shenzhen_zhongkao` |
+| 算法 | 状态机；校验 Goal.subject ∈ enabled_subjects（无硬编码学科禁令） |
 | AI | 自然语言 → Objective 草案 |
 | 确定性 | 激活条件、范围冻结 |
-| 测试 | 英语 Goal 无法激活；无成功标准无法 Achieved |
+| 测试 | 空 `enabled_subjects` 无法激活；启用集外学科无法激活；无成功标准无法 Achieved |
 
 ### 2.2 Constraint Identification
 
@@ -162,7 +162,7 @@ PDCA/OODA 的嵌套见 [AILOS_ADAPTIVE_LEARNING_ENGINE.md](./AILOS_ADAPTIVE_LEAR
 | 业务规则 | 同时只推一个主行动；不得推荐浪费项 |
 | 算法 | Decision Engine |
 | AI | Companion 话术 |
-| 确定性 | 优先级函数：Drum > 红缓冲 > 到期遗忘 > 链上下一项 |
+| 确定性 | 优先级函数（权威见 SCHOOL_CONTEXT §3）：考试→作业→Forgetting/红缓冲→Drum→链 |
 | 测试 | 有红 Forgetting Buffer 时不得推荐无关新课 |
 
 ---

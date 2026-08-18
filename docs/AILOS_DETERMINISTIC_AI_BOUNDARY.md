@@ -23,7 +23,7 @@ reproduce · audit · test
 | 关键链与缓冲颜色 | CCPM 内核 | 图算法 + 掌握差 |
 | 浪费标签 / 方差 | Lean / Six Sigma | 规则引擎 |
 | EmotionState 五维 | 行为规则 + 衰减 | emotion-rule:v1 |
-| 学校优先级 | 考试/作业 > 系统 New | Planning 规则 |
+| 学校优先级 | 考试→作业→Forgetting/红缓冲→Drum→链（权威见 SCHOOL_CONTEXT §3） | Planning 规则 |
 | 时间窗装载 | 计划必须可执行 | **OR-Tools（仅排程，不选知识点）** |
 | Mastery / BKT 更新 | 核心状态 | **pyBKT** 或标准 4 参数实现 + 固定参数版本 |
 | FSRS 调度 | 遗忘 | **ts-fsrs 或 py-fsrs** |

@@ -8,11 +8,11 @@ Product Constitution
     → Business Rule
       → Domain Model
         → Requirement
-          → Implementation (future)
+          → Implementation (Phase 1)
             → Test
 ```
 
-任何未来代码必须能回答：为什么存在？对应哪条原则与规则？
+任何实现代码必须能回答：为什么存在？对应哪条原则与规则？
 
 ---
 
@@ -32,7 +32,7 @@ Product Constitution
 | T-M1 | 连续掌握 | 0–1 向量 + 快照 | Mastery | R-MAS-02 | TP-09：标准 4 参数 BKT（`bkt:v1`）黄金作答序列 + 不可变 Snapshot；TP-10：`mastery-blend:v1` 展示 scalar（OD-MASTERY-BLEND）写入 Snapshot 元数据；L2 上卷为读模型均值；连续值与证据数同屏 |
 | T-F1 | 遗忘引擎 | 复用 FSRS | Forgetting | R-FSR-01 | TP-08：官方 py-fsrs（fuzzing off）适配；官方样例间隔序列与 memo D/S 复现；挂 L4 / 显式 l2_fallback；仅 committed Evidence 可步进 |
 | T-T1 | 时间预算 | 禁止硬编码；OR-Tools | Time, Plan | R-TIME-01 | **TP-12：** TimeProfile + OR-Tools 窗装载；**TP-13：** 仅经 `load_windows_with_ortools` 排程并发 `PlanGenerated`/`PlanAdapted`；不可行 → AtRisk / ElevateTime，禁止静默丢缓冲 |
-| T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | **TP-17：** Mistake 状态机（Detected→OcrDone→Classified→VariantScheduled→Reassessed→Resolved；Reassessed→Recurring→VariantScheduled；Classified→Disputed→Classified；Resolved→Recurring/`MistakeReopened`）；非法迁移抛错；`error_type` 8 值唯一权威 + 5 根因族可覆写记审计；Careless 未绑 L4 拒绝；Classified 必须已发布 KP（T-P2）；Resolved 门禁 (a) VariantCorrect hint=0 (b) 到期 SpacedCorrect/FSRS Good\|Easy (c) 无同 root_family 未关 Recurring；**仅收藏≠Resolved**；**未再评不得 Resolved**（铁律 7）；复测 due 来自 TP-08 FSRS（禁隔天固定）；到期前再刷不计 (b)；Recurring→概念 ChainLearn/Reassess 计划项；连续≥2→Waste.RepeatError；事件严格 MistakeCreated/Classified/Resolved/Reopened；**TP-22：** PaddleOCR 适配（CI StubOcrTool，禁真实 OCR 依赖）；低置信 OCR 不 commit（Detected 保留 + Dispute）；变式选题与 Examiner 同源走 Content Engine `QuestionProjection`/`published`（废除 Examiner `PublishedQuestionBank`）；变式 Generating 仅 ParkContentDraft；错题本页 mock→API + `OpenMistake` 落地 |
+| T-X1 | 错题闭环 | 必须再评才可能 Resolved | Mistake | R-MSK-01 | **TP-17：** Mistake 状态机（Detected→OcrDone→Classified→VariantScheduled→Reassessed→Resolved；Reassessed→Recurring→VariantScheduled；Classified→Disputed→Classified；Resolved→Recurring/`MistakeReopened`）；非法迁移抛错；`error_type` 8 值唯一权威 + 5 根因族可覆写记审计；Careless 未绑 L4 拒绝；Classified 必须已发布 KP（T-P2）；Resolved 门禁 (a) VariantCorrect hint=0 (b) 到期 SpacedCorrect/FSRS Good\|Easy (c) 无同 root_family 未关 Recurring；**仅收藏≠Resolved**；**未再评不得 Resolved**（铁律 7）；复测 due 来自 TP-08 FSRS（禁隔天固定）；到期前再刷不计 (b)；Recurring→概念 ChainLearn/Reassess 计划项；连续≥2→Waste.RepeatError；事件严格 MistakeCreated/Classified/Resolved/Reopened；**TP-22：** PaddleOCR 适配（CI StubOcrTool；P1 本机可 `AILOS_OCR=paddle`，owner 2026-08-18 实证；S2-7 为运行时回归套件，与本机实证分开）；低置信 OCR 不 commit（Detected 保留 + Dispute）；变式选题与 Examiner 同源走 Content Engine `QuestionProjection`/`published`（废除 Examiner `PublishedQuestionBank`）；变式 Generating 仅 ParkContentDraft；错题本页 mock→API + `OpenMistake` 落地 |
 | T-GM1 | 禁止廉价游戏化 | 无积分徽章签到实体 | — | R-GAM-01 | TP-00B/00E：mock/契约静态禁止；进度条非掌握度；每日一句无奖励；**TP-20：** Twin/今日/地图真实 API 无 points/badge/checkin/mastery_percent；红缓冲不推无关新课；作答→emotion 规则自动对账 |
 | T-D1 | 确定性内核 | LLM 非状态源 | Boundary | R-DET-01 | TP-03：重放两次指纹一致；忽略 ai_raw；GuardedLlm 证明重放不调模型；**TP-25：** Postgres 持久 EventStore 重放列齐全（causation_id/correlation_id/producer_context/schema_version）；mastery_state 与 DATA_EVIDENCE 黄金向量一致；**TP-37：** 启动全量 replay 重建 runtime 投影（重启前后 Query 一致）；**TP-39：** PG 测试防毁库守卫（DROP/TRUNCATE 仅 ``ailos_test_*``）+ domain/api 临时库隔离 + 开发库 canary 存活对账 |
 | T-W1 | Web 不写域 | 仅 Command | Interface | R-WEB-01 | TP-06：应用层 QueryGateway + Command 边界；`apps/web` 架构测试禁止 import domain；违规 import 可使测试真实失败；Web 仍可 `mode:mock`（HTTP 接线无独立 TP，见 TASK_PACKAGES TP-00B 说明） |
@@ -71,13 +71,13 @@ Product Constitution
 | T-P7 | TP-15 | Assessment 状态机 + 脚手架证据规则；客观判分/Hybrid；summative→Achieved 联动；FSRS Rating 映射按科学蓝图细化 |
 | T-TOC1 | TP-16 | Constraint Engine（`constraint-score:v1`）；确定性 Drum；ConstraintRecalculated；无 LLM 评分路径 |
 | T-X1 | TP-17 | Mistake 生命周期；再评门禁 Resolved；Recurring 升级 + 概念诊断计划项；事件 MistakeCreated/Classified/Resolved/Reopened |
-| T-X1 / Mistake Engine | TP-22 | PaddleOCR 适配（CI stub）；低置信 OCR Dispute；变式与 Examiner 同源 Content Engine published；OpenMistake + 错题本 API |
+| T-X1 / Mistake Engine | TP-22 | PaddleOCR 适配（CI stub；P1 本机实证与 S2-7 运行时回归分开）；低置信 OCR Dispute；变式与 Examiner 同源 Content Engine published；OpenMistake + 错题本 API |
 | T-P5 | TP-18 | AI Orchestrator：角色/能力域注册表；schema+KP 校验；审计哈希；提案→commit 唯一路径；架构执法禁 AI 写内核 |
 | T-P5 | TP-19 | Teacher 文本/图片教学 + Examiner 题库优先/草案停放；讲解不升掌握；陪伴页 FastAPI 接线 |
 | T-SS1 / Content Engine | TP-21 | 统一流水线 + 指纹去重 + QA 门 + 空闲窗调度 + 站点源注册表 + crawl_policy；Internet `[P1 构建]`（Amendment 003） |
 | T-SS1 / Content Engine | TP-26 | 采集控制台：进度聚合 Query + 站点发现（确认前不入注册表）+ 运行时 httpx fetcher + 前端控制台 |
 | T-SS1 / Content Engine | TP-27 | 进程内 asyncio 调度环（窗外不抓）；DuckDuckGo HTML search（CI stub）；crawl_fetch_log.content_item_id 回填落库；控制台粘贴入库 + policy 只读跳转设置中心 |
-| T-SS1 / Content Engine | TP-30 | 控制台「立即采集一轮」：跳过空闲窗手动 run_once；仍守 crawl_policy/robots；fetch_log.trigger_source=manual；自动环窗外零抓取不回归 |
+| T-SS1 / Content Engine | TP-30 | 控制台「立即采集一轮」：跳过空闲窗手动 run_once；仅守 crawl_policy 节流（无 robots/ToS 前置门槛）；fetch_log.trigger_source=manual；自动环窗外零抓取不回归 |
 | T-SS1 / Content Engine | TP-33 | Bing HTML 搜索默认源（国内可达）；发现/抓取网络异常结构化 Command 错误（禁 500）；调度状态区可见 |
 | T-SS1 / Content Engine | TP-34 | browser-use 智能采集：ModelProfile；IngestContentPaste 同构；未经 Review 不可选题；CI mock 零浏览器；ChatOpenAI `dont_force_structured_output`（上游拒 json_schema response_format） |
 | T-EMO1 | TP-24 | EmotionState 五维 + 衰减；无行为证据 AI 提案不落库；anxiety 超阈 Planning 降载；深度情感仅架构占位 |
@@ -93,3 +93,7 @@ Product Constitution
 | T-P5 | TP-38 | Collecting 能力域入 AI 路由页；智能采集先走 Collecting 档案绑定，未配置回退 flash 优选 |
 | T-P5 / T-D1 | TP-39 | PG 测试防毁库守卫：DROP/TRUNCATE 仅 ailos_test_*；domain 临时库隔离；开发库 canary 存活对账 |
 | DATABASE_SCHEMA / T-D1 / T-M1 | TP-25 | 顺序 SQL + `schema_migrations`；Postgres `learning_event` 追加日志 + §11 投影；`variant_question_id`/`ocr_confidence`；无 `mastery_percent`；持久 store 黄金向量重放；emotion 仅规则写 |
+| A1 / A4 / T-P1 / T-SCH1 / T-SS1 | TP-40 | P1 SSOT 与试用基线收口：配置启用、学校优先、无 robots 前置门槛、INDEX/TRACEABILITY 现状一致 |
+| T-P1 / T-P3 / T-P4 / T-P6 / T-D1 / T-X1 / T-SCH1 / T-L4 | TP-41 | 单学生真实 Goal→作答→Evidence→L4 Mastery/FSRS→改编闭环；学生主路径去 fixture；重启一致 |
+| T-SS1 / T-L4 / T-SCP1 / T-X1 | TP-42 | ALG 关键链最小 published 内容包；每 L4 客观题+解答骨架；QA/Selector 红线不变 |
+| OD-DEPLOY / T-D1 / T-W1 | TP-43 | P1 VPS 手工发布、HTTPS、备份恢复、回滚与 smoke E2E；不启动 S2-5 |

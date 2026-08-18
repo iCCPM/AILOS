@@ -1,8 +1,8 @@
 # Task Packages（Phase 0.6 修订）
 
-**Status:** Phase 0.6 Canonical  
+**Status:** Phase 1 施工中（包定义权威）  
 **取代细节：** [PHASE0_COMPLETION_REPORT.md](./PHASE0_COMPLETION_REPORT.md) §6 的 TP 正文（该节标 SUPERSEDED，包号保留）。  
-**不执行：** 本阶段只修订，不开工。
+试用基线：[P1_TRIAL_BASELINE.md](./P1_TRIAL_BASELINE.md)。
 
 工时为单人文档+实现粗估（小时）。文件数为预期新增/大改源文件，不含测试夹具细目。
 
@@ -308,7 +308,7 @@
 - **未纳入项收口（TP-22 报验 2026-08-16，owner 裁决）：**
   1. 拍照录入端到端上传流（`CaptureMistakePhoto` Command + 图片上传管线）→ 并入 TP-23，见 TP-23 交付物增补。
   2. `variant_question_id` / `ocr_confidence` 持久化列 → TP-25 迁移对齐（维持原报验口径；TP-25 指令已含「§7 Mistake 增列」要求）。
-  3. 真实 PaddleOCR 运行时回归 → **P1 阶段接受 Stub-only**：`AILOS_OCR=paddle` 适配器保留，CI/本机强制 Stub；P1 内不做真机 OCR 回归，本项关闭。
+  3. 真实 PaddleOCR 运行时回归 → **拆开表述（TP-40）：** CI 仍强制 StubOcrTool；P1 本机允许 `AILOS_OCR=paddle`（owner 2026-08-18 实证，commit `eb93a39`）。S2-7 是可重复运行时回归套件，不是「P1 无真机 OCR」。
 
 ### TP-23 School Context `[P1 构建]`
 
@@ -401,7 +401,7 @@
 - **Objective：** 采集控制台提供「立即采集一轮」手动按钮，operator 不等空闲窗即可触发。
 - **Dep：** TP-27。
 - **交付物：**
-  1. api：手动触发端点，直接调用既有 `run_once`；仍遵守 `crawl_policy`（max_urls_per_run / 间隔）与 robots 检查；fetch log 记录触发来源（manual / auto）以便追溯。
+  1. api：手动触发端点，直接调用既有 `run_once`；仍遵守 `crawl_policy`（max_urls_per_run / 间隔）节流，**无 robots/ToS 前置门槛**（Amendment 003）；fetch log 记录触发来源（manual / auto）以便追溯。
   2. web：控制台「立即采集一轮」按钮 + 本轮结果摘要展示（抓取数、新增 Item 数、错误）。
 - **边界：** 手动触发是 operator 行为，不影响 TP-27 AC——自动调度环在空闲窗外仍不得发起抓取；禁止借手动入口实现策略编辑（编辑单一入口仍在设置中心）。
 - **预估：** ~3 文件，4h。
@@ -466,7 +466,7 @@
   3. 成本控制：抽取页数受 `crawl_policy.max_urls_per_run` 硬上限；列表页导航与详情页抽取分步计费日志（token 用量入控制台展示，不进事件流）。
   4. 控制台：站点源可加注"使用智能采集"开关；运行结果展示抽取题数与 QA 通过率。
   5. CI 零网络零浏览器：适配器测试全 mock（无 Playwright、无外网）；真实端到端仅在 owner 本机手动验证。
-- **Rules：** 反爬现实的预期管理——遇验证码/登录墙的站点允许放弃并记录，禁止绕过付费墙；robots.txt 检查对智能采集路径同样生效。
+- **Rules：** 反爬现实的预期管理——遇验证码/登录墙的站点允许放弃并记录，禁止绕过付费墙；**无 robots.txt / 站点 ToS 前置门槛**，仅 `crawl_policy` 节流（Amendment 003）。
 - **预估：** ~8 文件，20h。
 - **AC：** 适配器输出结构与粘贴入库同构（契约测试）；抽取产物未经 Review 不可选题（红线测试）；CI 零网络零浏览器（断言）；owner 本机端到端演示：至少 1 个真实站点抽取出 ≥1 道结构化题进入 QA 门（报验附截图/日志）。
 - **Trace：** Content Engine（T-SS1）。
@@ -539,6 +539,51 @@
 - **AC：** 上述 1–5 全部有测试/证据；带 `AILOS_DATABASE_URL=.../ailos`（开发库）跑完 domain+api 全套件后，开发库内 owner 数据零损失（对账测试输出为证）。
 - **Trace：** T-P5。
 
+### TP-40 P1 SSOT 与试用基线收口 `[P1 构建]`（owner 2026-08-18 裁决新增——诊断先行）
+
+- **Objective：** 消除已知现行文档冲突，锁定 TP-41–43 可施工的唯一口径。
+- **Dep：** TP-39。
+- **交付物：** INDEX/TRACEABILITY/主环/任务包现状同步；已知冲突按宪法裁决：学科启用只看配置、学校优先级采用 SCHOOL_CONTEXT §3、采集无 robots/ToS 前置门槛；PaddleOCR P1 本机实证与 S2-7 范围分开表述；记录试用候选 commit 与测试基线。
+- **预估：** ~6 文件，4h。
+- **AC：** 全库检索无“Phase 1 领域禁止非数学 Goal”；Next Action 文档优先级均为“考试→作业→Forgetting/红缓冲→Drum→链”；TP-30/34/TRACEABILITY 无 robots 前置门槛残留；INDEX/TRACEABILITY 不再声称仅五页 mock/Implementation future；不修改冻结内核语义；文档链接检查与全套既有测试绿。
+- **Trace：** A1, A4, T-P1, T-SCH1, T-SS1。
+
+### TP-41 单学生真实证据垂直闭环 `[P1 构建]`（owner 2026-08-18 裁决新增——真实试用最高优先）
+
+- **Objective：** 打通真实 Goal→Next Action→作答→Evidence→L4 Mastery/FSRS→重算/改编→新 Next Action；学生主路径不再读 golden/fixture 状态。
+- **Dep：** TP-40；复用 TP-03/07–17/20–25/29/37/39；至少 1 个 L4 有 published 题。
+- **交付物：**
+  1. contracts/api/web：最小 Goal 创建/确认与激活、Next Action 题目呈现、答案提交/结果反馈；禁止 Web import domain。
+  2. api 编排只复用既有 TP-11 Goal、TP-15 Assessment、TP-07 Evidence、TP-08/09 FSRS+BKT、TP-13 Planning、TP-17 Mistake；禁止平行状态机/第二套公式。
+  3. Twin/Today/Map 读模型改由事件重放后的真实投影生成；移除学生主路径 `golden_twin_input`、`golden_chain`、`_MASTERY_FIXTURE`、固定 Goal。
+  4. 作答幂等链：客观题确定性判分→committed Evidence→L4 更新→Constraint 重算→`PlanAdapted` 或显式 no-adaptation 审计；TaskStarted/Completed 本身不写 Mastery。
+  5. 错答进入 Mistake；仅独立变式正确 + FSRS 到期复测正确后可 Resolved；测试使用可控时钟，不改生产阈值。
+  6. 真实试用核心写路径 API 不可达时 fail closed；禁止“本地草稿已成功”假反馈，非核心只读页可保留明确 mock 标识。
+- **预估：** ~18 文件，56h。
+- **AC：** 浏览器/API E2E 证明一条关联链 Goal→Attempt→`EvidenceCreated(status=Committed)`→MasteryUpdated→ConstraintRecalculated→PlanAdapted（或现有审计记录明确无需改编）→新 Next Action；提交前 Mastery 不变、重复提交只落一次 Evidence；L4 默认、无 L4 显式 `l2_fallback`；未再评错题不 Resolved；到期学校事项压制系统 New；API 重启前后 Goal/Attempt/Evidence/Mastery/Mistake/Plan Query 一致；核心路径无 fixture/mock；domain/api/web 全套测试绿。
+- **Trace：** T-P1, T-P3, T-P4, T-P6, T-P7, T-D1, T-X1, T-SCH1, T-L4。
+
+### TP-42 P1 关键链最小 published 内容包 `[P1 构建]`（owner 2026-08-18 裁决新增——7 天试用供给）
+
+- **Objective：** 把现有 ALG 关键链草案经确定性校验 + QA 门转成可供 TP-41 真实闭环使用的最小 published 包。
+- **Dep：** TP-41, TP-21, TP-22；知识图谱/KP×Skill 已发布。
+- **范围：** K = 现有 `alg_chain_draft_bank` manifest 中的 L4；已有合格 published 题计入，不扩到全 190 L4。
+- **交付物：** published 覆盖矩阵；显式 operator/CLI 一次性发布入口（禁止启动自动发布）；每题答案/解析/能力层/难度/来源；解答骨架；Item Selector 抽样报告。
+- **预估：** ~8 文件，24h + 内容审核。
+- **AC：** K 中每个 L4 ≥6 道 published 客观题 + ≥2 个解答骨架；所有题走现行流水线/QA 门且有 L4、Bloom、唯一指纹；客观答案由非 LLM 确定性校验或黄金样例复算；draft/ingested/rejected 永不可选；Selector 对 K 全量抽样无空节点、无未启用学科、无重复题冒充变式；不放松 TP-21 QA；全套测试绿。
+- **不做：** 全 190 L4、英语/物理、自动发布 AI 草案、继续扩采集通道。
+- **Trace：** T-SS1, T-L4, T-SCP1, T-X1。
+
+### TP-43 P1 VPS 手工试用发布与恢复演练 `[P1 构建]`（owner 2026-08-18 裁决新增——非 S2-5 制度化）
+
+- **Objective：** 把通过 TP-41/42 的单学生版本手工部署到 VPS，并证明可访问、可重启、可备份、可恢复、可回滚。
+- **Dep：** TP-42, TP-25, TP-37, TP-39；唯一干净发布 commit；owner 提供 VPS/域名权限。
+- **交付物：** `ops/` 最小部署/服务/反代模板、环境变量清单、健康检查、Postgres+上传文件备份/恢复脚本、回滚步骤、7 天试用验收表；标准外部前置仅 systemd/nginx/PostgreSQL client，不新增应用运行时依赖。
+- **预估：** ~10 文件，16h（不含 DNS 等待）。
+- **AC：** 女儿设备经 HTTPS 访问且非公开裸奔；Web/API/Postgres 重启后自动恢复；密钥不进仓库/前端/日志；每日备份带时间戳与校验值；在独立临时库完成一次恢复，事件/Evidence/Mistake/关键 Query 对账一致；可回滚到指定 commit 且不删事件；部署后跑 TP-41 smoke E2E；缺 VPS/域名权限时必须先完成全部本地交付物，再按 AGENTS §6 上报外部卡点。
+- **不做：** 多账号、RLS/多学生隔离、完整监控平台、自动弹性、S2-5 运维制度化。
+- **Trace：** OD-DEPLOY, T-D1, T-W1。
+
 ---
 
 ## 汇总
@@ -551,7 +596,8 @@
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
 | TP-21–39 | 见上 | ~272h |
-| 合计粗估 | | ~642h（一人，不含内容生产） |
+| TP-40–43 | `[P1 构建]` | ~100h（含内容审核粗估） |
+| 合计粗估 | | ~742h（一人） |
 
 ---
 
@@ -568,4 +614,4 @@
 | S2-4 | 高考方向学科图谱 + 题库 | 同学家孩子（高考） | 同上；高中数学图谱规模显著更大 |
 | S2-5 | VPS 部署运维化 | 阶段一试用的部署、HTTPS、事件日志备份、LLM key 与费用管理 | 阶段一可先以运维任务手工完成，本项是制度化 |
 | S2-6 | 家庭间使用约定 / 未成年人数据告知 | 两个家庭共用 | 文档与流程，非代码 |
-| S2-7 | 真实 PaddleOCR 运行时回归 | TP-22 收口时关闭（P1 Stub-only） | 阶段二重开真机 OCR 验证 |
+| S2-7 | 真实 PaddleOCR 运行时回归套件 | P1 已有本机适配打通（`eb93a39`）；CI 仍 Stub | 阶段二做可重复/CI 真机回归，与 P1 本机实证分开 |
