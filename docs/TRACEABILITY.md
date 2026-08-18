@@ -95,5 +95,5 @@ Product Constitution
 | DATABASE_SCHEMA / T-D1 / T-M1 | TP-25 | 顺序 SQL + `schema_migrations`；Postgres `learning_event` 追加日志 + §11 投影；`variant_question_id`/`ocr_confidence`；无 `mastery_percent`；持久 store 黄金向量重放；emotion 仅规则写 |
 | A1 / A4 / T-P1 / T-SCH1 / T-SS1 | TP-40 | P1 SSOT 与试用基线收口：配置启用、学校优先、无 robots 前置门槛、INDEX/TRACEABILITY 现状一致 |
 | T-P1 / T-P3 / T-P4 / T-P6 / T-D1 / T-X1 / T-SCH1 / T-L4 | TP-41 | 单学生真实 Goal→作答→committed Evidence→L4 Mastery/FSRS→Constraint 重算→PlanAdapted 或 no-adaptation 审计；学生主路径去 golden/_MASTERY_FIXTURE；API 不可达 fail closed；重启 Query 一致（`test_tp41_learning_loop.py`） |
-| T-SS1 / T-L4 / T-SCP1 / T-X1 | TP-42 | ALG 关键链最小 published 内容包；每 L4 客观题+解答骨架；QA/Selector 红线不变 |
+| T-SS1 / T-L4 / T-SCP1 / T-X1 | TP-42 | ALG 关键链 `alg_chain_draft_bank` 经现行 QA 门一次性 CLI 发布（`python -m ailos_domain.content.publish_p1_pack`）；每 L4 ≥6 客观+≥2 骨架；Selector 全 K 抽样；启动不自动发布；`docs/P1_PUBLISHED_COVERAGE.md` |
 | OD-DEPLOY / T-D1 / T-W1 | TP-43 | P1 VPS 手工发布、HTTPS、备份恢复、回滚与 smoke E2E；不启动 S2-5 |
