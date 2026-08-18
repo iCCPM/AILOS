@@ -37,7 +37,7 @@ export function TwinPage() {
         setNotice(null);
       } catch {
         if (cancelled) return;
-        setNotice("后端暂不可用，先用本地草稿画像；启动 apps/api 后刷新即可接线。");
+        setNotice("后端暂不可用。以下为只读本地样例，不是当前真实画像。");
       }
     })();
     return () => {

@@ -67,7 +67,7 @@ def _next_action_for(drum: ConstraintInstance | None) -> NextActionHint | None:
     if drum.type == ConstraintType.GOAL:
         return NextActionHint(
             action="set_goal",
-            rationale="无 Active Goal — 设定深圳中考数学目标后再进入学习主路径",
+            rationale="无 Active Goal — 设定目标（subject ∈ enabled_subjects）后再进入学习主路径",
             target_ref=None,
         )
     if drum.type == ConstraintType.ATTENTION:

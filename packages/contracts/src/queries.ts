@@ -41,6 +41,43 @@ export interface TodayViewQuery {
   emotion_state: EmotionState;
   next_action: NextActionDecision | null;
   today_extras: TodayExtrasQuery;
+  /** TP-41 — real active Goal; null means Next Action = 设定目标. */
+  active_goal?: {
+    goal_id: string;
+    state: string;
+    title: string;
+    domain_ids: string[];
+  } | null;
+  /** TP-41 — published item currently in flight (no answer key). */
+  current_attempt?: CurrentAttemptView | null;
+  last_feedback?: LastAttemptFeedbackView | null;
+}
+
+/** TP-41 — student-facing item; never includes answer_key. */
+export interface CurrentAttemptView {
+  assessment_id: string;
+  item_id: string;
+  question_id: string;
+  stem: string;
+  kind: string;
+  options: Record<string, string> | null;
+  knowledge_point_ids: string[];
+  grain: string;
+  plan_item_id: string | null;
+}
+
+export interface LastAttemptFeedbackView {
+  assessment_id: string;
+  correct: boolean;
+  evidence_id: string | null;
+  evidence_status: string | null;
+  mastery_updated: boolean;
+  grain: string;
+  l2_fallback: boolean;
+  plan_adapted: boolean;
+  adaptation_audit: string;
+  mistake_id: string | null;
+  mistake_state: string | null;
 }
 
 export interface KnowledgeMapQuery {

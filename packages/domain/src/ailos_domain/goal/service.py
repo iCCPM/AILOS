@@ -142,7 +142,17 @@ class GoalService:
             event_type=EVENT_GOAL_CREATED,
             student_id=student.student_id,
             producer_context=self.producer_context,
-            payload={"goal_id": str(gid), "state": GoalState.DRAFT.value},
+            payload={
+                "goal_id": str(gid),
+                "state": GoalState.DRAFT.value,
+                "title": title,
+                "success_criteria": criteria,
+                "domain_ids": list(domain_ids),
+                "subject_target_profiles": [p.to_dict() for p in profiles],
+                "time_policy_ref": time_policy_ref,
+                "target_school": target_school,
+                "deadline": deadline.isoformat() if deadline else None,
+            },
             event_id=uuid4(),
             occurred_at=now,
         )

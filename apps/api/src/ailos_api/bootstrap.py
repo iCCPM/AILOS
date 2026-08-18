@@ -150,10 +150,16 @@ def clear_runtime_registries() -> None:
     get_school_runtime().service.registry.homework.clear()
     get_mistake_runtime().service.registry._by_id.clear()
     get_emotion_service().registry._by_student.clear()
+    from ailos_api.learning_loop_runtime import reset_learning_loop
+
+    reset_learning_loop()
 
 
 def apply_event_to_runtimes(event: EventEnvelope) -> None:
     """Fold one learning_event into process-local registries (deterministic)."""
+    from ailos_api.learning_loop_runtime import get_learning_loop
+
+    get_learning_loop().apply_event(event)
     et = event.event_type
     payload = dict(event.payload)
 

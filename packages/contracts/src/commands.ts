@@ -262,6 +262,25 @@ export interface CaptureHomeworkCommand {
   source_ref?: string | null;
 }
 
+/** TP-41 — create Draft Goal and activate (enabled_subjects gate). */
+export interface CreateAndActivateGoalCommand {
+  command_type: "CreateAndActivateGoal";
+  student_id: string;
+  title?: string;
+  domain_ids?: string[];
+  success_criteria?: string | Record<string, unknown>;
+}
+
+/** TP-41 — submit the current Next Action item; idempotent per assessment_id. */
+export interface SubmitNextActionAnswerCommand {
+  command_type: "SubmitNextActionAnswer";
+  student_id: string;
+  assessment_id: string;
+  item_id: string;
+  response: string;
+  hint_level?: number;
+}
+
 export type AilosCommand =
   | StartNextActionCommand
   | OpenMistakeCommand
@@ -291,4 +310,6 @@ export type AilosCommand =
   | CommitEmotionProposalCommand
   | CaptureMistakePhotoCommand
   | ScheduleExamCommand
-  | CaptureHomeworkCommand;
+  | CaptureHomeworkCommand
+  | CreateAndActivateGoalCommand
+  | SubmitNextActionAnswerCommand;

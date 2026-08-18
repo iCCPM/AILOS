@@ -57,9 +57,18 @@ def test_known_deferred_commands_stop_at_boundary_without_domain_write() -> None
 
 
 def test_start_next_action_handled_by_tp20() -> None:
+    from ailos_api.event_store import reset_event_store
     from ailos_api.twin_runtime import reset_twin_runtime
 
+    reset_event_store()
     reset_twin_runtime()
+    created = dispatch_command(
+        {
+            "command_type": "CreateAndActivateGoal",
+            "student_id": "11111111-1111-4111-8111-111111111111",
+        }
+    )
+    assert created.status == "ok"
     result = dispatch_command(
         {
             "command_type": "StartNextAction",

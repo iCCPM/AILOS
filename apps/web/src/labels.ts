@@ -31,6 +31,9 @@ export const TASK_TYPE_ZH: Record<string, string> = {
   Transfer: "迁移练习",
   Reassessment: "再评",
   MistakeReview: "错题复看",
+  Homework: "校内作业",
+  Rest: "休息",
+  set_goal: "设定目标",
 };
 
 export const CONSTRAINT_TYPE_ZH: Record<string, string> = {

@@ -64,7 +64,7 @@ export function KnowledgeMapPage() {
         setNotice(null);
       } catch {
         if (cancelled) return;
-        setNotice("后端暂不可用，先用本地草稿知识地图；启动 apps/api 后刷新即可接线。");
+        setNotice("后端暂不可用。以下为只读本地样例，不是当前真实知识地图。");
       }
     })();
     return () => {

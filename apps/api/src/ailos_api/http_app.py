@@ -169,6 +169,14 @@ def create_app() -> FastAPI:
         sid = UUID(student_id) if student_id else STUDENT_A_ID
         return get_twin_runtime().today_view_query(sid)
 
+    @app.get("/queries/trial-loop")
+    def trial_loop(student_id: str | None = None) -> dict[str, Any]:
+        """TP-41 — Goal/Attempt/Evidence/Mastery/Plan loop query for restart checks."""
+        del student_id
+        from ailos_api.learning_loop_runtime import get_learning_loop
+
+        return get_learning_loop().loop_query()
+
     @app.get("/queries/knowledge-map")
     def knowledge_map(student_id: str | None = None) -> dict[str, Any]:
         """KnowledgeMapQuery — graph + mastery + goal portrait (contracts fields)."""

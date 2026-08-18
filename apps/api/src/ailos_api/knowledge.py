@@ -7,12 +7,10 @@ TP-20 adds full KnowledgeMapQuery + GoalPortraitView + mastery_states overlays.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
-from uuid import NAMESPACE_URL, uuid5
 
-from ailos_domain.constraint.fixtures import GOLDEN_GOAL_ID
 from ailos_domain.fixtures import load_student_a
+from ailos_domain.goal.models import LearningGoal
 from ailos_domain.knowledge import (
     dispatchable_edges,
     dispatchable_nodes,
@@ -23,7 +21,6 @@ from ailos_domain.knowledge import (
     verified_highest_bloom,
 )
 from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS
-from ailos_domain.mastery.blend import BLEND_FORMULA_VERSION, evidence_insufficient
 from ailos_domain.student import Student
 
 # Portrait cell names aligned with apps/web goal_portrait.json (TP-00D).
@@ -63,33 +60,10 @@ _PARENT_SCORE: dict[str, Any] = {
 }
 
 _WEEK_TRENDS: list[dict[str, Any]] = [
-    {"week_label": "本周", "newly_lit_count": 2},
-    {"week_label": "上周", "newly_lit_count": 1},
+    {"week_label": "本周", "newly_lit_count": 0},
+    {"week_label": "上周", "newly_lit_count": 0},
     {"week_label": "两周前", "newly_lit_count": 0},
 ]
-
-_MASTERY_FIXTURE: dict[str, dict[str, float | int | str | None]] = {
-    "ALG-QUAD-L4-disc": {
-        "p_know": 0.48,
-        "retrievability": 0.41,
-        "stability_days": 3.2,
-        "difficulty": 5.4,
-        "display_mastery": 0.3995,
-        "observation_count": 6,
-        "fsrs_due_at": "2026-08-16T02:00:00Z",
-        "last_rating": 2,
-    },
-    "ALG-QUAD-L4-formula": {
-        "p_know": 0.66,
-        "retrievability": 0.72,
-        "stability_days": 8.1,
-        "difficulty": 4.8,
-        "display_mastery": 0.619,
-        "observation_count": 8,
-        "fsrs_due_at": "2026-08-18T08:00:00Z",
-        "last_rating": 3,
-    },
-}
 
 
 def knowledge_points_query(
@@ -180,41 +154,11 @@ def knowledge_map_partial_query(student: Student | None = None) -> dict[str, Any
 
 
 def mastery_states_for_twin(student: Student | None = None) -> list[dict[str, Any]]:
-    """MasteryState contract rows (TP-10 overlays) for Twin / map."""
-    target = student if student is not None else load_student_a()
-    sid = str(target.student_id)
-    now = datetime(2026, 8, 15, 12, 0, tzinfo=UTC)
-    rows: list[dict[str, Any]] = []
-    for kp_id, meta in _MASTERY_FIXTURE.items():
-        obs = int(meta["observation_count"])  # type: ignore[arg-type]
-        rows.append(
-            {
-                "student_id": sid,
-                "knowledge_point_id": kp_id,
-                "p_know": meta["p_know"],
-                "p_init": 0.3,
-                "p_learn": 0.2,
-                "p_slip": 0.1,
-                "p_guess": 0.2,
-                "retrievability": meta["retrievability"],
-                "stability_days": meta["stability_days"],
-                "difficulty": meta["difficulty"],
-                "fsrs_due_at": meta["fsrs_due_at"],
-                "last_rating": meta["last_rating"],
-                "transfer_readiness": 0.2,
-                "confidence_of_estimate": 0.55,
-                "grain": "l4",
-                "algorithm_bkt": "bkt:v1",
-                "algorithm_fsrs": "fsrs:v6",
-                "updated_at": now.isoformat().replace("+00:00", "Z"),
-                "last_event_id": str(uuid5(NAMESPACE_URL, f"mastery:{kp_id}")),
-                "display_mastery": meta["display_mastery"],
-                "observation_count": obs,
-                "blend_formula_version": BLEND_FORMULA_VERSION,
-                "evidence_insufficient": evidence_insufficient(obs),
-            }
-        )
-    return rows
+    """MasteryState contract rows from the TP-41 learning loop (no fixture)."""
+    del student
+    from ailos_api.learning_loop_runtime import get_learning_loop
+
+    return get_learning_loop().mastery_states()
 
 
 def _summary_tone_from_cells(cells: list[dict[str, Any]]) -> str:
@@ -233,12 +177,48 @@ def _summary_tone_from_cells(cells: list[dict[str, Any]]) -> str:
     return "none"
 
 
+def _goal_view_for_portrait(
+    target: Student, goal: LearningGoal | None, l1_ids: list[str]
+) -> dict[str, Any]:
+    if goal is None:
+        return {
+            "goal_id": "",
+            "student_id": str(target.student_id),
+            "title": "先设定目标",
+            "success_criteria": "尚未设定 Active Goal，不能进入无目标刷题主路径",
+            "deadline": None,
+            "domain_ids": [],
+            "time_policy_ref": None,
+            "target_school": "",
+            "reference_cutoff": None,
+            "subject_target_profiles": [],
+        }
+    criteria = goal.success_criteria
+    if isinstance(criteria, dict):
+        criteria_text = str(criteria.get("description") or criteria)
+    else:
+        criteria_text = str(criteria)
+    return {
+        "goal_id": str(goal.goal_id),
+        "student_id": str(goal.student_id),
+        "title": goal.title,
+        "success_criteria": criteria_text,
+        "deadline": goal.deadline.isoformat() if goal.deadline else None,
+        "domain_ids": list(goal.domain_ids) or l1_ids,
+        "time_policy_ref": goal.time_policy_ref,
+        "target_school": goal.target_school or "",
+        "reference_cutoff": goal.reference_cutoff,
+        "subject_target_profiles": [p.to_dict() for p in goal.subject_target_profiles],
+    }
+
+
 def goal_portrait_query(
     student: Student | None = None,
     *,
     anxiety: float | None = None,
+    goal: LearningGoal | None = None,
 ) -> dict[str, Any]:
-    """Full GoalPortraitView — panorama from KG + ALG-QUAD mosaic from competency."""
+    """Full GoalPortraitView — panorama from KG; Goal from live loop (no golden)."""
     target = student if student is not None else load_student_a()
     graph = load_sz_junior_math_graph()
     cells = alg_quad_portrait_cells_query(target)
@@ -279,29 +259,7 @@ def goal_portrait_query(
         panorama.append({"l1_id": l1.id, "name": l1.name, "topics": topics})
 
     return {
-        "goal": {
-            "goal_id": str(GOLDEN_GOAL_ID),
-            "student_id": str(target.student_id),
-            "title": "冲刺深圳中学",
-            "success_criteria": "一元二次方程相关技能达到考纲目标能力层级",
-            "deadline": "2027-06-15T00:00:00Z",
-            "domain_ids": [n.id for n in l1_nodes],
-            "time_policy_ref": None,
-            "target_school": "深圳中学",
-            "reference_cutoff": 603,
-            "subject_target_profiles": [
-                {
-                    "subject": "Mathematics",
-                    "topic_targets": [
-                        {
-                            "l2_id": "ALG-QUAD",
-                            "target_bloom_level": _TARGET_BLOOM,
-                            "target_l4_ids": list(_PORTRAIT_L4_IDS),
-                        }
-                    ],
-                }
-            ],
-        },
+        "goal": _goal_view_for_portrait(target, goal, [n.id for n in l1_nodes]),
         "panorama": panorama,
         "topics": [
             {

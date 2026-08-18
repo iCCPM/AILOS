@@ -47,6 +47,8 @@ KNOWN_COMMAND_TYPES: frozenset[str] = frozenset(
         "CaptureMistakePhoto",
         "ScheduleExam",
         "CaptureHomework",
+        "CreateAndActivateGoal",
+        "SubmitNextActionAnswer",
     }
 )
 
@@ -106,6 +108,10 @@ REQUIRED_FIELDS: dict[str, frozenset[str]] = {
             "due_at",
             "subject",
         }
+    ),
+    "CreateAndActivateGoal": frozenset({"command_type", "student_id"}),
+    "SubmitNextActionAnswer": frozenset(
+        {"command_type", "student_id", "assessment_id", "item_id", "response"}
     ),
 }
 
@@ -207,7 +213,22 @@ def dispatch_command(payload: Mapping[str, Any]) -> CommandResult:
         )
 
     if command_type == "StartNextAction":
-        return _dispatch_start_next_action(payload)
+        try:
+            return _dispatch_start_next_action(payload)
+        except ValueError as exc:
+            raise CommandRejected(str(exc)) from exc
+
+    if command_type == "CreateAndActivateGoal":
+        try:
+            return _dispatch_create_and_activate_goal(payload)
+        except ValueError as exc:
+            raise CommandRejected(str(exc)) from exc
+
+    if command_type == "SubmitNextActionAnswer":
+        try:
+            return _dispatch_submit_next_action_answer(payload)
+        except ValueError as exc:
+            raise CommandRejected(str(exc)) from exc
 
     if command_type == "OpenMistake":
         return _dispatch_open_mistake(payload)
@@ -248,6 +269,52 @@ def _dispatch_start_next_action(payload: Mapping[str, Any]) -> CommandResult:
         command_type="StartNextAction",
         detail="next_action_started",
         payload=started,
+    )
+
+
+def _dispatch_create_and_activate_goal(payload: Mapping[str, Any]) -> CommandResult:
+    """TP-41: Draft→Active Goal then generate the first CCPM plan."""
+    from ailos_api.learning_loop_runtime import get_learning_loop
+
+    student_id = UUID(str(payload["student_id"]))
+    title = payload.get("title")
+    domain_ids = payload.get("domain_ids")
+    created = get_learning_loop().create_and_activate_goal(
+        student_id=student_id,
+        title=str(title) if title else None,
+        domain_ids=[str(x) for x in domain_ids] if domain_ids else None,
+        success_criteria=payload.get("success_criteria"),
+    )
+    return CommandResult(
+        status="ok",
+        command_type="CreateAndActivateGoal",
+        detail="goal_active",
+        payload=created,
+    )
+
+
+def _dispatch_submit_next_action_answer(payload: Mapping[str, Any]) -> CommandResult:
+    """TP-41: objective answer → committed Evidence → L4 Mastery/FSRS."""
+    from ailos_api.learning_loop_runtime import get_learning_loop
+
+    student_id = UUID(str(payload["student_id"]))
+    assessment_id = UUID(str(payload["assessment_id"]))
+    item_id = str(payload["item_id"])
+    response = str(payload["response"])
+    hint_raw = payload.get("hint_level", 0)
+    hint_level = int(hint_raw) if hint_raw is not None else 0
+    submitted = get_learning_loop().submit_answer(
+        student_id=student_id,
+        assessment_id=assessment_id,
+        item_id=item_id,
+        response=response,
+        hint_level=hint_level,
+    )
+    return CommandResult(
+        status="ok",
+        command_type="SubmitNextActionAnswer",
+        detail="answer_recorded",
+        payload=submitted,
     )
 
 
