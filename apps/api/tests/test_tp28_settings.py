@@ -75,8 +75,9 @@ def test_update_model_route_then_ai_uses_new_model_id() -> None:
     assert secret not in blob
 
     # Events must not contain raw key.
-    from ailos_api.event_store import get_event_store
     from ailos_domain.fixtures import STUDENT_A_ID
+
+    from ailos_api.event_store import get_event_store
 
     records = [e.to_record() for e in get_event_store().list_for_student(STUDENT_A_ID)]
     scanned = json.dumps(records, ensure_ascii=False)

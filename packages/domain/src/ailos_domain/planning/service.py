@@ -343,6 +343,8 @@ class PlanService:
                 "critical_chain": list(chain.node_ids),
                 "buffers": buffers.to_dict(),
                 "item_ids": [i.item_id for i in items],
+                "items": [i.to_dict() for i in items],
+                "critical_chain_detail": chain.to_dict(),
                 "drum_id": drum_id,
                 "twin_version": twin_version,
                 "elevate_time": elevate.to_dict() if elevate else None,

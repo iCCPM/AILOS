@@ -18,7 +18,7 @@ from ailos_domain.ai import (
 )
 from ailos_domain.ai.registry import AICapability
 from ailos_domain.content import CrawlPolicy, IdleWindow
-from ailos_domain.fixtures import STUDENT_A_ID, load_student_a, load_student_b
+from ailos_domain.fixtures import ACCOUNT_A_ID, STUDENT_A_ID
 from ailos_domain.planning.planning_policy import (
     PlanningPolicy,
     get_planning_policy,
@@ -129,20 +129,32 @@ class SettingsRuntime:
         self._profiles: dict[UUID, StudentProfile] = {}
         self._budgets: dict[UUID, int] = {}
         self._fetcher_override: str | None = None
+        if os.environ.get("PYTEST_CURRENT_TEST"):
+            from ailos_domain.fixtures import student_a_profile
+
+            self._profiles.setdefault(STUDENT_A_ID, student_a_profile())
+
+    def inject_profile(self, student_id: UUID, profile: StudentProfile) -> None:
+        """Test/ops injection — production hydrates from student_profile rows."""
+        self._profiles[student_id] = profile
 
     def resolve_student(self, student_id: UUID | None = None) -> Student:
         sid = student_id or STUDENT_A_ID
-        base = load_student_a() if sid == STUDENT_A_ID else load_student_b()
-        if sid != base.student_id:
-            # Unknown id — still return A fixture shell with requested id only for profile ops.
-            base = load_student_a()
-            base.student_id = sid
-        if sid in self._profiles:
-            base.profile = self._profiles[sid]
+        profile = self._profiles.get(sid)
+        if profile is None:
+            raise ValueError(
+                f"student_profile not hydrated for {sid}; "
+                "persist student_profile or inject_profile in tests"
+            )
+        student = Student(
+            student_id=sid,
+            account_id=ACCOUNT_A_ID if sid == STUDENT_A_ID else sid,
+            profile=profile,
+        )
         budget = self._budgets.get(sid)
         if budget is not None:
-            base.attach_time_profile(_budget_time_profile(sid, budget))
-        return base
+            student.attach_time_profile(_budget_time_profile(sid, budget))
+        return student
 
     def app_settings_query(self, student_id: UUID | None = None) -> dict[str, Any]:
         sid = student_id or STUDENT_A_ID

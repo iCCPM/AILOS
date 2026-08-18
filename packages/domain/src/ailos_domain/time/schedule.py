@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Sequence
+from typing import Any
 
 from ailos_domain.time.occupancy import DeclaredSchoolOccupancy
 from ailos_domain.time.profile import DeclaredWindow, TimeProfile, TimeProfileError

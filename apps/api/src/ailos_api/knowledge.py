@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from ailos_domain.fixtures import load_student_a
 from ailos_domain.goal.models import LearningGoal
 from ailos_domain.knowledge import (
     dispatchable_edges,
@@ -22,6 +21,14 @@ from ailos_domain.knowledge import (
 )
 from ailos_domain.knowledge.fixtures import ALG_QUAD_L4_IDS
 from ailos_domain.student import Student
+
+
+def _resolve_student(student: Student | None) -> Student:
+    if student is not None:
+        return student
+    from ailos_api.settings_runtime import get_settings_runtime
+
+    return get_settings_runtime().resolve_student()
 
 # Portrait cell names aligned with apps/web goal_portrait.json (TP-00D).
 _ALG_QUAD_L4_NAMES: dict[str, str] = {
@@ -75,7 +82,7 @@ def knowledge_points_query(
     graph = load_multi_subject_catalog()
     if include_non_dispatchable:
         return graph.nodes_as_dicts()
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     return [n.to_dict() for n in dispatchable_nodes(target, graph)]
 
 
@@ -88,7 +95,7 @@ def knowledge_edges_query(
     graph = load_multi_subject_catalog()
     if include_non_dispatchable:
         return graph.edges_as_dicts()
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     return [e.to_dict() for e in dispatchable_edges(target, graph)]
 
 
@@ -107,7 +114,7 @@ def mastery_competencies_query(student: Student | None = None) -> list[dict[str,
 
     Phase 1 fixture store is student-A scoped; other students return [].
     """
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     store = load_student_a_competency_store()
     sid = str(target.student_id)
     return [r.to_dict() for r in store.all_rows() if r.student_id == sid]
@@ -117,7 +124,7 @@ def alg_quad_portrait_cells_query(
     student: Student | None = None,
 ) -> list[dict[str, Any]]:
     """GoalPortraitL4Cell list derived from mastery_competency (TP-00D field sync)."""
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     store = load_student_a_competency_store()
     cells: list[dict[str, Any]] = []
     for kp_id in _PORTRAIT_L4_IDS:
@@ -140,7 +147,7 @@ def knowledge_map_partial_query(student: Student | None = None) -> dict[str, Any
 
     mastery_states remain later TPs; goal_portrait mosaic cells are competency-derived.
     """
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     cells = alg_quad_portrait_cells_query(target)
     return {
         "student_profile": target.to_profile_dict(),
@@ -212,6 +219,28 @@ def _goal_view_for_portrait(
     }
 
 
+def _l2_ids_for_goal(goal: LearningGoal | None, graph: Any) -> set[str]:
+    if goal is None:
+        return set()
+    out: set[str] = set()
+    for profile in goal.subject_target_profiles:
+        for topic in profile.topic_targets:
+            out.add(topic.l2_id)
+    for did in goal.domain_ids:
+        node = graph.get_node(did)
+        if node is None:
+            continue
+        if int(node.level) == 2:
+            out.add(node.id)
+            continue
+        cur = node
+        while cur is not None and int(cur.level) > 2:
+            cur = graph.get_node(cur.parent_id) if cur.parent_id else None
+        if cur is not None and int(cur.level) == 2:
+            out.add(cur.id)
+    return out
+
+
 def goal_portrait_query(
     student: Student | None = None,
     *,
@@ -219,9 +248,15 @@ def goal_portrait_query(
     goal: LearningGoal | None = None,
 ) -> dict[str, Any]:
     """Full GoalPortraitView — panorama from KG; Goal from live loop (no golden)."""
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     graph = load_sz_junior_math_graph()
+    focus_l2 = _l2_ids_for_goal(goal, graph)
     cells = alg_quad_portrait_cells_query(target)
+    # Only treat ALG-QUAD mosaic as lit when the Active Goal targets it.
+    if "ALG-QUAD" not in focus_l2:
+        cells = [
+            {**c, "lit": False, "verified_highest_bloom": None} for c in cells
+        ]
     lit_count = sum(1 for c in cells if c["lit"])
     anxiety_val = 0.5 if anxiety is None else float(anxiety)
 
@@ -234,17 +269,30 @@ def goal_portrait_query(
         )
         topics: list[dict[str, Any]] = []
         for l2 in l2_nodes:
-            if l2.id == "ALG-QUAD":
-                topics.append(
-                    {
-                        "l2_id": l2.id,
-                        "name": l2.name,
-                        "l4_status": "expanded",
-                        "lit_count": lit_count,
-                        "total_count": len(cells),
-                        "summary_tone": _summary_tone_from_cells(cells),
-                    }
-                )
+            if l2.id in focus_l2:
+                if l2.id == "ALG-QUAD":
+                    topics.append(
+                        {
+                            "l2_id": l2.id,
+                            "name": l2.name,
+                            "l4_status": "expanded",
+                            "lit_count": lit_count,
+                            "total_count": len(cells),
+                            "summary_tone": _summary_tone_from_cells(cells),
+                        }
+                    )
+                else:
+                    l4s = [n for n in graph.nodes(level=4) if _l2_parent(graph, n.id) == l2.id]
+                    topics.append(
+                        {
+                            "l2_id": l2.id,
+                            "name": l2.name,
+                            "l4_status": "expanded",
+                            "lit_count": 0,
+                            "total_count": len(l4s),
+                            "summary_tone": "none",
+                        }
+                    )
             else:
                 topics.append(
                     {
@@ -258,18 +306,36 @@ def goal_portrait_query(
                 )
         panorama.append({"l1_id": l1.id, "name": l1.name, "topics": topics})
 
+    topic_rows: list[dict[str, Any]] = []
+    for l2_id in sorted(focus_l2) or ["ALG-QUAD"]:
+        node = graph.get_node(l2_id)
+        if node is None:
+            continue
+        if l2_id == "ALG-QUAD":
+            topic_rows.append(
+                {
+                    "l2_id": "ALG-QUAD",
+                    "name": node.name,
+                    "lit_count": lit_count,
+                    "total_count": len(cells),
+                    "cells": cells,
+                }
+            )
+        else:
+            topic_rows.append(
+                {
+                    "l2_id": l2_id,
+                    "name": node.name,
+                    "lit_count": 0,
+                    "total_count": 0,
+                    "cells": [],
+                }
+            )
+
     return {
         "goal": _goal_view_for_portrait(target, goal, [n.id for n in l1_nodes]),
         "panorama": panorama,
-        "topics": [
-            {
-                "l2_id": "ALG-QUAD",
-                "name": "一元二次方程",
-                "lit_count": lit_count,
-                "total_count": len(cells),
-                "cells": cells,
-            }
-        ],
+        "topics": topic_rows,
         "week_trends": list(_WEEK_TRENDS),
         "anxiety_threshold": _ANXIETY_THRESHOLD,
         "anxiety_softened": anxiety_val > _ANXIETY_THRESHOLD,
@@ -278,9 +344,18 @@ def goal_portrait_query(
     }
 
 
+def _l2_parent(graph: Any, node_id: str) -> str | None:
+    node = graph.get_node(node_id)
+    while node is not None:
+        if int(node.level) == 2:
+            return node.id
+        node = graph.get_node(node.parent_id) if node.parent_id else None
+    return None
+
+
 def knowledge_map_query(student: Student | None = None) -> dict[str, Any]:
     """Full KnowledgeMapQuery — contracts field names (TP-20)."""
-    target = student if student is not None else load_student_a()
+    target = _resolve_student(student)
     return {
         "student_profile": target.to_profile_dict(),
         "knowledge_points": knowledge_points_query(target),

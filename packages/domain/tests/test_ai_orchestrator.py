@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from uuid import uuid4
 
 import pytest
 
@@ -26,13 +25,13 @@ from ailos_domain.ai import (
     assert_knowledge_points_exist,
     build_audit,
     output_hash,
-    parse_model_output,
     prompt_hash,
     registry_snapshot,
     scan_ai_forbidden_imports,
     sha256_hex,
 )
 from ailos_domain.events import InMemoryEventStore, replay
+from ailos_domain.evidence import EvidencePipeline, MasteryUpdateForbiddenError
 from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.mastery import (
@@ -40,7 +39,6 @@ from ailos_domain.mastery import (
     initial_state,
     take_snapshot,
 )
-from ailos_domain.evidence import EvidencePipeline, MasteryUpdateForbiddenError
 
 _T0 = datetime(2026, 8, 16, 12, 0, tzinfo=UTC)
 _KP = "ALG-QUAD-L4-formula"

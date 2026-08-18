@@ -41,12 +41,6 @@ from ailos_domain.planning.models import (
     PlanItem,
     PlanState,
 )
-from ailos_domain.planning.recall import (
-    DueRecallCard,
-    list_due_cards,
-    list_due_from_mastery_fields,
-    recall_suppresses_new_lessons,
-)
 from ailos_domain.planning.planning_policy import (
     DEFAULT_EXAM_PRIORITY_HOURS,
     DEFAULT_HOMEWORK_DUE_HOURS,
@@ -54,6 +48,12 @@ from ailos_domain.planning.planning_policy import (
     get_planning_policy,
     reset_planning_policy,
     set_planning_policy,
+)
+from ailos_domain.planning.recall import (
+    DueRecallCard,
+    list_due_cards,
+    list_due_from_mastery_fields,
+    recall_suppresses_new_lessons,
 )
 from ailos_domain.planning.school_priority import (
     PRIORITY_RANK_NOTE,

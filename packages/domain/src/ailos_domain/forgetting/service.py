@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Mapping
 from uuid import UUID
 
 from ailos_domain.evidence.mastery_gate import assert_may_update_mastery
@@ -25,6 +25,8 @@ from ailos_domain.forgetting.models import (
 )
 from ailos_domain.knowledge.grain import (
     GrainResolutionError,
+)
+from ailos_domain.knowledge.grain import (
     resolve_attachment_grain as _resolve_attachment_grain,
 )
 from ailos_domain.knowledge.graph import KnowledgeGraph

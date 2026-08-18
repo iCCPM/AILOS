@@ -10,13 +10,13 @@ Flow:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Callable
+from typing import Any
 from uuid import UUID, uuid4
 
-from ailos_domain.ai.audit import VALIDATOR_VERSION, build_audit
+from ailos_domain.ai.audit import build_audit
 from ailos_domain.ai.errors import (
     AIOrchestratorError,
     CapabilityBoundaryError,

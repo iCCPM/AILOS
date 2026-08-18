@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from ailos_domain.fixtures import load_student_a, load_student_b
+from ailos_domain.fixtures import STUDENT_B_ID, student_b_profile
 from ailos_domain.student import Student
 
 from ailos_api import knowledge as knowledge_queries
+from ailos_api.settings_runtime import get_settings_runtime
 
 
 class QueryGateway:
@@ -49,10 +50,15 @@ class QueryGateway:
         return knowledge_queries.mastery_competencies_query(student)
 
     def student_profile_a(self) -> dict[str, Any]:
-        return load_student_a().to_profile_dict()
+        return get_settings_runtime().resolve_student().to_profile_dict()
 
     def student_profile_b(self) -> dict[str, Any]:
-        return load_student_b().to_profile_dict()
+        # Profile B remains a read-only catalog fixture for contrast tests.
+        return Student(
+            student_id=STUDENT_B_ID,
+            account_id=STUDENT_B_ID,
+            profile=student_b_profile(),
+        ).to_profile_dict()
 
 
 _GATEWAY = QueryGateway()

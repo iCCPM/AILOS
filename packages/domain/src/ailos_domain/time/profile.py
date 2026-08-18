@@ -5,10 +5,11 @@ All durations/windows come from declared data. Forbidden: hard-coded daily hours
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
-from typing import Any, Sequence
+from typing import Any
 from uuid import UUID
 
 

@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections import Counter
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -20,7 +22,14 @@ from ailos_domain.content.alg_chain_draft_bank import (
     L4_TO_L2,
     publish_alg_chain_draft_bank,
 )
-from ailos_domain.content.models import ContentItemStore, PipelineStatus
+from ailos_domain.content.models import (
+    ContentItem,
+    ContentItemStore,
+    ParsedPayload,
+    PipelineStatus,
+    QuestionProjection,
+    SourceLayer,
+)
 from ailos_domain.content.pipeline import ContentPipeline
 from ailos_domain.content.selector import ItemSelector
 from ailos_domain.knowledge import load_sz_junior_math_graph
@@ -33,13 +42,140 @@ OBJECTIVE_KINDS = frozenset({"mc", "multiple_choice", "fill", "fill_blank"})
 SKELETON_KINDS = frozenset({"open"})
 
 
+def _database_url() -> str | None:
+    raw = os.environ.get("AILOS_DATABASE_URL", "").strip()
+    return raw or None
+
+
+def _postgres_event_store():
+    dsn = _database_url()
+    if not dsn:
+        return None
+    from ailos_domain.events import PostgresEventStore
+
+    return PostgresEventStore(dsn)
+
+
+def published_fingerprints_from_postgres() -> frozenset[str]:
+    """Idempotency set from content_item projection (empty if no DSN)."""
+    dsn = _database_url()
+    if not dsn:
+        return frozenset()
+    try:
+        import psycopg
+
+        with psycopg.connect(dsn) as conn:
+            rows = conn.execute(
+                "SELECT fingerprint FROM content_item WHERE pipeline_status = 'published'"
+            ).fetchall()
+    except Exception:
+        return frozenset()
+    return frozenset(str(r[0]) for r in rows if r and r[0])
+
+
+def _as_uuid(value: object) -> UUID:
+    return value if isinstance(value, UUID) else UUID(str(value))
+
+
+def _as_dt(value: object) -> datetime:
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
+    text = str(value).replace("Z", "+00:00")
+    parsed = datetime.fromisoformat(text)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def hydrate_store_from_postgres(store: ContentItemStore) -> int:
+    """Load published projections into *store* (process-level idempotent reports)."""
+    dsn = _database_url()
+    if not dsn:
+        return 0
+    try:
+        import psycopg
+
+        with psycopg.connect(dsn) as conn:
+            rows = conn.execute(
+                """
+                SELECT
+                    c.id, c.source_layer, c.source_url, c.collected_at,
+                    c.fingerprint, c.l2_id, c.l4_id, c.incomplete_tag,
+                    c.subject, c.difficulty_est, c.quality_reviewer, c.created_at,
+                    q.id, q.stem, q.spec, q.competency,
+                    q.knowledge_point_ids, q.skill_ids
+                FROM content_item c
+                JOIN question q ON q.content_item_id = c.id
+                WHERE c.pipeline_status = 'published'
+                  AND q.status = 'published'
+                """
+            ).fetchall()
+    except Exception:
+        return 0
+    added = 0
+    for row in rows:
+        item_id = _as_uuid(row[0])
+        if store.get(item_id) is not None:
+            continue
+        spec: dict[str, Any] = dict(row[14] or {})
+        explanation = (
+            str(spec["explanation"]) if spec.get("explanation") is not None else None
+        )
+        answer = str(spec["answer"]) if spec.get("answer") is not None else None
+        stem = str(row[13] or "")
+        item = ContentItem(
+            id=item_id,
+            source_layer=SourceLayer(str(row[1] or "ai")),
+            source_url=row[2],
+            collected_at=_as_dt(row[3]) if row[3] else None,
+            pipeline_status=PipelineStatus.PUBLISHED,
+            fingerprint=str(row[4]),
+            l2_id=row[5],
+            l4_id=row[6],
+            incomplete_tag=bool(row[7]),
+            subject=str(row[8]),
+            difficulty_est=float(row[9]) if row[9] is not None else None,
+            quality_reviewer=row[10],
+            quality_reviewed=True,
+            created_at=_as_dt(row[11]),
+            competency=str(row[15] or "apply"),
+            skill_ids=tuple(str(s) for s in (row[17] or ())),
+            parsed=ParsedPayload(
+                stem=stem,
+                spec=spec,
+                answer=answer,
+                explanation=explanation,
+            ),
+        )
+        question = QuestionProjection(
+            id=_as_uuid(row[12]),
+            content_item_id=item_id,
+            stem=stem,
+            spec=spec,
+            competency=str(row[15] or "apply"),
+            knowledge_point_ids=tuple(str(k) for k in (row[16] or ())),
+            skill_ids=tuple(str(s) for s in (row[17] or ())),
+            status="published",
+        )
+        store.register_published(item, question)
+        added += 1
+    return added
+
+
 def new_pipeline() -> ContentPipeline:
-    return ContentPipeline(store=ContentItemStore(), graph=load_sz_junior_math_graph())
+    return ContentPipeline(
+        store=ContentItemStore(),
+        graph=load_sz_junior_math_graph(),
+        event_store=_postgres_event_store(),
+    )
 
 
 def publish_p1_alg_chain_pack(pipeline: ContentPipeline) -> dict[str, int]:
     """Explicit publish entry — QA gate unchanged (run_to_publish)."""
-    return publish_alg_chain_draft_bank(pipeline)
+    skip = published_fingerprints_from_postgres()
+    for q in pipeline.store.questions_published():
+        item = pipeline.store.get(q.content_item_id)
+        if item is not None:
+            skip = skip | {item.fingerprint}
+    return publish_alg_chain_draft_bank(pipeline, skip_fingerprints=skip)
 
 
 def _kind_of(spec: dict[str, Any] | None) -> str:
@@ -209,25 +345,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--report-only",
         action="store_true",
-        help="Do not publish; report the current in-memory empty store (sanity).",
+        help="Do not publish; report coverage from PG hydrate when DSN is set.",
     )
     args = parser.parse_args(argv)
     pipeline = new_pipeline()
     stats: dict[str, int] = {"published": 0, "skipped_existing": 0}
     if not args.report_only:
         stats = publish_p1_alg_chain_pack(pipeline)
+    # Process-level idempotency: coverage/selector always from PG projections when DSN set.
+    if _database_url():
+        hydrate_store_from_postgres(pipeline.store)
     matrix = coverage_matrix(pipeline.store)
     sampling = selector_sample_report(pipeline.store)
-    print(json.dumps({"publish_stats": stats, "coverage": {
-        "all_meet_min": matrix["all_meet_min"],
-        "unique_fingerprints": matrix["unique_fingerprints"],
-        "per_l4": matrix["per_l4"],
-    }, "selector": {
-        "ok": sampling["ok"],
-        "empty_nodes": sampling["empty_nodes"],
-        "unenabled_subject_nodes": sampling["unenabled_subject_nodes"],
-        "duplicate_as_variant": sampling["duplicate_as_variant"],
-    }}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                "publish_stats": stats,
+                "coverage": {
+                    "k": len(matrix["k"]),
+                    "all_meet_min": matrix["all_meet_min"],
+                    "unique_fingerprints": matrix["unique_fingerprints"],
+                    "per_l4": matrix["per_l4"],
+                },
+                "selector": {
+                    "ok": sampling["ok"],
+                    "empty_nodes": sampling["empty_nodes"],
+                    "unenabled_subject_nodes": sampling["unenabled_subject_nodes"],
+                    "duplicate_as_variant": sampling["duplicate_as_variant"],
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     print(render_coverage_markdown(matrix, sampling))
     if not args.report_only and (not matrix["all_meet_min"] or not sampling["ok"]):
         return 1

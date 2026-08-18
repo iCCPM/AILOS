@@ -13,7 +13,6 @@ from ailos_domain.knowledge.grain import mastery_attachment_grain
 from ailos_domain.knowledge.graph import KnowledgeGraph
 from ailos_domain.knowledge.skill import BLOOM_RANK, CANONICAL_BLOOM_LEVELS
 
-
 # Portrait "verified" floor — below this the level is not treated as demonstrated.
 DEFAULT_VERIFIED_THRESHOLD = 0.5
 

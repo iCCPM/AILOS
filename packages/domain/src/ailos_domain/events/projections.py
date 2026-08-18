@@ -498,6 +498,12 @@ def _project_content_published(conn: psycopg.Connection, event: EventEnvelope) -
     )
     if question_id is None:
         return
+    spec = dict(payload.get("spec") or {})
+    # Persist answer/explanation inside spec jsonb (no schema migration).
+    if payload.get("answer") is not None and "answer" not in spec:
+        spec["answer"] = payload.get("answer")
+    if payload.get("explanation") is not None:
+        spec["explanation"] = payload.get("explanation")
     conn.execute(
         """
         INSERT INTO question (
@@ -506,13 +512,14 @@ def _project_content_published(conn: psycopg.Connection, event: EventEnvelope) -
         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (id) DO UPDATE SET
             status = 'published',
-            stem = EXCLUDED.stem
+            stem = EXCLUDED.stem,
+            spec = EXCLUDED.spec
         """,
         (
             question_id,
             item_id,
             str(payload.get("stem") or ""),
-            Jsonb(dict(payload.get("spec") or {})),
+            Jsonb(spec),
             str(payload.get("competency") or "apply"),
             list(payload.get("knowledge_point_ids") or []),
             list(payload.get("skill_ids") or []),

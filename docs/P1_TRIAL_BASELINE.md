@@ -1,7 +1,7 @@
 # P1 试用候选 commit 与测试基线
 
 **权威：** 本文。INDEX / TRACEABILITY 只指向此处，不重复定义哈希。  
-**阶段：** TP-40 口径已锁定；发布候选标记已回写（SHA 以 `git log -1 --grep=^TP-43:` 为准）。
+**阶段：** TP-40 口径已锁定；**f0cdc887（TP-43）暂停发布**（owner 2026-08-19）；发布候选以 `git log -1 --grep=^TP-44:` 为准，待 owner 复验后才可部署。
 
 ---
 
@@ -28,7 +28,8 @@
 | TP-40 完成 | 本仓库 `TP-40: P1 SSOT 与试用基线收口` | SHA 以 `git log -1 --grep=^TP-40:` 为准 |
 | TP-41 完成 | 本仓库 `TP-41: 单学生真实证据垂直闭环` | SHA 以 `git log -1 --grep=^TP-41:` 为准 |
 | TP-42 完成 | 本仓库 `TP-42: P1 关键链最小 published 内容包` | SHA 以 `git log -1 --grep=^TP-42:` 为准 |
-| 发布候选 | 本仓库 `TP-43: P1 VPS 手工试用发布与恢复演练` | SHA 以 `git log -1 --grep=^TP-43:` 为准；本地交付见 `ops/README.md` |
+| TP-43 完成（暂停发布） | `f0cdc887` | 本地 ops/备份恢复交付；**暂停 VPS 发布** |
+| 发布候选 | 本仓库 `TP-44: 修复 P1 发布候选真实性与恢复门禁` | SHA 以 `git log -1 --grep=^TP-44:` 为准；无 VPS/DNS/TLS 权限前不部署 |
 
 ---
 

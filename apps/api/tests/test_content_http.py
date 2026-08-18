@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import UTC, datetime, time
 
 import pytest
+from ailos_domain.content import CrawlPolicy, IdleWindow, TaggingInput
 from fastapi.testclient import TestClient
 
 from ailos_api.content_runtime import get_content_engine, reset_content_engine
 from ailos_api.http_app import create_app
-from ailos_domain.content import CrawlPolicy, IdleWindow, TaggingInput
 
 
 @pytest.fixture()

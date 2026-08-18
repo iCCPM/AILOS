@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pytest
 
+from ailos_domain.events import EventEnvelope, InMemoryEventStore
 from ailos_domain.evidence import (
     EVIDENCE_WEIGHTS_V1,
     WEIGHT_TABLE_VERSION,
@@ -21,7 +22,6 @@ from ailos_domain.evidence import (
     lookup_weight,
     weight_table_snapshot,
 )
-from ailos_domain.events import EventEnvelope, InMemoryEventStore
 from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge import load_sz_junior_math_graph
 

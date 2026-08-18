@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from ailos_domain.assessment import (
     AssessmentItem,
@@ -18,13 +18,21 @@ from ailos_domain.assessment import (
     AssessmentState,
     ItemKind,
 )
-from ailos_domain.content import ItemSelector, seed_phase1_published_questions
+from ailos_domain.assessment.models import Assessment
 from ailos_domain.constraint import ConstraintEngine
 from ailos_domain.constraint.inputs import ConstraintTwinInput, ForgettingSignal
-from ailos_domain.evidence import EvidencePipeline, EvidenceStatus
+from ailos_domain.content import ItemSelector
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import EventStore
-from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
+from ailos_domain.evidence import EvidencePipeline, EvidenceStatus
+from ailos_domain.evidence.models import Evidence
+from ailos_domain.fixtures import STUDENT_A_ID
+from ailos_domain.forgetting.models import (
+    ALGORITHM_FSRS,
+    DEFAULT_FSRS_COMPETENCY,
+    FsrsCardKey,
+    FsrsMemoryState,
+)
 from ailos_domain.forgetting.service import apply_review_from_evidence
 from ailos_domain.goal import (
     EVENT_GOAL_ACTIVATED,
@@ -38,21 +46,16 @@ from ailos_domain.goal.models import LearningGoal
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.knowledge.grain import resolve_attachment_grain
 from ailos_domain.mastery.blend import display_mastery as blend_display
-from ailos_domain.mastery.models import BktSkillState, DEFAULT_BKT_PARAMS
+from ailos_domain.mastery.models import DEFAULT_BKT_PARAMS, BktSkillState
 from ailos_domain.mastery.read_model import read_view_from_snapshot
 from ailos_domain.mastery.service import apply_observation_from_evidence, initial_state
 from ailos_domain.mastery.snapshot import take_snapshot
 from ailos_domain.mistake.models import MistakeState
-from ailos_domain.forgetting.models import (
-    ALGORITHM_FSRS,
-    DEFAULT_FSRS_COMPETENCY,
-    FsrsCardKey,
-    FsrsMemoryState,
-)
 from ailos_domain.planning import PlanService, generous_evening_windows
 from ailos_domain.planning.buffers import requires_replanning
-from ailos_domain.planning.errors import PlanValidationError
 from ailos_domain.planning.chain import EmptyCriticalChainError
+from ailos_domain.planning.errors import PlanValidationError
+from ailos_domain.planning.models import LearningPlan, PlanState
 from ailos_domain.planning.next_action import (
     buffer_summaries_for_twin,
     project_next_action_decision,
@@ -67,13 +70,14 @@ from ailos_api.emotion_runtime import get_emotion_service
 from ailos_api.event_store import get_event_store
 from ailos_api.mistake_runtime import get_mistake_runtime
 from ailos_api.school_runtime import get_school_runtime
+from ailos_api.settings_runtime import get_settings_runtime
 
-TRIAL_L4 = "ALG-QUAD-L4-vieta"
-TRIAL_L2 = "ALG-QUAD"
 TIME_POLICY_REF = "time-policy:a"
 TWIN_VERSION = "twin:v1"
 EVENT_MASTERY_UPDATED = "MasteryUpdated"
+EVENT_NEXT_ACTION_ISSUED = "NextActionIssued"
 PRODUCER_MASTERY = "mastery.bkt_fsrs"
+PRODUCER_NEXT_ACTION = "decision.next_action"
 
 
 def _iso(value: datetime) -> str:
@@ -127,8 +131,9 @@ class LearningLoopRuntime:
         )
         self.plans = PlanService(store=self.store, goal_service=self.goal_service)
         self.constraints = ConstraintEngine(store=self.store)
-        engine = get_content_engine()
-        seed_phase1_published_questions(engine.store)
+        # Content comes from API hydrate / explicit CLI publish — never phase1-fixture.
+        self._completed_event_to_assessment: dict[UUID, str] = {}
+        self._evidence_to_assessment: dict[str, str] = {}
 
     def now(self) -> datetime:
         return self._now or _utc_now()
@@ -137,12 +142,75 @@ class LearningLoopRuntime:
         self._now = at
 
     def student(self) -> Student:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         if student.get_time_profile(TIME_POLICY_REF) is None:
             student.attach_time_profile(
                 TimeProfile(time_policy_id=TIME_POLICY_REF, student_id=student.student_id)
             )
         return student
+
+    def _l2_for_node(self, node_id: str) -> str | None:
+        node = self._graph.get_node(node_id)
+        while node is not None:
+            if int(node.level) == 2:
+                return node.id
+            if not node.parent_id:
+                return None
+            node = self._graph.get_node(node.parent_id)
+        return None
+
+    def _profiles_from_domains(
+        self, domain_ids: tuple[str, ...]
+    ) -> tuple[SubjectTargetProfile, ...]:
+        by_l2: dict[str, list[str]] = {}
+        for did in domain_ids:
+            node = self._graph.get_node(did)
+            if node is None:
+                continue
+            if int(node.level) == 4:
+                l2 = self._l2_for_node(did) or did
+                by_l2.setdefault(l2, []).append(did)
+            elif int(node.level) == 2:
+                by_l2.setdefault(did, [])
+            else:
+                l2 = self._l2_for_node(did)
+                if l2:
+                    by_l2.setdefault(l2, [])
+        if not by_l2:
+            raise ValueError("domain_ids must resolve to published L2/L4 knowledge nodes")
+        topics = tuple(
+            TopicTarget(
+                l2_id=l2,
+                target_bloom_level="apply",
+                target_l4_ids=tuple(l4s) if l4s else (),
+            )
+            for l2, l4s in sorted(by_l2.items())
+        )
+        return (
+            SubjectTargetProfile(
+                subject=Subject.MATHEMATICS.value,
+                topic_targets=topics,
+            ),
+        )
+
+    def _default_domain_ids(self, student: Student) -> tuple[str, ...]:
+        """Derive focus L4 from published items in enabled_subjects — no hardcode."""
+        enabled = student.profile.enabled_subjects
+        store = get_content_engine().store
+        found: list[str] = []
+        for q in store.questions_published():
+            item = store.require(q.content_item_id)
+            if item.subject not in enabled:
+                continue
+            if item.l4_id:
+                found.append(item.l4_id)
+        unique = sorted(set(found))
+        if not unique:
+            raise ValueError(
+                "no published L4 for enabled_subjects; "
+                "run publish_p1_pack or pass domain_ids"
+            )
+        return (unique[0],)
 
     def active_goal(self) -> LearningGoal | None:
         live = [
@@ -268,7 +336,10 @@ class LearningLoopRuntime:
                 ),
             )
         except (PlanValidationError, EmptyCriticalChainError) as exc:
-            self.last_adaptation_audit = f"no_adaptation:plan_blocked:{exc}"
+            # Stable audit — exception type name only, never message / traceback.
+            self.last_adaptation_audit = (
+                f"no_adaptation:plan_blocked:{type(exc).__name__}"
+            )
             return self.last_adaptation_audit
         self.last_adaptation_audit = (
             "plan_adapted" if need_adapt else "plan_generated"
@@ -312,15 +383,19 @@ class LearningLoopRuntime:
             )
         elif plan is None and self.last_plan_payload:
             chain = list(self.last_plan_payload.get("critical_chain") or [])
-            first = str(chain[0]) if chain else TRIAL_L4
-            decision = {
-                "type": "New",
-                "knowledge_point_ids": [first],
-                "estimated_minutes": 30,
-                "plan_item_id": f"chain:{first}:0",
-                "title": f"接着学「{first}」",
-                "rationale": "按 CCPM 计划执行",
-            }
+            domains = list(goal.domain_ids) if goal is not None else []
+            first = str(chain[0]) if chain else (domains[0] if domains else "")
+            if not first:
+                decision = None
+            else:
+                decision = {
+                    "type": "New",
+                    "knowledge_point_ids": [first],
+                    "estimated_minutes": 30,
+                    "plan_item_id": f"chain:{first}:0",
+                    "title": f"接着学「{first}」",
+                    "rationale": "按 CCPM 计划执行",
+                }
         else:
             decision = project_next_action_decision(
                 items,
@@ -412,6 +487,7 @@ class LearningLoopRuntime:
         return [e.event_type for e in self.store.list_all()]
 
     def loop_query(self) -> dict[str, Any]:
+        self.rebuild_last_feedback_from_events()
         proj = self.project()
         return {
             "active_goal": proj["active_goal"],
@@ -443,24 +519,15 @@ class LearningLoopRuntime:
                 "idempotent": True,
                 "mastery_touched": False,
             }
-        domains = tuple(domain_ids or (TRIAL_L4,))
-        profiles = (
-            SubjectTargetProfile(
-                subject=Subject.MATHEMATICS.value,
-                topic_targets=(
-                    TopicTarget(
-                        l2_id=TRIAL_L2,
-                        target_bloom_level="apply",
-                        target_l4_ids=(TRIAL_L4,),
-                    ),
-                ),
-            ),
-        )
+        domains = tuple(domain_ids) if domain_ids else self._default_domain_ids(student)
+        profiles = self._profiles_from_domains(domains)
         draft = self.goal_service.create(
             student=student,
             title=title or "深圳中考数学",
             success_criteria=success_criteria
-            or {"description": "一元二次方程根与系数关系达到应用层级"},
+            or {
+                "description": f"聚焦 {', '.join(domains)} 达到应用层级",
+            },
             domain_ids=domains,
             subject_target_profiles=profiles,
             time_policy_ref=TIME_POLICY_REF,
@@ -528,8 +595,9 @@ class LearningLoopRuntime:
                 "idempotent": True,
             }
         kps = self._l4_ids(list(decision.get("knowledge_point_ids") or ()))
-        if TRIAL_L4 not in kps:
-            kps = [TRIAL_L4, *kps]
+        goal = self.active_goal()
+        if not kps and goal is not None:
+            kps = self._l4_ids(list(goal.domain_ids))
         if not kps:
             raise ValueError("next action has no knowledge_point_ids")
         question = self._select_objective(kps)
@@ -566,22 +634,30 @@ class LearningLoopRuntime:
             items=(assessment_item,),
             occurred_at=self.now(),
         )
-        self.assessment.start(
-            assessment.assessment_id, student=student, occurred_at=self.now()
-        )
         options = spec.get("options") if isinstance(spec.get("options"), dict) else None
-        self.current_attempt = {
+        options_view = (
+            {str(k): str(v) for k, v in options.items()} if options else None
+        )
+        attempt_view = {
             "assessment_id": str(assessment.assessment_id),
             "item_id": assessment_item.item_id,
             "question_id": str(question.id),
             "stem": question.stem,
             "kind": kind.value,
-            "options": {str(k): str(v) for k, v in options.items()} if options else None,
+            "options": options_view,
             "knowledge_point_ids": l4s,
             "grain": grain,
             "plan_item_id": str(chosen) if chosen else None,
             "content_item_id": str(item.id),
+            "attempt_id": str(assessment.assessment_id),
         }
+        self.assessment.start(
+            assessment.assessment_id,
+            student=student,
+            occurred_at=self.now(),
+            attempt_snapshot=attempt_view,
+        )
+        self.current_attempt = dict(attempt_view)
         return {
             "started": True,
             "plan_item_id": chosen,
@@ -601,46 +677,205 @@ class LearningLoopRuntime:
         state: BktSkillState,
         card: FsrsMemoryState,
         snap: Any,
+        p_know_before: float | None,
     ) -> EventEnvelope:
+        """Emit MasteryUpdated *before* Constraint/Plan. No downstream feedback payload."""
+        payload: dict[str, Any] = {
+            "evidence_id": str(evidence_id),
+            "knowledge_point_id": kp_id,
+            "grain": grain,
+            "l2_fallback": grain == "l2_fallback",
+            "p_know_before": p_know_before,
+            "mastery_state": {
+                "student_id": str(student_id),
+                "knowledge_point_id": kp_id,
+                "p_know": state.p_know,
+                "p_init": state.params.p_init,
+                "p_learn": state.params.p_learn,
+                "p_slip": state.params.p_slip,
+                "p_guess": state.params.p_guess,
+                "retrievability": float(card.retrievability),
+                "stability_days": float(card.stability_days),
+                "difficulty": float(card.difficulty),
+                "fsrs_due_at": _iso(card.fsrs_due_at) if card.fsrs_due_at else None,
+                "last_rating": card.last_rating,
+                "transfer_readiness": state.transfer_readiness,
+                "confidence_of_estimate": state.confidence_of_estimate,
+                "grain": grain,
+                "algorithm_bkt": state.algorithm_bkt,
+                "algorithm_fsrs": card.algorithm_fsrs,
+                "updated_at": _iso(state.updated_at),
+                "last_event_id": str(state.last_event_id) if state.last_event_id else None,
+                "observation_count": state.observation_count,
+                "card_payload": dict(card.card_payload),
+            },
+            "mastery_snapshot": snap.to_dict(),
+        }
         event = EventEnvelope.create(
             event_type=EVENT_MASTERY_UPDATED,
             student_id=student_id,
             producer_context=PRODUCER_MASTERY,
-            payload={
-                "evidence_id": str(evidence_id),
-                "knowledge_point_id": kp_id,
-                "grain": grain,
-                "l2_fallback": grain == "l2_fallback",
-                "mastery_state": {
-                    "student_id": str(student_id),
-                    "knowledge_point_id": kp_id,
-                    "p_know": state.p_know,
-                    "p_init": state.params.p_init,
-                    "p_learn": state.params.p_learn,
-                    "p_slip": state.params.p_slip,
-                    "p_guess": state.params.p_guess,
-                    "retrievability": float(card.retrievability),
-                    "stability_days": float(card.stability_days),
-                    "difficulty": float(card.difficulty),
-                    "fsrs_due_at": _iso(card.fsrs_due_at) if card.fsrs_due_at else None,
-                    "last_rating": card.last_rating,
-                    "transfer_readiness": state.transfer_readiness,
-                    "confidence_of_estimate": state.confidence_of_estimate,
-                    "grain": grain,
-                    "algorithm_bkt": state.algorithm_bkt,
-                    "algorithm_fsrs": card.algorithm_fsrs,
-                    "updated_at": _iso(state.updated_at),
-                    "last_event_id": str(state.last_event_id) if state.last_event_id else None,
-                    "observation_count": state.observation_count,
-                    "card_payload": dict(card.card_payload),
-                },
-                "mastery_snapshot": snap.to_dict(),
-            },
+            payload=payload,
             occurred_at=self.now(),
             causation_id=evidence_id,
         )
         self.store.append(event)
         return event
+
+    def _emit_next_action_issued(
+        self,
+        *,
+        student_id: UUID,
+        evidence_id: UUID,
+        assessment_id: str,
+        plan_adapted: bool,
+        adaptation_audit: str,
+        next_action: dict[str, Any] | None,
+    ) -> EventEnvelope:
+        """Persist decision record after Constraint/Plan (EVENT_MODEL NextActionIssued)."""
+        payload: dict[str, Any] = {
+            "evidence_id": str(evidence_id),
+            "assessment_id": assessment_id,
+            "plan_adapted": bool(plan_adapted),
+            "adaptation_audit": adaptation_audit,
+            "next_action": dict(next_action) if isinstance(next_action, dict) else next_action,
+        }
+        event = EventEnvelope.create(
+            event_type=EVENT_NEXT_ACTION_ISSUED,
+            student_id=student_id,
+            producer_context=PRODUCER_NEXT_ACTION,
+            payload=payload,
+            occurred_at=self.now(),
+            causation_id=evidence_id,
+        )
+        self.store.append(event)
+        return event
+
+    def rebuild_last_feedback_from_events(self) -> dict[str, Any] | None:
+        """Deterministic Query projection of last_feedback after full event replay.
+
+        Mastery/mistake fields from Evidence/Mastery/Mistake; adaptation_audit and
+        next_action from the linked NextActionIssued (never MasteryUpdated.feedback).
+        """
+        events = list(self.store.list_all())
+        last_ev_idx = -1
+        last_evidence: Evidence | None = None
+        for i, event in enumerate(events):
+            if event.event_type != "EvidenceCreated":
+                continue
+            if event.payload.get("transition") != "commit":
+                continue
+            raw = event.payload.get("evidence")
+            if not isinstance(raw, dict):
+                continue
+            eid = UUID(str(raw["evidence_id"]))
+            found = self.evidence.registry.get(eid)
+            if found is None:
+                continue
+            last_ev_idx = i
+            last_evidence = found
+        if last_evidence is None or last_ev_idx < 0:
+            self.last_feedback = None
+            return None
+        eid = str(last_evidence.evidence_id)
+        aid = self._evidence_to_assessment.get(eid)
+        mastery_idx = -1
+        mastery_payload: dict[str, Any] | None = None
+        for i in range(last_ev_idx + 1, len(events)):
+            event = events[i]
+            if event.event_type != EVENT_MASTERY_UPDATED:
+                continue
+            if str(event.payload.get("evidence_id") or "") != eid:
+                continue
+            mastery_idx = i
+            mastery_payload = dict(event.payload)
+            break
+        mistake_id = None
+        mistake_state = None
+        bound = len(events)
+        for i in range(last_ev_idx + 1, len(events)):
+            et = events[i].event_type
+            if et == EVENT_NEXT_ACTION_ISSUED:
+                bound = i
+                break
+            if et == "EvidenceCreated":
+                bound = i
+                break
+            if et == EVENT_MASTERY_UPDATED and str(
+                events[i].payload.get("evidence_id") or ""
+            ) != eid:
+                bound = i
+                break
+        for event in events[last_ev_idx + 1 : bound]:
+            if event.event_type != "MistakeCreated":
+                continue
+            mid = str(event.payload.get("mistake_id") or event.payload.get("id") or "")
+            if not mid:
+                continue
+            mistake_id = mid
+            mist = get_mistake_runtime().service.registry.get(UUID(mid))
+            mistake_state = (
+                mist.state.value
+                if mist is not None
+                else str(event.payload.get("to_state") or "Detected")
+            )
+            break
+        issued: dict[str, Any] | None = None
+        search_from = mastery_idx + 1 if mastery_idx >= 0 else last_ev_idx + 1
+        for event in events[search_from:]:
+            if event.event_type == EVENT_MASTERY_UPDATED:
+                break
+            if event.event_type == "EvidenceCreated":
+                break
+            if event.event_type != EVENT_NEXT_ACTION_ISSUED:
+                continue
+            if str(event.payload.get("evidence_id") or "") != eid:
+                continue
+            issued = dict(event.payload)
+            break
+        if issued is not None:
+            aid = str(issued.get("assessment_id") or aid or "")
+            plan_adapted = bool(issued.get("plan_adapted"))
+            audit = str(issued.get("adaptation_audit") or "none")
+            next_action = issued.get("next_action")
+            if isinstance(next_action, dict):
+                next_action = dict(next_action)
+            self.last_adaptation_audit = audit
+        else:
+            # No inventing buffers_ok — NextActionIssued is the authority for audit/NA.
+            plan_adapted = False
+            audit = "none"
+            next_action = None
+        if not aid:
+            self.last_feedback = None
+            return None
+        state = (mastery_payload or {}).get("mastery_state") or {}
+        grain = str((mastery_payload or {}).get("grain") or state.get("grain") or "l4")
+        p_before = (mastery_payload or {}).get("p_know_before")
+        if p_before is not None:
+            p_before = float(p_before)
+        p_after = float(state["p_know"]) if state.get("p_know") is not None else None
+        feedback = {
+            "assessment_id": aid,
+            "correct": last_evidence.polarity == "+",
+            "evidence_id": eid,
+            "evidence_status": last_evidence.status,
+            "mastery_updated": mastery_payload is not None,
+            "p_know_before": p_before,
+            "p_know_after": p_after,
+            "grain": grain,
+            "l2_fallback": grain == "l2_fallback",
+            "plan_adapted": plan_adapted,
+            "adaptation_audit": audit,
+            "mistake_id": mistake_id,
+            "mistake_state": mistake_state,
+            "next_action": next_action,
+            "mastery_touched": mastery_payload is not None,
+            "idempotent": False,
+        }
+        self.last_feedback = feedback
+        self.submissions[aid] = feedback
+        return feedback
 
     def submit_answer(
         self,
@@ -696,6 +931,7 @@ class LearningLoopRuntime:
                 params=DEFAULT_BKT_PARAMS,
                 updated_at=self.now(),
             )
+        p_know_before = p_before.get(kp_id)
         new_bkt, snap = apply_observation_from_evidence(
             evidence=committed,
             graph=self._graph,
@@ -722,6 +958,7 @@ class LearningLoopRuntime:
             )
         self.bkt[kp_id] = new_bkt
         self.fsrs[kp_id] = new_fsrs
+        # Causal order: EvidenceCreated (already) → MasteryUpdated → Constraint → Plan
         self._emit_mastery_updated(
             student_id=student.student_id,
             evidence_id=committed.evidence_id,
@@ -730,7 +967,9 @@ class LearningLoopRuntime:
             state=new_bkt,
             card=new_fsrs,
             snap=snap,
+            p_know_before=p_know_before,
         )
+        self._evidence_to_assessment[str(committed.evidence_id)] = key
         mistake_id = None
         mistake_state = None
         if not graded.attempt.is_correct:
@@ -748,20 +987,29 @@ class LearningLoopRuntime:
         if goal is not None:
             audit = self._ensure_plan(student, goal, adapt=True)
             plan_adapted = audit == "plan_adapted"
-        next_action = self.project()["next_action"]
         self.current_attempt = None
+        next_action = self.project()["next_action"]
+        adaptation_audit = self.last_adaptation_audit
+        self._emit_next_action_issued(
+            student_id=student.student_id,
+            evidence_id=committed.evidence_id,
+            assessment_id=key,
+            plan_adapted=plan_adapted,
+            adaptation_audit=adaptation_audit,
+            next_action=next_action if isinstance(next_action, dict) else None,
+        )
         feedback = {
             "assessment_id": key,
             "correct": bool(graded.attempt.is_correct),
             "evidence_id": str(committed.evidence_id),
             "evidence_status": committed.status,
             "mastery_updated": True,
-            "p_know_before": p_before.get(kp_id),
+            "p_know_before": p_know_before,
             "p_know_after": new_bkt.p_know,
             "grain": grain,
             "l2_fallback": grain == "l2_fallback",
             "plan_adapted": plan_adapted,
-            "adaptation_audit": self.last_adaptation_audit,
+            "adaptation_audit": adaptation_audit,
             "mistake_id": mistake_id,
             "mistake_state": mistake_state,
             "next_action": next_action,
@@ -780,28 +1028,23 @@ class LearningLoopRuntime:
             gid = UUID(str(payload["goal_id"]))
             if self.goal_service.registry.get(gid) is not None:
                 return
+            domains = tuple(str(d) for d in (payload.get("domain_ids") or ()))
             profiles_raw = payload.get("subject_target_profiles") or ()
-            profiles = tuple(
-                SubjectTargetProfile.from_mapping(p) for p in profiles_raw
-            ) or (
-                SubjectTargetProfile(
-                    subject=Subject.MATHEMATICS.value,
-                    topic_targets=(
-                        TopicTarget(
-                            l2_id=TRIAL_L2,
-                            target_bloom_level="apply",
-                            target_l4_ids=(TRIAL_L4,),
-                        ),
-                    ),
-                ),
-            )
+            if profiles_raw:
+                profiles = tuple(
+                    SubjectTargetProfile.from_mapping(p) for p in profiles_raw
+                )
+            elif domains:
+                profiles = self._profiles_from_domains(domains)
+            else:
+                raise ValueError("GoalCreated payload missing domain_ids/profiles")
             goal = LearningGoal(
                 goal_id=gid,
                 student_id=event.student_id,
                 title=str(payload.get("title") or "深圳中考数学"),
                 state=GoalState.DRAFT,
                 success_criteria=dict(payload.get("success_criteria") or {}),
-                domain_ids=tuple(payload.get("domain_ids") or (TRIAL_L4,)),
+                domain_ids=domains,
                 subject_target_profiles=profiles,
                 time_policy_ref=payload.get("time_policy_ref") or TIME_POLICY_REF,
                 target_school=payload.get("target_school"),
@@ -839,7 +1082,6 @@ class LearningLoopRuntime:
                 graph=self._graph,
                 updated_at=event.occurred_at,
             )
-            # Fold p_know / counts from payload (deterministic snapshot, not a second formula).
             base = self.bkt[kp]
             from ailos_domain.mastery.models import BktSkillKey, BktSkillState
 
@@ -880,12 +1122,195 @@ class LearningLoopRuntime:
                 algorithm_fsrs=str(state.get("algorithm_fsrs") or ALGORITHM_FSRS),
                 card_payload=dict(payload.get("card_payload") or state.get("card_payload") or {}),
             )
+            eid = str(payload.get("evidence_id") or "")
+            aid = self._evidence_to_assessment.get(eid)
+            if aid and aid in self.submissions:
+                fb = dict(self.submissions[aid])
+                fb["mastery_updated"] = True
+                fb["p_know_before"] = (
+                    float(payload["p_know_before"])
+                    if payload.get("p_know_before") is not None
+                    else fb.get("p_know_before")
+                )
+                fb["p_know_after"] = float(state["p_know"])
+                fb["grain"] = grain
+                fb["l2_fallback"] = grain == "l2_fallback"
+                fb["mastery_touched"] = True
+                self.submissions[aid] = fb
+                self.last_feedback = fb
             return
         if et == "ConstraintRecalculated":
             self.last_constraint_event_id = str(event.event_id)
+            from ailos_domain.constraint.engine import project_constraint_from_events
+
+            snap = project_constraint_from_events([event])
+            if snap is not None:
+                self.constraints.registry.put(snap)
             return
         if et == "AssessmentStarted":
-            # current_attempt rebuilt lazily; start command is not required after restart
+            aid = UUID(str(payload["assessment_id"]))
+            items_raw = payload.get("items") or ()
+            items = tuple(AssessmentItem.from_mapping(i) for i in items_raw)
+            if not items:
+                return
+            assessment = Assessment(
+                assessment_id=aid,
+                student_id=event.student_id,
+                purpose=AssessmentPurpose(str(payload.get("purpose") or "formative")),
+                state=AssessmentState.STARTED,
+                items=items,
+                allowed_scaffold=int(payload.get("allowed_scaffold") or 3),
+                attempts=(),
+                created_at=event.occurred_at,
+                updated_at=event.occurred_at,
+                last_event_id=event.event_id,
+            )
+            self.assessment.registry.put(assessment)
+            snap = payload.get("attempt_snapshot")
+            if isinstance(snap, dict) and snap.get("stem") is not None:
+                self.current_attempt = {
+                    "assessment_id": str(aid),
+                    "item_id": str(snap.get("item_id") or items[0].item_id),
+                    "question_id": str(snap.get("question_id") or items[0].item_id),
+                    "stem": str(snap.get("stem") or ""),
+                    "kind": str(snap.get("kind") or items[0].kind.value),
+                    "options": (
+                        {str(k): str(v) for k, v in dict(snap["options"]).items()}
+                        if isinstance(snap.get("options"), dict)
+                        else None
+                    ),
+                    "knowledge_point_ids": list(
+                        snap.get("knowledge_point_ids") or items[0].knowledge_point_ids
+                    ),
+                    "grain": str(snap.get("grain") or "l4"),
+                    "plan_item_id": snap.get("plan_item_id"),
+                    "content_item_id": snap.get("content_item_id"),
+                    "attempt_id": str(
+                        snap.get("attempt_id") or snap.get("assessment_id") or aid
+                    ),
+                }
+                return
+            item = items[0]
+            stem = ""
+            options = None
+            content_item_id = None
+            try:
+                qid = UUID(str(item.item_id))
+                question = get_content_engine().store.get_question(qid)
+            except Exception:
+                question = None
+            if question is not None:
+                stem = question.stem
+                spec = dict(question.spec or {})
+                raw_opts = spec.get("options")
+                if isinstance(raw_opts, dict):
+                    options = {str(k): str(v) for k, v in raw_opts.items()}
+                content_item_id = str(question.content_item_id)
+            l4s = list(item.knowledge_point_ids)
+            grain = self._grain_for(l4s[0]) if l4s else "l4"
+            self.current_attempt = {
+                "assessment_id": str(aid),
+                "item_id": item.item_id,
+                "question_id": item.item_id,
+                "stem": stem,
+                "kind": item.kind.value,
+                "options": options,
+                "knowledge_point_ids": l4s,
+                "grain": grain,
+                "plan_item_id": None,
+                "content_item_id": content_item_id,
+                "attempt_id": str(aid),
+            }
+            return
+        if et == "AssessmentSubmitted":
+            aid = UUID(str(payload["assessment_id"]))
+            existing = self.assessment.registry.get(aid)
+            if existing is None:
+                return
+            self.assessment.registry.put(
+                existing.with_state(
+                    AssessmentState.SUBMITTED,
+                    event_id=event.event_id,
+                    updated_at=event.occurred_at,
+                )
+            )
+            return
+        if et == "AssessmentCompleted":
+            aid = str(payload["assessment_id"])
+            self._completed_event_to_assessment[event.event_id] = aid
+            existing = self.assessment.registry.get(UUID(aid))
+            if existing is not None:
+                self.assessment.registry.put(
+                    existing.with_state(
+                        AssessmentState.EVALUATED,
+                        event_id=event.event_id,
+                        updated_at=event.occurred_at,
+                    )
+                )
+            self.current_attempt = None
+            return
+        if et == "EvidenceCreated":
+            raw = payload.get("evidence")
+            if not isinstance(raw, dict):
+                return
+            try:
+                evidence = Evidence(
+                    evidence_id=UUID(str(raw["evidence_id"])),
+                    student_id=UUID(str(raw["student_id"])),
+                    event_ids=tuple(UUID(str(i)) for i in (raw.get("event_ids") or ())),
+                    knowledge_point_ids=tuple(
+                        str(k) for k in (raw.get("knowledge_point_ids") or ())
+                    ),
+                    competency=str(raw.get("competency") or "apply"),
+                    type=str(raw["type"]),
+                    polarity=str(raw.get("polarity") or "+"),
+                    weight=float(raw.get("weight") or 0.0),
+                    validity=dict(raw.get("validity") or {}),
+                    confidence=float(raw.get("confidence") or 0.0),
+                    status=str(raw.get("status") or "proposed"),
+                    algorithm=str(raw.get("algorithm") or "rule"),
+                    created_at=_parse_dt(raw.get("created_at")) or event.occurred_at,
+                    weight_table_version=str(
+                        raw.get("weight_table_version") or "v1"
+                    ),
+                )
+            except Exception:
+                return
+            self.evidence.registry.put(evidence)
+            if payload.get("transition") != "commit":
+                return
+            aid = None
+            for eid in evidence.event_ids:
+                if eid in self._completed_event_to_assessment:
+                    aid = self._completed_event_to_assessment[eid]
+                    break
+            if aid is None:
+                return
+            self._evidence_to_assessment[str(evidence.evidence_id)] = aid
+            feedback = {
+                "assessment_id": aid,
+                "correct": evidence.polarity == "+",
+                "evidence_id": str(evidence.evidence_id),
+                "evidence_status": evidence.status,
+                "mastery_updated": False,
+                "p_know_before": None,
+                "p_know_after": None,
+                "grain": self._grain_for(
+                    list(evidence.knowledge_point_ids)[0]
+                )
+                if evidence.knowledge_point_ids
+                else "l4",
+                "l2_fallback": False,
+                "plan_adapted": False,
+                "adaptation_audit": self.last_adaptation_audit,
+                "mistake_id": None,
+                "mistake_state": None,
+                "next_action": None,
+                "mastery_touched": False,
+                "idempotent": False,
+            }
+            self.submissions[aid] = feedback
+            self.last_feedback = feedback
             return
         if et in {"PlanGenerated", "PlanAdapted"}:
             self.last_adaptation_audit = (
@@ -900,6 +1325,166 @@ class LearningLoopRuntime:
                 "critical_chain": list(payload.get("critical_chain") or []),
                 "requires_replanning": payload.get("requires_replanning"),
             }
+            plan = self._plan_from_event_payload(payload, event)
+            if plan is not None:
+                if et == "PlanAdapted":
+                    prev_id = payload.get("supersedes_plan_id")
+                    if prev_id:
+                        old = self.plans.registry.get(UUID(str(prev_id)))
+                        if old is not None and old.state == PlanState.ACTIVE:
+                            self.plans.registry.put(
+                                old.with_state(
+                                    PlanState.SUPERCEDED,
+                                    last_event_id=old.last_event_id,
+                                    updated_at=event.occurred_at,
+                                )
+                            )
+                self.plans.registry.put(plan)
+            return
+        if et == EVENT_NEXT_ACTION_ISSUED:
+            self.last_adaptation_audit = str(
+                payload.get("adaptation_audit") or self.last_adaptation_audit
+            )
+            return
+
+
+    def _plan_from_event_payload(
+        self, payload: dict[str, Any], event: EventEnvelope
+    ) -> LearningPlan | None:
+        """Rebuild LearningPlan from PlanGenerated/PlanAdapted payload (incl. items)."""
+        from ailos_domain.planning.models import (
+            BufferAllocation,
+            BufferColor,
+            BufferKind,
+            CriticalLearningChain,
+            ElevateTimeRequest,
+            PlanBuffers,
+            PlanItem,
+        )
+        from ailos_domain.time.schedule import ScheduleItemKind
+
+        try:
+            plan_id = UUID(str(payload["plan_id"]))
+            goal_id = UUID(str(payload["goal_id"]))
+        except Exception:
+            return None
+        items_raw = payload.get("items") or ()
+        items: list[PlanItem] = []
+        for raw in items_raw:
+            if not isinstance(raw, dict):
+                continue
+            try:
+                items.append(
+                    PlanItem(
+                        item_id=str(raw["item_id"]),
+                        kind=ScheduleItemKind(str(raw["kind"])),
+                        duration_minutes=int(raw["duration_minutes"]),
+                        knowledge_point_ids=tuple(
+                            str(k) for k in (raw.get("knowledge_point_ids") or ())
+                        ),
+                        predecessors=tuple(
+                            str(p) for p in (raw.get("predecessors") or ())
+                        ),
+                        buffer_kind=(
+                            BufferKind(str(raw["buffer_kind"]))
+                            if raw.get("buffer_kind")
+                            else None
+                        ),
+                        is_drum=bool(raw.get("is_drum", False)),
+                        suppresses_new_lesson=bool(
+                            raw.get("suppresses_new_lesson", False)
+                        ),
+                        label=str(raw["label"]) if raw.get("label") is not None else None,
+                    )
+                )
+            except Exception:
+                continue
+        buf_raw = payload.get("buffers") or {}
+
+        def _alloc(key: str, kind: BufferKind) -> BufferAllocation:
+            row = buf_raw.get(key) if isinstance(buf_raw, dict) else None
+            if not isinstance(row, dict):
+                return BufferAllocation(kind=kind, allocated_minutes=0)
+            return BufferAllocation(
+                kind=kind,
+                allocated_minutes=int(row.get("allocated_minutes") or 0),
+                color=BufferColor(str(row.get("color") or "green")),
+                consumption_ratio=float(row.get("consumption_ratio") or 0.0),
+                planned_mastery=(
+                    float(row["planned_mastery"])
+                    if row.get("planned_mastery") is not None
+                    else None
+                ),
+                actual_mastery=(
+                    float(row["actual_mastery"])
+                    if row.get("actual_mastery") is not None
+                    else None
+                ),
+                label=str(row["label"]) if row.get("label") is not None else None,
+            )
+
+        buffers = PlanBuffers(
+            review=_alloc("review", BufferKind.REVIEW),
+            forgetting=_alloc("forgetting", BufferKind.FORGETTING),
+            schedule=_alloc("schedule", BufferKind.SCHEDULE),
+            exam=_alloc("exam", BufferKind.EXAM),
+        )
+        detail = payload.get("critical_chain_detail")
+        node_ids = tuple(str(x) for x in (payload.get("critical_chain") or ()))
+        if isinstance(detail, dict) and detail.get("node_ids"):
+            weights = tuple(float(w) for w in (detail.get("weights") or ()))
+            if len(weights) != len(detail["node_ids"]):
+                weights = tuple(1.0 for _ in detail["node_ids"])
+            chain = CriticalLearningChain(
+                node_ids=tuple(str(x) for x in detail["node_ids"]),
+                weights=weights,
+                target_ids=frozenset(str(x) for x in (detail.get("target_ids") or ())),
+                unresolved_ids=frozenset(
+                    str(x) for x in (detail.get("unresolved_ids") or ())
+                ),
+                drum_merged=bool(detail.get("drum_merged", False)),
+            )
+        else:
+            chain = CriticalLearningChain(
+                node_ids=node_ids,
+                weights=tuple(1.0 for _ in node_ids),
+                target_ids=frozenset(node_ids),
+                unresolved_ids=frozenset(),
+            )
+        elevate = None
+        elev_raw = payload.get("elevate_time")
+        if isinstance(elev_raw, dict):
+            elevate = ElevateTimeRequest(
+                reason=str(elev_raw.get("reason") or "schedule_infeasible"),
+                demand_minutes=int(elev_raw.get("demand_minutes") or 0),
+                available_minutes=int(elev_raw.get("available_minutes") or 0),
+                solver_reasons=tuple(
+                    str(r) for r in (elev_raw.get("solver_reasons") or ())
+                ),
+            )
+        try:
+            state = PlanState(str(payload.get("state") or "Active"))
+        except ValueError:
+            state = PlanState.ACTIVE
+        supersedes = payload.get("supersedes_plan_id")
+        return LearningPlan(
+            plan_id=plan_id,
+            goal_id=goal_id,
+            student_id=event.student_id,
+            twin_version=str(payload.get("twin_version") or TWIN_VERSION),
+            drum_id=str(payload["drum_id"]) if payload.get("drum_id") else None,
+            critical_chain=chain,
+            buffers=buffers,
+            items=tuple(items),
+            solver_status=str(payload.get("solver_status") or "UNKNOWN"),
+            version=int(payload.get("version") or 1),
+            state=state,
+            created_at=event.occurred_at,
+            updated_at=event.occurred_at,
+            last_event_id=event.event_id,
+            supersedes_plan_id=UUID(str(supersedes)) if supersedes else None,
+            elevate_time=elevate,
+        )
 
 
 _runtime: LearningLoopRuntime | None = None

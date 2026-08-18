@@ -7,8 +7,8 @@ from uuid import uuid4
 
 import pytest
 
-from ailos_domain.evidence import EvidencePipeline
 from ailos_domain.events import EventEnvelope, InMemoryEventStore
+from ailos_domain.evidence import EvidencePipeline
 from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.mastery import (

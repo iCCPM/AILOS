@@ -187,6 +187,61 @@ def verify_sha256sums(root: Path) -> None:
             raise ValueError(f"checksum mismatch: {rel}")
 
 
+def restrict_backup_mode(root: Path) -> None:
+    """Owner-only files (contains api_key_store). No-op on Windows ACLs."""
+    if os.name == "nt":
+        return
+    os.chmod(root, 0o700)
+    for path in root.rglob("*"):
+        os.chmod(path, 0o700 if path.is_dir() else 0o600)
+
+
+def restore_target_allowed(dsn: str, *, allow_production: bool) -> bool:
+    """True when restore may run against *dsn* (test DB unless production)."""
+    name = database_name(dsn)
+    if allow_production:
+        return bool(name)
+    try:
+        assert_test_database_name(name, action="restore")
+        return True
+    except Exception:
+        return False
+
+
+def assert_production_restore_target(
+    target_dsn: str,
+    *,
+    expected_database: str,
+    conn: object | None = None,
+) -> str:
+    """Fail-closed production restore: DSN name + live current_database must match.
+
+    Requires an explicit expected database name that is neither empty nor the
+    default ``postgres`` maintenance database.
+    """
+    expected = (expected_database or "").strip()
+    if not expected:
+        raise ValueError(
+            "production restore requires --expected-database matching current_database()"
+        )
+    if expected == "postgres":
+        raise ValueError("production restore refuses default database name 'postgres'")
+    dsn_name = database_name(target_dsn)
+    if not dsn_name:
+        raise ValueError("production restore target DSN missing database name")
+    if dsn_name != expected:
+        raise ValueError(
+            f"production restore DSN database {dsn_name!r} != expected {expected!r}"
+        )
+    if conn is not None:
+        live = current_database(conn)
+        if live != expected:
+            raise ValueError(
+                f"production restore current_database()={live!r} != expected {expected!r}"
+            )
+    return expected
+
+
 def backup(
     dsn: str,
     *,
@@ -226,12 +281,14 @@ def backup(
         encoding="utf-8",
     )
     write_sha256sums(dest)
+    restrict_backup_mode(dest)
     return dest
 
 
-def _truncate_user_tables(conn: object) -> None:
+def _truncate_user_tables(conn: object, *, allow_production: bool = False) -> None:
     name = current_database(conn)
-    assert_test_database_name(name, action="TRUNCATE CASCADE")
+    if not allow_production:
+        assert_test_database_name(name, action="TRUNCATE CASCADE")
     tables = list_user_tables(conn)
     if not tables:
         return
@@ -245,20 +302,41 @@ def restore(
     *,
     upload_dir: Path,
     allow_production: bool = False,
+    expected_database: str | None = None,
 ) -> dict[str, Any]:
-    """Restore into *target_dsn*. Default: only ``ailos_test_*``."""
+    """Restore into *target_dsn*. Default: only ``ailos_test_*``.
+
+    Production override requires both ``allow_production=True`` and an
+    ``expected_database`` that exactly matches DSN name and
+    ``SELECT current_database()`` — verified on a live connection *before*
+    ``apply_migrations`` / truncate.
+    """
     import psycopg
 
     from ailos_api.db import apply_migrations
 
     if not allow_production:
         assert_dsn_is_test_database(target_dsn, action="restore")
+    else:
+        expected = str(expected_database or "")
+        # DSN name must match before any connection / migration work.
+        assert_production_restore_target(target_dsn, expected_database=expected)
+        with psycopg.connect(target_dsn) as conn:
+            assert_production_restore_target(
+                target_dsn, expected_database=expected, conn=conn
+            )
     verify_sha256sums(archive)
     manifest = json.loads((archive / "MANIFEST.json").read_text(encoding="utf-8"))
     apply_migrations(target_dsn)
     tables_dir = archive / "tables"
     with psycopg.connect(target_dsn) as conn:
-        _truncate_user_tables(conn)
+        if allow_production:
+            assert_production_restore_target(
+                target_dsn,
+                expected_database=str(expected_database or ""),
+                conn=conn,
+            )
+        _truncate_user_tables(conn, allow_production=allow_production)
         present = set(list_user_tables(conn))
         for table in ordered_tables(list(manifest["tables"])):
             src = tables_dir / f"{table}.copy"
@@ -377,6 +455,11 @@ def main(argv: list[str] | None = None) -> int:
     rst.add_argument("--dsn", default=os.environ.get("AILOS_DATABASE_URL", ""))
     rst.add_argument("--upload-dir", default=os.environ.get("AILOS_UPLOAD_DIR", ".uploads"))
     rst.add_argument("--i-understand-production", action="store_true")
+    rst.add_argument(
+        "--expected-database",
+        default="",
+        help="Required with --i-understand-production; must match current_database().",
+    )
     args = parser.parse_args(argv)
     if args.cmd == "ping-db":
         status = postgres_status(args.dsn.strip() or None)
@@ -395,6 +478,7 @@ def main(argv: list[str] | None = None) -> int:
         args.dsn,
         upload_dir=Path(args.upload_dir),
         allow_production=args.i_understand_production,
+        expected_database=args.expected_database or None,
     )
     print("restore-ok")
     return 0

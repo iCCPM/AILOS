@@ -5,11 +5,12 @@ purpose drives scaffold policy (Blueprint §3.2) and Evidence.validity.assessmen
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Mapping, Sequence
-from uuid import UUID, uuid4
+from typing import Any
+from uuid import UUID
 
 from ailos_domain.assessment.errors import AssessmentError
 
@@ -93,6 +94,19 @@ class AssessmentItem:
             "option_meta": {k: dict(v) for k, v in self.option_meta.items()},
             "max_hint_level": self.max_hint_level,
         }
+
+    @staticmethod
+    def from_mapping(raw: Mapping[str, Any]) -> AssessmentItem:
+        """Rebuild an item from AssessmentStarted payload (existing event type)."""
+        return AssessmentItem(
+            item_id=str(raw["item_id"]),
+            kind=ItemKind(str(raw["kind"])),
+            knowledge_point_ids=tuple(str(x) for x in (raw.get("knowledge_point_ids") or ())),
+            competency=str(raw.get("competency") or "recall"),
+            answer_key=tuple(str(x) for x in (raw.get("answer_key") or ())),
+            option_meta=dict(raw.get("option_meta") or {}),
+            max_hint_level=int(raw.get("max_hint_level") or 3),
+        )
 
 
 @dataclass(frozen=True, slots=True)

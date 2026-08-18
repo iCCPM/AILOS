@@ -5,8 +5,8 @@ Strings must come from these tables. Scattered role/capability literals are forb
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Mapping
 
 from ailos_domain.ai.errors import (
     IncompatibleRoleCapabilityError,

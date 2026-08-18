@@ -8,8 +8,8 @@ from uuid import uuid4
 
 import pytest
 
-from ailos_domain.evidence.models import EvidenceStatus, build_evidence
 from ailos_domain.events import InMemoryEventStore
+from ailos_domain.evidence.models import EvidenceStatus, build_evidence
 from ailos_domain.fixtures import load_student_a, load_student_b
 from ailos_domain.goal import (
     EVENT_GOAL_ABANDONED,

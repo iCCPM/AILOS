@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from ailos_domain.fixtures import load_student_a
+from ailos_domain.fixtures import STUDENT_A_ID
 
 from ailos_api.emotion_runtime import get_emotion_service
 from ailos_api.knowledge import (
@@ -20,6 +20,7 @@ from ailos_api.learning_loop_runtime import (
     get_learning_loop,
     reset_learning_loop,
 )
+from ailos_api.settings_runtime import get_settings_runtime
 
 
 class TwinRuntime:
@@ -63,9 +64,9 @@ class TwinRuntime:
         }
 
     def knowledge_map_full_query(self, student_id: UUID | None = None) -> dict[str, Any]:
-        del student_id
+        sid = student_id or STUDENT_A_ID
         loop = get_learning_loop()
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(sid)
         emotion = get_emotion_service().get_or_init(student.student_id)
         base = knowledge_map_query(student)
         base["goal_portrait"] = goal_portrait_query(

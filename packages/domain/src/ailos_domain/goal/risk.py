@@ -5,8 +5,9 @@ Full risk rules land with Planning/Constraint TPs; TP-11 exposes the hook only.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Mapping, Protocol
+from typing import Any, Protocol
 
 from ailos_domain.goal.errors import GoalError
 from ailos_domain.goal.models import GoalState, LearningGoal

@@ -80,12 +80,12 @@ def test_runtime_vendor_probe_is_live_not_fake_ok(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Without force_stub, vendor provider connection test must dial (or fail for real)."""
+    import httpx
     from ailos_domain.ai import (
         ConfigurableModelRouter,
         ModelRouteStore,
         OpenAICompatibleClient,
     )
-    import httpx
 
     calls: list[httpx.Request] = []
 

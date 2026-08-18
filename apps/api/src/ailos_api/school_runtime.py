@@ -1,4 +1,4 @@
-"""In-process School Context runtime — exam_schedule / homework / calendar (TP-23)."""
+"""In-process School Context runtime ? exam_schedule / homework / calendar (TP-23)."""
 
 from __future__ import annotations
 
@@ -8,11 +8,12 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.events import EventStore
-from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
+from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.school import SchoolService
 from ailos_domain.time.occupancy import DeclaredSchoolOccupancy
 
 from ailos_api.event_store import get_event_store
+from ailos_api.settings_runtime import get_settings_runtime
 
 _AS_OF = datetime(2026, 8, 16, 12, 0, tzinfo=UTC)
 
@@ -31,7 +32,7 @@ class SchoolRuntime:
             self._seed_demo()
 
     def _seed_demo(self) -> None:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         # Seed an exam outside 48h so default Today view stays unchanged unless
         # tests/commands schedule a nearer exam.
         self.service.schedule_exam(
@@ -46,7 +47,7 @@ class SchoolRuntime:
     def school_context_query(
         self, student_id: UUID | None = None, *, now: datetime | None = None
     ) -> dict[str, Any]:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         sid = student_id or STUDENT_A_ID
         if sid != student.student_id:
             profile = {**student.to_profile_dict(), "student_id": str(sid)}
@@ -96,7 +97,7 @@ class SchoolRuntime:
         subjects: list[str],
         weight: float,
     ) -> dict[str, Any]:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         if student_id != student.student_id:
             raise ValueError("unknown student for Phase 1")
         exam = self.service.schedule_exam(
@@ -119,7 +120,7 @@ class SchoolRuntime:
         parsed: bool = False,
         source_ref: str | None = None,
     ) -> dict[str, Any]:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         if student_id != student.student_id:
             raise ValueError("unknown student for Phase 1")
         item = self.service.capture_homework(
@@ -144,7 +145,6 @@ def get_school_runtime() -> SchoolRuntime:
     return _RUNTIME
 
 
-def reset_school_runtime() -> SchoolRuntime:
+def reset_school_runtime() -> None:
     global _RUNTIME
-    _RUNTIME = SchoolRuntime()
-    return _RUNTIME
+    _RUNTIME = None

@@ -7,8 +7,8 @@ from uuid import uuid4
 
 import pytest
 
-from ailos_domain.evidence import EvidencePipeline, MasteryUpdateForbiddenError
 from ailos_domain.events import InMemoryEventStore
+from ailos_domain.evidence import EvidencePipeline, MasteryUpdateForbiddenError
 from ailos_domain.fixtures import load_student_a
 from ailos_domain.forgetting import FsrsServiceError, apply_review_from_evidence
 from ailos_domain.goal import (
@@ -40,9 +40,11 @@ from ailos_domain.learning import (
 from ailos_domain.mastery import (
     MasteryServiceError,
     apply_observation_from_evidence,
-    initial_state as bkt_initial,
     on_task_completed,
     take_snapshot,
+)
+from ailos_domain.mastery import (
+    initial_state as bkt_initial,
 )
 from ailos_domain.subjects import Subject
 
@@ -398,4 +400,4 @@ def test_session_load_monitoring_emits_events_only() -> None:
     ]
     assert len(load_events) == 1
     # No Attention Constraint / Drum events from this TP.
-    assert not any("Attention" in e.event_type or "Constraint" in e.event_type for e in svc.store.list_all())
+    assert not any("Attention" in e.event_type or "Constraint" in e.event_type for e in svc.store.list_all())  # noqa: E501

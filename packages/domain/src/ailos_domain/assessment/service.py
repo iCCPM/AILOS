@@ -7,9 +7,10 @@ must be set for TP-11 Achieved linkage.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Mapping, Sequence
+from typing import Any
 from uuid import UUID, uuid4
 
 from ailos_domain.assessment.errors import AssessmentError, AssessmentGradingError
@@ -20,6 +21,7 @@ from ailos_domain.assessment.models import (
     AssessmentPurpose,
     AssessmentRegistry,
     AssessmentState,
+    QuestionAttempt,
     default_allowed_scaffold,
 )
 from ailos_domain.assessment.state_machine import assert_transition
@@ -28,10 +30,10 @@ from ailos_domain.emotion.behavior_bridge import (
     signals_from_attempts,
 )
 from ailos_domain.emotion.service import EmotionService
-from ailos_domain.evidence.models import Evidence
-from ailos_domain.evidence.pipeline import EvidencePipeline
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import EventStore
+from ailos_domain.evidence.models import Evidence
+from ailos_domain.evidence.pipeline import EvidencePipeline
 from ailos_domain.student import Student
 
 # EVENT_MODEL §1 Assessment — do not invent names.
@@ -100,17 +102,23 @@ class AssessmentService:
         *,
         student: Student,
         occurred_at: datetime | None = None,
+        attempt_snapshot: Mapping[str, Any] | None = None,
     ) -> Assessment:
         assessment = self._require_owned(assessment_id, student)
+        extra: dict[str, Any] = {
+            "purpose": assessment.purpose.value,
+            "allowed_scaffold": assessment.allowed_scaffold,
+            "items": [item.to_dict() for item in assessment.items],
+        }
+        if attempt_snapshot is not None:
+            # Immutable student-visible Attempt Query fields (no answer/explanation).
+            extra["attempt_snapshot"] = dict(attempt_snapshot)
         return self._transition(
             assessment,
             AssessmentState.STARTED,
             EVENT_ASSESSMENT_STARTED,
             occurred_at=occurred_at,
-            extra_payload={
-                "purpose": assessment.purpose.value,
-                "allowed_scaffold": assessment.allowed_scaffold,
-            },
+            extra_payload=extra,
         )
 
     def record_attempt(

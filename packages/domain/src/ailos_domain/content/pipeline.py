@@ -310,6 +310,10 @@ class ContentPipeline:
                     "quality_reviewer": item.quality_reviewer,
                     "stem": question.stem,
                     "spec": dict(question.spec),
+                    "answer": item.parsed.answer if item.parsed else None,
+                    "explanation": (
+                        item.parsed.explanation if item.parsed else None
+                    ),
                     "competency": question.competency,
                     "knowledge_point_ids": list(question.knowledge_point_ids),
                     "skill_ids": list(question.skill_ids),

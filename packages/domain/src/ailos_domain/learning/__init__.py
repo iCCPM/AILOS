@@ -9,6 +9,7 @@ from ailos_domain.learning.errors import (
     TaskCompletedImmutable,
 )
 from ailos_domain.learning.models import (
+    TERMINAL_TASK_STATES,
     LearningTask,
     PendingEvidenceProposal,
     SessionRegistry,
@@ -17,7 +18,6 @@ from ailos_domain.learning.models import (
     TaskRegistry,
     TaskState,
     TaskType,
-    TERMINAL_TASK_STATES,
 )
 from ailos_domain.learning.service import (
     EVENT_STUDY_SESSION_ENDED,

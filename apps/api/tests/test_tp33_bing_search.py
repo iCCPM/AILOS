@@ -30,7 +30,8 @@ BING_SERP_HTML = """
       <a class="tilk" href="https://www.example.com/icon">icon</a>
     </div>
     <h2><a href="https://www.example.com/math/">Junior Math Exercises</a></h2>
-    <div class="b_caption"><p class="b_lineclamp2">Practice quadratic equations for zhongkao.</p></div>
+    <div class="b_caption"><p class="b_lineclamp2">Practice quadratic
+    equations for zhongkao.</p></div>
   </li>
   <li class="b_algo">
     <h2><a href="https://fixtures.ailos.local/quiz/">Fixture Quiz Bank</a></h2>

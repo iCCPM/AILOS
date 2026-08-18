@@ -9,8 +9,9 @@ Rules (no LLM, no TaskCompleted counting path):
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Any, Protocol
 
 from ailos_domain.evidence.models import Evidence, EvidenceStatus
 from ailos_domain.evidence.weights import EvidenceType

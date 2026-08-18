@@ -8,9 +8,10 @@ Load monitoring emits events only; Attention Constraint is out of scope (TP-14).
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Mapping, Sequence
+from typing import Any
 from uuid import UUID, uuid4
 
 from ailos_domain.emotion.behavior_bridge import (

@@ -6,10 +6,11 @@ Field names align with packages/contracts goal-portrait (TP-00C) and DATABASE_SC
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from enum import StrEnum
-from typing import Any, Mapping, Sequence
+from typing import Any
 from uuid import UUID, uuid4
 
 from ailos_domain.knowledge.skill import CANONICAL_BLOOM_LEVELS

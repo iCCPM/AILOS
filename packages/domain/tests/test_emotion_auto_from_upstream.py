@@ -12,25 +12,25 @@ from ailos_domain.assessment import (
 )
 from ailos_domain.emotion import (
     EVENT_EMOTION_STATE_UPDATED,
-    EmotionService,
     SOURCE_RULE,
+    EmotionService,
 )
-from ailos_domain.evidence import EvidencePipeline
 from ailos_domain.events import InMemoryEventStore
+from ailos_domain.evidence import EvidencePipeline
 from ailos_domain.fixtures import load_student_a
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.learning import LearningService, TaskType
 from ailos_domain.mistake import MistakeService
-from ailos_domain.planning.next_action import (
-    project_next_action_decision,
-    select_plan_item_for_next_action,
-)
 from ailos_domain.planning.models import (
     BufferAllocation,
     BufferColor,
     BufferKind,
     PlanBuffers,
     PlanItem,
+)
+from ailos_domain.planning.next_action import (
+    project_next_action_decision,
+    select_plan_item_for_next_action,
 )
 from ailos_domain.time.schedule import ScheduleItemKind
 

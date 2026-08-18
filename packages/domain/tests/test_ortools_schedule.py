@@ -32,7 +32,7 @@ from ailos_domain.time import (
 )
 
 
-def _profile_with_windows(*windows: DeclaredWindow) -> tuple[TimeProfile, tuple[DeclaredWindow, ...]]:
+def _profile_with_windows(*windows: DeclaredWindow) -> tuple[TimeProfile, tuple[DeclaredWindow, ...]]:  # noqa: E501
     """Build a profile; pass pre-expanded windows to the request (tests control shape)."""
     profile = TimeProfile(time_policy_id="time-policy:a", student_id=STUDENT_A_ID)
     return profile, windows

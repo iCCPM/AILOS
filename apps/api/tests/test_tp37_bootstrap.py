@@ -6,6 +6,10 @@ import os
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from ailos_domain.events.envelope import EventEnvelope
+from ailos_domain.fixtures import STUDENT_A_ID
+from ailos_domain.planning.planning_policy import reset_planning_policy
+from ailos_domain.school.service import EVENT_EXAM_SCHEDULED
 from fastapi.testclient import TestClient
 
 from ailos_api.bootstrap import (
@@ -20,10 +24,6 @@ from ailos_api.mistake_runtime import reset_mistake_runtime
 from ailos_api.school_runtime import get_school_runtime, reset_school_runtime
 from ailos_api.settings_runtime import reset_settings_runtime
 from ailos_api.twin_runtime import reset_twin_runtime
-from ailos_domain.events.envelope import EventEnvelope
-from ailos_domain.fixtures import STUDENT_A_ID
-from ailos_domain.planning.planning_policy import reset_planning_policy
-from ailos_domain.school.service import EVENT_EXAM_SCHEDULED
 
 STUDENT_A = str(STUDENT_A_ID)
 

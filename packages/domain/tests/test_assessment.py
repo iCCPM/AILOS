@@ -26,8 +26,8 @@ from ailos_domain.assessment import (
     classify_evidence_type,
     default_allowed_scaffold,
 )
-from ailos_domain.evidence import EvidencePipeline, EvidenceStatus
 from ailos_domain.events import InMemoryEventStore
+from ailos_domain.evidence import EvidencePipeline, EvidenceStatus
 from ailos_domain.fixtures import load_student_a
 from ailos_domain.forgetting.service import rating_from_evidence_type
 from ailos_domain.goal import (

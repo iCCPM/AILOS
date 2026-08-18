@@ -108,13 +108,16 @@ def _build_engine() -> ContentEngine:
             live_throttle=True,
         )
     _publish_owner_approved_banks(engine)
+    from ailos_api.content_persist import hydrate_published_into_store
+
+    hydrate_published_into_store(engine.store)
     return engine
 
 
 def _publish_owner_approved_banks(engine: ContentEngine) -> None:
-    """Publish owner-approved draft banks through the pipeline at engine build.
+    """Publish owner-approved ALG-QUAD draft bank (not TP-42 alg_chain).
 
-    owner 2026-08-17 裁决「直接发」：ALG-QUAD 草案库逐条走完整流水线 + QA 门。
+    TP-42 alg_chain_draft_bank is explicit CLI only — never called here.
     幂等：PG 已发布指纹跳过，重启不重复产生 ContentPublished 事件。
     """
     import logging

@@ -15,7 +15,7 @@ Forbidden:
 
 from __future__ import annotations
 
-from typing import Mapping
+from collections.abc import Mapping
 
 # --- version id (must appear on every Snapshot + read view) ---
 BLEND_FORMULA_VERSION = "mastery-blend:v1"

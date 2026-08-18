@@ -25,6 +25,17 @@ from ailos_domain.ai.errors import (
     UnknownCapabilityError,
     UnknownRoleError,
 )
+from ailos_domain.ai.model_routes import (
+    ApiKeyStore,
+    ConfigurableModelRouter,
+    ModelProfileEntry,
+    ModelRouteEntry,
+    ModelRouteStore,
+    ProfileInUseError,
+    default_model_profiles,
+    default_model_routes,
+    mask_api_key,
+)
 from ailos_domain.ai.models import (
     AIInteraction,
     AIProposal,
@@ -32,6 +43,15 @@ from ailos_domain.ai.models import (
     ContentDraftStatus,
     ProposalRegistry,
     ProposalStatus,
+)
+from ailos_domain.ai.openai_compatible import (
+    KNOWN_CHAT_COMPLETION_PROVIDERS,
+    PROVIDER_OPENAI_COMPATIBLE,
+    OpenAICompatibleClient,
+    is_stub_provider,
+    normalize_provider,
+    sanitize_secret,
+    uses_openai_compatible_wire,
 )
 from ailos_domain.ai.orchestrator import (
     AI_EVENT_TYPES,
@@ -47,26 +67,6 @@ from ailos_domain.ai.paddle_ocr import (
     PaddleOcrTool,
     ensure_paddlex_ascii_cache,
     resolve_ocr_tool,
-)
-from ailos_domain.ai.model_routes import (
-    ApiKeyStore,
-    ConfigurableModelRouter,
-    ModelProfileEntry,
-    ModelRouteEntry,
-    ModelRouteStore,
-    ProfileInUseError,
-    default_model_profiles,
-    default_model_routes,
-    mask_api_key,
-)
-from ailos_domain.ai.openai_compatible import (
-    KNOWN_CHAT_COMPLETION_PROVIDERS,
-    PROVIDER_OPENAI_COMPATIBLE,
-    OpenAICompatibleClient,
-    is_stub_provider,
-    normalize_provider,
-    sanitize_secret,
-    uses_openai_compatible_wire,
 )
 from ailos_domain.ai.ports import (
     CapabilityAwareStubRouter,

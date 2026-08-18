@@ -8,10 +8,11 @@ Objective: minimize Drum completion time, then minimize red-buffer exposure.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Any, Sequence
+from typing import Any
 
 from ortools.sat.python import cp_model
 
@@ -21,7 +22,6 @@ from ailos_domain.time.occupancy import (
 )
 from ailos_domain.time.profile import DeclaredWindow, total_available_minutes
 from ailos_domain.time.schedule import (
-    ScheduleTask,
     SchedulingRequest,
     all_schedulable_tasks,
 )
@@ -155,7 +155,6 @@ def load_windows_with_ortools(
     starts: dict[str, cp_model.IntVar] = {}
     ends: dict[str, cp_model.IntVar] = {}
     intervals: list[cp_model.IntervalVar] = []
-    task_by_id = {t.task_id: t for t in tasks}
 
     # Free windows as allowed domains for starts (task must fit entirely in one window).
     for task in tasks:

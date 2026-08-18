@@ -584,6 +584,22 @@
 - **不做：** 多账号、RLS/多学生隔离、完整监控平台、自动弹性、S2-5 运维制度化。
 - **Trace：** OD-DEPLOY, T-D1, T-W1。
 
+### TP-44 P1 发布候选真实性与恢复门禁纠偏 `[P1 构建]`（owner 2026-08-19 裁决——f0cdc887 暂停发布）
+
+- **Objective：** 纠偏 TP-42 内容持久化/水合、TP-41 去 fixture/固定链、重启 Query 一致性、TP-43 production restore 门禁与备份权限，使发布候选可复验。
+- **Dep：** TP-43。
+- **施工安全：** 从 `f0cdc887` 独立 clean worktree + `codex/tp-44-trial-release-fix`；禁止 dirty 复制进 worktree；禁止自动 cherry-pick 回 main；不部署 VPS。
+- **交付物：** Postgres 持久化 `ContentPublished`（含 answer/explanation）+ 投影水合；CLI 进程级幂等（新进程覆盖矩阵来自 PG hydrate）；`AssessmentStarted` 不可变题目快照；重启后 `last_feedback` 由 Query 投影从 Evidence/Mastery/Mistake/Constraint/Plan 状态确定性重建（**禁止**把完整 feedback 写入 `MasteryUpdated`）；生产路径无 fixture/强制 `TRIAL_L4`；restore 需 `allow_production` + `expected_database` 与 `current_database()` 精确匹配（先验库再 migrate/truncate）；`backup.sh` umask 077；同轮更新 AGENTS / INDEX / TASK_PACKAGES / TRACEABILITY / P1_TRIAL_BASELINE。
+- **预估：** ~20 文件，24h。
+- **AC：**
+  1. 显式 CLI/`main()`（不得只调内部发布函数）经 `AILOS_DATABASE_URL`/`PostgresEventStore` 持久化 396 条 ContentPublished 与 content_item/question（含 explanation）；API 启动水合；禁止启动自动发布 TP-42 草案；**新进程**第二次 CLI：`published=0`、`skipped_existing=396`，仍输出 K=33、396 指纹与 Selector 正常（覆盖矩阵来自 PG 已发布投影水合，不得按空内存 store 判失败）。
+  2. 生产主路径 Student 来自已水合 `student_profile`；启用只看 `enabled_subjects`/`target_exam`；Goal `domain_ids` 决定画像与选题；测试可显式注入，生产不 fallback phase1-fixture；学生 Next Action / Attempt Query 不得泄露 answer/explanation；P1 K 内 published 题 hydrate 后恰好 396 条且逐条 explanation 非空。
+  3. 事件因果链：committed `EvidenceCreated` → `MasteryUpdated` → `ConstraintRecalculated` → `PlanAdapted` 或显式 no-adaptation 审计 → `NextActionIssued`（记录 evidence_id/assessment_id/plan_adapted/adaptation_audit/next_action）→ Next Action；`MasteryUpdated` 不得携带 mistake/plan/next_action 等下游 feedback；`plan_blocked` 审计为稳定类型名（如 `no_adaptation:plan_blocked:PlanValidationError`）。四场景重启：提交前 Attempt（含 stem/options/attempt_id）一致可提交；提交后 Goal/Attempt/Evidence/Mastery/Mistake/Plan/`last_feedback` **全字段**一致（含 mistake_id/state/next_action/adaptation_audit，由 replay 后 Query 自 `NextActionIssued` 等投影归并）；重复提交不新增 Evidence；未 Resolved Mistake 仍在。只复用既有事件/状态机。
+  4. production restore：除 `allow_production` 外必须提供 `expected_database`，先连接验证与 `SELECT current_database()` 精确匹配，**然后**才允许 `apply_migrations`/truncate；错库名、`postgres` 默认库、缺任一确认 fail-closed 且不得调用迁移；自动化恢复测试仍只能用 `ailos_test_*`；备份含 api_key_store 不可被其他用户读；不执行真实生产恢复。
+  5. clean worktree 通过 ruff + pytest domain/api + npm ci/lint/test；PG 测试走 `ailos_test_*`；不删测、不放松门禁；完成报告含 clean commit 计数与 porcelain 空；等待 owner 复验，不部署。
+- **不做：** VPS/DNS/TLS、S2 工作、自动合回 main。
+- **Trace：** T-SS1, T-L4, T-P1, T-P3, T-D1, OD-DEPLOY。
+
 ---
 
 ## 汇总
@@ -596,7 +612,7 @@
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
 | TP-21–39 | 见上 | ~272h |
-| TP-40–43 | `[P1 构建]` | ~100h（含内容审核粗估） |
+| TP-40–44 | `[P1 构建]` | ~124h（含内容审核与发布候选纠偏粗估） |
 | 合计粗估 | | ~742h（一人） |
 
 ---

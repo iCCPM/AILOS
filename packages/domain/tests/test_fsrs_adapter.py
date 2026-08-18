@@ -8,11 +8,11 @@ from uuid import uuid4
 import pytest
 from fsrs import Rating
 
+from ailos_domain.events import EventEnvelope, InMemoryEventStore
 from ailos_domain.evidence import (
     EvidencePipeline,
     MasteryUpdateForbiddenError,
 )
-from ailos_domain.events import EventEnvelope, InMemoryEventStore
 from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.forgetting import (
     ALGORITHM_FSRS,

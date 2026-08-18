@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from ailos_domain.fixtures import STUDENT_A_ID
 from fastapi.testclient import TestClient
 
 from ailos_api.http_app import create_app
-from ailos_domain.fixtures import STUDENT_A_ID
 
 STUDENT_A = str(STUDENT_A_ID)
 

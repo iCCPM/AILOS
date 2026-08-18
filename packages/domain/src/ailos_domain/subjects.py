@@ -5,9 +5,9 @@ Subjects are always modelable; enablement is student configuration only.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Iterable
 
 
 class Subject(StrEnum):

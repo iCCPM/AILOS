@@ -5,8 +5,8 @@ LLM must never produce or override these weights (T-P4 / Deterministic Boundary)
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Mapping
 
 
 class EvidenceType(StrEnum):

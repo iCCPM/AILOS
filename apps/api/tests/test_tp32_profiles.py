@@ -127,7 +127,7 @@ def test_migration_converts_existing_model_routes_to_profiles() -> None:
         guarded_drop_schema_public(conn)
         conn.execute("CREATE SCHEMA public")
 
-    migrations_dir = __import__("ailos_api.db.migrate", fromlist=["migrations_dir"]).migrations_dir()
+    migrations_dir = __import__("ailos_api.db.migrate", fromlist=["migrations_dir"]).migrations_dir()  # noqa: E501
     sql_0001 = (migrations_dir / "0001_initial_schema.sql").read_text(encoding="utf-8")
     sql_0002 = (migrations_dir / "0002_app_settings.sql").read_text(encoding="utf-8")
     sql_0003 = (migrations_dir / "0003_crawl_trigger_source.sql").read_text(encoding="utf-8")

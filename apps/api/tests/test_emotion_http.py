@@ -5,11 +5,11 @@ from __future__ import annotations
 from uuid import uuid4
 
 import pytest
+from ailos_domain.fixtures import STUDENT_A_ID
 from fastapi.testclient import TestClient
 
 from ailos_api.emotion_runtime import reset_emotion_service
 from ailos_api.http_app import create_app
-from ailos_domain.fixtures import STUDENT_A_ID
 
 
 @pytest.fixture()

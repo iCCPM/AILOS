@@ -6,6 +6,12 @@ import os
 
 import psycopg
 import pytest
+from ailos_domain.ai.model_routes import (
+    ModelProfileEntry,
+    ModelRouteEntry,
+    ModelRouteStore,
+    default_model_routes,
+)
 from fastapi.testclient import TestClient
 
 from ailos_api.http_app import create_app
@@ -16,12 +22,6 @@ from ailos_api.settings_persist import (
 )
 from ailos_api.settings_runtime import reset_settings_runtime
 from ailos_api.tutor_runtime import reset_tutor_runtime
-from ailos_domain.ai.model_routes import (
-    ModelProfileEntry,
-    ModelRouteEntry,
-    ModelRouteStore,
-    default_model_routes,
-)
 
 
 def _dsn() -> str | None:

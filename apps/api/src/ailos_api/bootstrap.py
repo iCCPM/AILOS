@@ -14,7 +14,7 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.content import CrawlPolicy, IdleWindow
-from ailos_domain.emotion.models import EmotionState, SOURCE_HYBRID, SOURCE_RULE
+from ailos_domain.emotion.models import SOURCE_HYBRID, SOURCE_RULE, EmotionState
 from ailos_domain.events.envelope import EventEnvelope
 from ailos_domain.events.store import EventStore
 from ailos_domain.mistake.models import Mistake, MistakeState
@@ -316,6 +316,9 @@ def replay_events_into_runtimes(
     clear_runtime_registries()
     for event in events:
         apply_event_to_runtimes(event)
+    from ailos_api.learning_loop_runtime import get_learning_loop
+
+    get_learning_loop().rebuild_last_feedback_from_events()
     return {"events_applied": len(events)}
 
 

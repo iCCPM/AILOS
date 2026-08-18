@@ -10,12 +10,12 @@ import httpx
 import pytest
 
 from ailos_domain.ai import (
+    PROVIDER_OPENAI_COMPATIBLE,
     AIRole,
     CapabilityAwareStubRouter,
     ConfigurableModelRouter,
     ModelRouteStore,
     OpenAICompatibleClient,
-    PROVIDER_OPENAI_COMPATIBLE,
     ProviderError,
     sanitize_secret,
 )

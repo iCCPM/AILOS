@@ -24,7 +24,7 @@ ALG_QUAD_DRAFT_ITEMS: list[DraftItem] = [
     {"l4": "ALG-QUAD-L4-concept", "competency": "understand", "kind": "mc",
      "stem": "下列方程中，属于一元二次方程的是",
      "options": {"A": "x+2y=1", "B": "x²-3x=0", "C": "1/x+x=2", "D": "x³-x=1"},
-     "answer": "B", "explanation": "只含一个未知数、最高次为 2 的整式方程；A 二元，C 分式，D 三次。"},
+     "answer": "B", "explanation": "只含一个未知数、最高次为 2 的整式方程；A 二元，C 分式，D 三次。"},  # noqa: E501
     {"l4": "ALG-QUAD-L4-concept", "competency": "understand", "kind": "mc",
      "stem": "方程 3x²=5x-1 化为一般形式后，二次项系数、一次项系数、常数项分别是",
      "options": {"A": "3，5，-1", "B": "3，-5，1", "C": "3，5，1", "D": "-3，5，-1"},
@@ -67,7 +67,7 @@ ALG_QUAD_DRAFT_ITEMS: list[DraftItem] = [
      "answer": "x²+x-3=0；a=1，b=1，c=-3",
      "explanation": "骨架：展开 x²+4x+4=3x+7 → 移项合并 x²+x-3=0。"},
     {"l4": "ALG-QUAD-L4-concept", "competency": "analyze", "kind": "open",
-     "stem": "已知关于 x 的方程 (m²-1)x²+(m-1)x+2=0，m 为何值时它是一元二次方程？m 为何值时它是一元一次方程？",
+     "stem": "已知关于 x 的方程 (m²-1)x²+(m-1)x+2=0，m 为何值时它是一元二次方程？m 为何值时它是一元一次方程？",  # noqa: E501
      "options": None,
      "answer": "m≠±1 时为一元二次方程；m=-1 时为一元一次方程",
      "explanation": "骨架：二次要求 m²-1≠0；一次要求 m²-1=0 且 m-1≠0，即 m=-1。"},
@@ -141,11 +141,11 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "Δ=49-24=25，x=(7±5)/4。"},
     {"l4": "ALG-QUAD-L4-formula", "competency": "analyze", "kind": "mc",
      "stem": "对方程 x²+2x+5=0 使用公式法时，正确的判断是",
-     "options": {"A": "Δ=-16<0，无实数根", "B": "有两个相等实根", "C": "有两个不等实根", "D": "只有一个实根"},
+     "options": {"A": "Δ=-16<0，无实数根", "B": "有两个相等实根", "C": "有两个不等实根", "D": "只有一个实根"},  # noqa: E501
      "answer": "A", "explanation": "Δ=4-20=-16。"},
     {"l4": "ALG-QUAD-L4-formula", "competency": "recall", "kind": "mc",
      "stem": "一元二次方程 ax²+bx+c=0（a≠0，Δ≥0）的求根公式是",
-     "options": {"A": "x=(-b±√(b²-4ac))/2a", "B": "x=(b±√(b²-4ac))/2a", "C": "x=(-b±√Δ)/a", "D": "x=(-b±√(b²+4ac))/2a"},
+     "options": {"A": "x=(-b±√(b²-4ac))/2a", "B": "x=(b±√(b²-4ac))/2a", "C": "x=(-b±√Δ)/a", "D": "x=(-b±√(b²+4ac))/2a"},  # noqa: E501
      "answer": "A", "explanation": "标准求根公式。"},
     {"l4": "ALG-QUAD-L4-formula", "competency": "apply", "kind": "mc",
      "stem": "用公式法解 x²-2√2x+2=0，根是",
@@ -181,11 +181,11 @@ ALG_QUAD_DRAFT_ITEMS += [
     # ---------------- ALG-QUAD-L4-factor 因式分解法（apply） ----------------
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "mc",
      "stem": "方程 x²-5x+6=0 因式分解后为",
-     "options": {"A": "(x-2)(x-3)=0", "B": "(x+2)(x+3)=0", "C": "(x-1)(x-6)=0", "D": "(x-2)(x+3)=0"},
+     "options": {"A": "(x-2)(x-3)=0", "B": "(x+2)(x+3)=0", "C": "(x-1)(x-6)=0", "D": "(x-2)(x+3)=0"},  # noqa: E501
      "answer": "A", "explanation": "十字相乘：-2 与 -3 之和 -5、之积 6。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "analyze", "kind": "mc",
      "stem": "用因式分解法解 x(x-2)=3x，正确的第一步是",
-     "options": {"A": "两边同除以 x", "B": "移项得 x²-5x=0 再提公因式", "C": "直接开平方", "D": "两边同加 3x"},
+     "options": {"A": "两边同除以 x", "B": "移项得 x²-5x=0 再提公因式", "C": "直接开平方", "D": "两边同加 3x"},  # noqa: E501
      "answer": "B", "explanation": "除以 x 会丢根 x=0；应移项后分解 x(x-5)=0。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "mc",
      "stem": "方程 x²+x=0 的根是",
@@ -193,7 +193,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "x(x+1)=0。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "analyze", "kind": "mc",
      "stem": "解 (x-1)(x+3)=5，正确的做法是",
-     "options": {"A": "x-1=5 或 x+3=5", "B": "展开化为一般形式后再分解", "C": "直接开平方", "D": "无法用分解法"},
+     "options": {"A": "x-1=5 或 x+3=5", "B": "展开化为一般形式后再分解", "C": "直接开平方", "D": "无法用分解法"},  # noqa: E501
      "answer": "B", "explanation": "右边非 0 不能拆因子；展开 x²+2x-8=0 → (x+4)(x-2)=0。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "mc",
      "stem": "用因式分解法解 2x²-8x=0，根是",
@@ -209,7 +209,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "3+4=7，3×4=12。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "analyze", "kind": "mc",
      "stem": "解 (x-2)²=3(x-2)，正确的做法是",
-     "options": {"A": "两边同除以 (x-2)", "B": "移项提公因式得 (x-2)(x-5)=0", "C": "直接开平方", "D": "展开后配方"},
+     "options": {"A": "两边同除以 (x-2)", "B": "移项提公因式得 (x-2)(x-5)=0", "C": "直接开平方", "D": "展开后配方"},  # noqa: E501
      "answer": "B", "explanation": "约去 (x-2) 会丢根 x=2；根为 x=2 或 x=5。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "mc",
      "stem": "方程 x²-2x-15=0 的根是",
@@ -217,7 +217,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "(x-5)(x+3)=0。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "mc",
      "stem": "用因式分解法解 3x²+5x-2=0，根是",
-     "options": {"A": "x=1/3 或 x=-2", "B": "x=-1/3 或 x=2", "C": "x=3 或 x=-2", "D": "x=1 或 x=-2"},
+     "options": {"A": "x=1/3 或 x=-2", "B": "x=-1/3 或 x=2", "C": "x=3 或 x=-2", "D": "x=1 或 x=-2"},  # noqa: E501
      "answer": "A", "explanation": "(3x-1)(x+2)=0。"},
     {"l4": "ALG-QUAD-L4-factor", "competency": "apply", "kind": "open",
      "stem": "用因式分解法解方程 x²-7x+10=0。",
@@ -239,7 +239,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "C", "explanation": "Δ=9-16=-7<0。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "apply", "kind": "mc",
      "stem": "方程 x²-4x+4=0 的根的情况是",
-     "options": {"A": "两个相等实根 x=2", "B": "无实数根", "C": "两个不等实根", "D": "没有实根且无法配方"},
+     "options": {"A": "两个相等实根 x=2", "B": "无实数根", "C": "两个不等实根", "D": "没有实根且无法配方"},  # noqa: E501
      "answer": "A", "explanation": "Δ=16-16=0。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "analyze", "kind": "mc",
      "stem": "若 x²+kx+9=0 有两个相等实根，则 k=",
@@ -255,7 +255,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "Δ=4-4m≥0 → m≤1。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "understand", "kind": "mc",
      "stem": "若一元二次方程的判别式 Δ>0，则方程",
-     "options": {"A": "必有两个不相等的实数根", "B": "可能无实根", "C": "有两个相等实根", "D": "无法判断"},
+     "options": {"A": "必有两个不相等的实数根", "B": "可能无实根", "C": "有两个相等实根", "D": "无法判断"},  # noqa: E501
      "answer": "A", "explanation": "Δ>0 与两不等实根等价。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "analyze", "kind": "mc",
      "stem": "关于 x 的方程 kx²-2x+1=0（k≠0）无实数根，则 k 的取值范围是",
@@ -263,7 +263,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "Δ=4-4k<0 → k>1。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "apply", "kind": "mc",
      "stem": "判断 x²+x+1=0 根的情况，依据是",
-     "options": {"A": "Δ=1-4=-3<0，无实根", "B": "系数都是正数所以有两根", "C": "常数项为正所以无根", "D": "无法判断"},
+     "options": {"A": "Δ=1-4=-3<0，无实根", "B": "系数都是正数所以有两根", "C": "常数项为正所以无根", "D": "无法判断"},  # noqa: E501
      "answer": "A", "explanation": "判别式符号决定根的情况，与系数正负无直接对应。"},
     {"l4": "ALG-QUAD-L4-disc", "competency": "analyze", "kind": "mc",
      "stem": "若方程 x²+bx+4=0 的判别式为 0，则 b=",
@@ -349,7 +349,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "无交点 ⇔ 无实根 ⇔ Δ<0。"},
     {"l4": "ALG-QUAD-L4-graph", "competency": "apply", "kind": "mc",
      "stem": "抛物线 y=x²-2x-3 与 x 轴的交点坐标是",
-     "options": {"A": "(3,0) 和 (-1,0)", "B": "(-3,0) 和 (1,0)", "C": "(0,-3)", "D": "(1,0) 和 (3,0)"},
+     "options": {"A": "(3,0) 和 (-1,0)", "B": "(-3,0) 和 (1,0)", "C": "(0,-3)", "D": "(1,0) 和 (3,0)"},  # noqa: E501
      "answer": "A", "explanation": "解 x²-2x-3=0 得 x=3 或 -1。"},
     {"l4": "ALG-QUAD-L4-graph", "competency": "understand", "kind": "mc",
      "stem": "抛物线与 x 轴只有一个公共点（相切），则对应方程的判别式",
@@ -400,12 +400,12 @@ ALG_QUAD_DRAFT_ITEMS += [
      "options": {"A": "x(x+2)=48", "B": "2(x+x+2)=48", "C": "x²+2=48", "D": "x(x-2)=48"},
      "answer": "A", "explanation": "长为 x+2，面积=长×宽。"},
     {"l4": "ALG-QUAD-L4-word", "competency": "apply", "kind": "mc",
-     "stem": "某商品原价 100 元，连续两次降价（每次降幅相同）后为 81 元，设每次降价的百分率为 x，列方程为",
+     "stem": "某商品原价 100 元，连续两次降价（每次降幅相同）后为 81 元，设每次降价的百分率为 x，列方程为",  # noqa: E501
      "options": {"A": "100(1-x)²=81", "B": "100(1-x)=81", "C": "81(1+x)²=100", "D": "100-2x=81"},
      "answer": "A", "explanation": "复利式下降模型：两次乘 (1-x)。"},
     {"l4": "ALG-QUAD-L4-word", "competency": "apply", "kind": "mc",
      "stem": "某厂产值两年内从 200 万元增加到 242 万元，设年平均增长率为 x，列方程为",
-     "options": {"A": "200(1+x)²=242", "B": "200(1+2x)=242", "C": "242(1-x)²=200", "D": "200+2x=242"},
+     "options": {"A": "200(1+x)²=242", "B": "200(1+2x)=242", "C": "242(1-x)²=200", "D": "200+2x=242"},  # noqa: E501
      "answer": "A", "explanation": "两年复合增长模型。"},
     {"l4": "ALG-QUAD-L4-word", "competency": "analyze", "kind": "mc",
      "stem": "同上题条件，年平均增长率 x=",
@@ -440,7 +440,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "stem": "某厂一月份产值 50 万元，第一季度总产值 182 万元，求二、三月份产值的月平均增长率。",
      "options": None,
      "answer": "月平均增长率 20%",
-     "explanation": "骨架：50+50(1+x)+50(1+x)²=182；令 y=1+x 得 y²+y-2.64=0，Δ=11.56，y=1.2（负根舍），x=0.2。"},
+     "explanation": "骨架：50+50(1+x)+50(1+x)²=182；令 y=1+x 得 y²+y-2.64=0，Δ=11.56，y=1.2（负根舍），x=0.2。"},  # noqa: E501
     # ---------------- ALG-QUAD-L4-mixed 综合题（analyze） ----------------
     {"l4": "ALG-QUAD-L4-mixed", "competency": "analyze", "kind": "mc",
      "stem": "已知 x²-3x+1=0，则 x+1/x=",
@@ -472,7 +472,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "answer": "A", "explanation": "(x-1)(x-a)=0，对任意 a 成立。"},
     {"l4": "ALG-QUAD-L4-mixed", "competency": "analyze", "kind": "mc",
      "stem": "已知 x=1 是方程 x²+bx-2=0 的根，则 b 与另一个根分别是",
-     "options": {"A": "b=1，另一根 -2", "B": "b=-1，另一根 2", "C": "b=2，另一根 -1", "D": "b=1，另一根 2"},
+     "options": {"A": "b=1，另一根 -2", "B": "b=-1，另一根 2", "C": "b=2，另一根 -1", "D": "b=1，另一根 2"},  # noqa: E501
      "answer": "A", "explanation": "代入得 b=1；积为 -2 → 另一根 -2。"},
     {"l4": "ALG-QUAD-L4-mixed", "competency": "analyze", "kind": "mc",
      "stem": "若 x₁、x₂ 是 x²-5x+k=0 的两根且 x₁-x₂=1，则 k=",
@@ -486,7 +486,7 @@ ALG_QUAD_DRAFT_ITEMS += [
      "stem": "已知关于 x 的方程 x²-2(k-1)x+k²=0 有两个实数根 x₁、x₂，且 x₁+x₂=1-x₁x₂，求 k 的值。",
      "options": None,
      "answer": "k=-3",
-     "explanation": "骨架：和 2(k-1)、积 k²；代入条件得 k²+2k-3=0 → k=1 或 -3；验 Δ=-8k+4≥0 要求 k≤1/2，故 k=1 舍去。"},
+     "explanation": "骨架：和 2(k-1)、积 k²；代入条件得 k²+2k-3=0 → k=1 或 -3；验 Δ=-8k+4≥0 要求 k≤1/2，故 k=1 舍去。"},  # noqa: E501
     {"l4": "ALG-QUAD-L4-mixed", "competency": "analyze", "kind": "open",
      "stem": "定义新运算：a※b=a²-ab。若 x※2=3，求 x 的值。",
      "options": None,
@@ -517,7 +517,7 @@ def _draft_fingerprint(item: DraftItem) -> str:
 
 
 def publish_alg_quad_draft_bank(
-    pipeline: "ContentPipeline",  # noqa: F821
+    pipeline: ContentPipeline,  # noqa: F821
     *,
     skip_fingerprints: frozenset[str] = frozenset(),
     reviewer: str = "owner-approved:2026-08-17",

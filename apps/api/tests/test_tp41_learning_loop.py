@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
 import os
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -35,7 +35,11 @@ def client() -> TestClient:
 def _create_goal(client: TestClient) -> dict:
     res = client.post(
         "/commands",
-        json={"command_type": "CreateAndActivateGoal", "student_id": STUDENT_A},
+        json={
+            "command_type": "CreateAndActivateGoal",
+            "student_id": STUDENT_A,
+            "domain_ids": [TRIAL_L4],
+        },
     )
     assert res.status_code == 200, res.text
     return res.json()

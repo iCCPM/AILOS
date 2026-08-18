@@ -12,10 +12,10 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.ai import StubOcrTool, resolve_ocr_tool
-from ailos_domain.content import ItemSelector, seed_phase1_published_questions
+from ailos_domain.content import ItemSelector
 from ailos_domain.events import EventStore
 from ailos_domain.evidence import EvidencePipeline
-from ailos_domain.fixtures import STUDENT_A_ID, load_student_a
+from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge import load_sz_junior_math_graph
 from ailos_domain.mistake import Mistake, MistakeService, MistakeState
 from ailos_domain.mistake.taxonomy import ErrorType, RootFamily
@@ -23,6 +23,7 @@ from ailos_domain.mistake.taxonomy import ErrorType, RootFamily
 from ailos_api.content_runtime import get_content_engine
 from ailos_api.emotion_runtime import get_emotion_service
 from ailos_api.event_store import get_event_store
+from ailos_api.settings_runtime import get_settings_runtime
 
 _M1 = UUID("22222222-2222-4222-8222-222222222201")
 _M2 = UUID("22222222-2222-4222-8222-222222222202")
@@ -59,7 +60,6 @@ class MistakeRuntime:
     def __post_init__(self) -> None:
         graph = load_sz_junior_math_graph()
         engine = get_content_engine()
-        seed_phase1_published_questions(engine.store)
         self.selector = ItemSelector(store=engine.store)
         pipe = EvidencePipeline(store=self.store, graph=graph)
         # CI/pytest → Stub via resolve_ocr_tool; runtime AILOS_OCR=paddle → Paddle.
@@ -83,7 +83,7 @@ class MistakeRuntime:
             self._seed_demo_mistakes()
 
     def _seed_demo_mistakes(self) -> None:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         svc = self.service
         m1 = svc.create(
             student=student,
@@ -155,7 +155,7 @@ class MistakeRuntime:
 
     def mistake_book_query(self, student_id: UUID | None = None) -> dict[str, Any]:
         sid = student_id or STUDENT_A_ID
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         profile = student.to_profile_dict()
         if sid != student.student_id:
             profile = {**profile, "student_id": str(sid)}
@@ -169,7 +169,7 @@ class MistakeRuntime:
     def open_mistake(
         self, *, student_id: UUID, mistake_id: UUID
     ) -> dict[str, Any]:
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         if student_id != student.student_id:
             raise ValueError("unknown student for Phase 1")
         mistake = self.service.registry.require(mistake_id)
@@ -189,7 +189,7 @@ class MistakeRuntime:
         subject: str | None = None,
     ) -> dict[str, Any]:
         """TP-23: create Mistake from uploaded image_ref and run OCR (CI Stub)."""
-        student = load_student_a()
+        student = get_settings_runtime().resolve_student(STUDENT_A_ID)
         if student_id != student.student_id:
             raise ValueError("unknown student for Phase 1")
         ref = (image_ref or "").strip()

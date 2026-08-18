@@ -11,7 +11,7 @@ from typing import Any
 from uuid import UUID
 
 from ailos_domain.ai import AIOrchestrator, StubOcrTool
-from ailos_domain.content import ItemSelector, seed_phase1_published_questions
+from ailos_domain.content import ItemSelector
 from ailos_domain.events import EventStore
 from ailos_domain.fixtures import STUDENT_A_ID
 from ailos_domain.knowledge import load_sz_junior_math_graph
@@ -51,7 +51,6 @@ class TutorRuntime:
             producer_context="AI.Tutor",
         )
         engine = get_content_engine()
-        seed_phase1_published_questions(engine.store)
         self.selector = ItemSelector(store=engine.store)
         self.teacher = TeacherService(orch=self.orch)
         self.examiner = ExaminerService(orch=self.orch, selector=self.selector)
