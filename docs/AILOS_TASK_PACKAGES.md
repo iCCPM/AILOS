@@ -600,6 +600,25 @@
 - **不做：** VPS/DNS/TLS、S2 工作、自动合回 main。
 - **Trace：** T-SS1, T-L4, T-P1, T-P3, T-D1, OD-DEPLOY。
 
+### TP-45 P1 发布候选最终收口 `[P1 构建]`（owner 2026-08-19 裁决——b536fc5 学生配置纠偏）
+
+- **Objective：** 保留本机 127.0.0.1 CORS 与设置页离线重试；删除生产启动自动写入/注入 `student_a_profile`；改为显式幂等 CLI；无档案 fail-closed；文档发布候选切到 TP-45。不部署。
+- **Dep：** TP-44。
+- **Rules：**
+  1. 保留 b536fc5 的 CORS 默认白名单含 `127.0.0.1:5173/5174`，以及设置页 `Failed to fetch` 说明与「重试」。
+  2. `bootstrap.py` / `SettingsRuntime` 生产路径禁止 persist / `setdefault` Student A；测试可 `inject_profile`。
+  3. 写入 `student_profile` 只经显式 `python -m ailos_api.init_p1_student`（或测试调用同一函数准备隔离库）；启动无档案必须 fail-closed。
+- **交付物：** `ailos_api.init_p1_student` CLI；hydrate fail-closed；禁止自动 seed 测试；`ops/README.md`（发布候选 TP-45、初始化 CLI、生产 restore `--expected-database`）；AGENTS / INDEX / TASK_PACKAGES / TRACEABILITY / P1_TRIAL_BASELINE。
+- **预估：** ~8 文件，4h。
+- **AC：**
+  1. CORS 默认含 `http://127.0.0.1:5173` 与 `:5174`；设置页离线错误可重试。
+  2. 启动 hydrate 不 persist `student_a_profile`；无 Student A 行时 raise，表仍为空。
+  3. 显式 CLI/`main()` 幂等：首次 `written=1`，第二次 `written=0` 且 `skipped_existing=1`；已有行不覆盖。
+  4. ops 发布候选 `git log -1 --grep=^TP-45:`；生产恢复示例含 `--i-understand-production` 与 `--expected-database`。
+  5. ruff + pytest domain/api + npm lint/test 绿；不部署。
+- **不做：** VPS/DNS/TLS 部署、force push、S2。
+- **Trace：** T-P1, T-P5, T-D1, OD-DEPLOY, A1。
+
 ---
 
 ## 汇总
@@ -612,8 +631,8 @@
 | TP-00E | `[P1 构建]` | ~10h |
 | TP-01–20 修订 | `[P1 构建]` | ~322h |
 | TP-21–39 | 见上 | ~272h |
-| TP-40–44 | `[P1 构建]` | ~124h（含内容审核与发布候选纠偏粗估） |
-| 合计粗估 | | ~742h（一人） |
+| TP-40–45 | `[P1 构建]` | ~128h（含内容审核与发布候选收口粗估） |
+| 合计粗估 | | ~746h（一人） |
 
 ---
 

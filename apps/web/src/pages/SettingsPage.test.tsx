@@ -235,4 +235,12 @@ describe("TP-28/32 settings center", () => {
     expect(studentPanel).toContain("content_packs_enabled.includes");
     expect(page).toContain("illegal_values");
   });
+
+  it("TP-45: load failure shows 127.0.0.1 health hint and retry", () => {
+    const page = readFileSync(join(webRoot, "src/pages/SettingsPage.tsx"), "utf8");
+    expect(page).toContain("formatLoadError");
+    expect(page).toContain("Failed to fetch");
+    expect(page).toContain("http://127.0.0.1:8000/health");
+    expect(page).toContain("重试");
+  });
 });

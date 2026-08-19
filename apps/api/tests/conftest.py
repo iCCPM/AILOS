@@ -35,8 +35,11 @@ _TEST_MODEL_ID_MARKERS = frozenset(
 
 def _migrate(dsn: str) -> None:
     from ailos_api.db import apply_migrations
+    from ailos_api.init_p1_student import init_p1_student_a
 
     apply_migrations(dsn)
+    # Isolated pytest DB only — production startup never writes student_profile.
+    init_p1_student_a(dsn=dsn)
 
 
 def assert_dev_database_has_no_test_residue() -> None:
@@ -73,7 +76,23 @@ def assert_dev_database_has_no_test_residue() -> None:
     assert not leaked_keys, f"dev api_key_store polluted: {sorted(leaked_keys)}"
 
 
+def _install_test_student_inject() -> None:
+    """Memory-only inject for tests that skip lifespan hydrate. Never persist."""
+    from ailos_domain.fixtures import STUDENT_A_ID, student_a_profile
+
+    from ailos_api.settings_runtime import SettingsRuntime
+
+    original = SettingsRuntime.__init__
+
+    def _init(self) -> None:
+        original(self)
+        self.inject_profile(STUDENT_A_ID, student_a_profile())
+
+    SettingsRuntime.__init__ = _init  # type: ignore[method-assign]
+
+
 bootstrap_isolated_database(migrate=_migrate)
+_install_test_student_inject()
 
 
 def pytest_sessionfinish(session, exitstatus) -> None:  # noqa: ANN001, ARG001

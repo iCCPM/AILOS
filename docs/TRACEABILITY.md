@@ -98,3 +98,4 @@ Product Constitution
 | T-SS1 / T-L4 / T-SCP1 / T-X1 | TP-42 | ALG 关键链 `alg_chain_draft_bank` 经现行 QA 门一次性 CLI 发布（`python -m ailos_domain.content.publish_p1_pack`）；每 L4 ≥6 客观+≥2 骨架；Selector 全 K 抽样；启动不自动发布；`docs/P1_PUBLISHED_COVERAGE.md` |
 | OD-DEPLOY / T-D1 / T-W1 | TP-43 | P1 手工试用：`ops/` systemd/nginx（API 仅 127.0.0.1 + HTTPS 反代）；备份/恢复带时间戳与 SHA256；独立 `ailos_test_*` 对账 event/evidence/mistake/uploads；回滚不删事件；密钥不进库；缺 VPS 先交本地交付物 |
 | T-SS1 / T-L4 / T-P1 / T-P3 / T-D1 / OD-DEPLOY | TP-44 | 发布候选纠偏：CLI 新进程幂等；ContentPublished 保留 explanation；AssessmentStarted 题目快照；因果链 Evidence→Mastery→Constraint→Plan/no-adapt→NextActionIssued；`last_feedback` 自 NextActionIssued 投影；restore 先验库名；backup umask 077；f0cdc887 暂停发布等待复验 |
+| T-P1 / T-P5 / T-D1 / OD-DEPLOY / A1 | TP-45 | P1 发布候选最终收口：保留 127.0.0.1 CORS 与设置页重试；禁止启动自动写入 `student_a_profile`；显式幂等 `python -m ailos_api.init_p1_student`；无档案 fail-closed；生产 restore 文档含 `--expected-database` |

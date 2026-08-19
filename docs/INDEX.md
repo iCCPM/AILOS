@@ -47,7 +47,7 @@
 | 14 Mistake | DOMAIN 实体 + MISTAKE_ENGINE |
 | 15 AI Tutor | AI_ARCHITECTURE 角色 + 能力域 |
 | 内容策略 | CONTENT_ENGINE |
-| 任务拆解 | TASK_PACKAGES（TP-00B–00E、TP-01–44） |
+| 任务拆解 | TASK_PACKAGES（TP-00B–00E、TP-01–45） |
 | 前端契约 | TP-00B–00E → `packages/contracts`；mock 字段对齐 DATABASE_SCHEMA / Goal 画像 |
 | 目标画像 | PRODUCT_MODEL §7b；DOMAIN LearningGoal 扩展字段；全景层 TP-00D |
 | 学生显示原则 | PRODUCT_MODEL §7a；品牌 Redmancy（GLOSSARY） |
@@ -57,7 +57,7 @@
 ## 3. 仓库现状
 
 Phase 1 施工中（Architecture Freeze v2 已生效）。单体仓库：`apps/api`（Python）、`apps/web`（经 `packages/contracts` → HTTP → api → domain 接线：今日 / 地图 / Twin / 学校 / 错题 / 陪伴 / 采集 / 设置 / 说明等）、`packages/domain`、`packages/contracts` + CI。  
-Web 已经 `contracts` → HTTP → api 接线（今日 / 地图 / Twin / 学校 / 错题 / 陪伴 / 采集 / 设置 / 说明等），不是 mock-only 原型；学生主路径去 fixture 与 published 内容包见 TP-41 / TP-42；试用发布见 TP-43；发布候选真实性与恢复门禁纠偏见 **TP-44**。
+Web 已经 `contracts` → HTTP → api 接线（今日 / 地图 / Twin / 学校 / 错题 / 陪伴 / 采集 / 设置 / 说明等），不是 mock-only 原型；学生主路径去 fixture 与 published 内容包见 TP-41 / TP-42；试用发布见 TP-43；发布候选真实性与恢复门禁纠偏见 TP-44；P1 学生配置与发布候选最终收口见 **TP-45**。
 边界权威：[packages/BOUNDARY.md](../packages/BOUNDARY.md)。业务能力按 TASK_PACKAGES 递进。
 试用候选 commit 与测试基线：[P1_TRIAL_BASELINE.md](./P1_TRIAL_BASELINE.md)。
 P1 关键链 published 覆盖矩阵：[P1_PUBLISHED_COVERAGE.md](./P1_PUBLISHED_COVERAGE.md)（显式 CLI 发布，禁止启动自动发布）。  

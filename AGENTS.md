@@ -10,10 +10,10 @@
 ## 1. 当前阶段
 
 **PHASE 1 施工中。** Architecture Freeze v2 已批准生效（Amendment 002）。
-任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-00B–00E、TP-01–44，含 Dep / AC / 预估）。
+任务拆解唯一权威：`docs/AILOS_TASK_PACKAGES.md`（TP-00B–00E、TP-01–45，含 Dep / AC / 预估）。
 推荐开工序：TP-01 → TP-00B → TP-00C → TP-00D → TP-00E → 其余按 Dep。前端契约在 `packages/contracts`（由 TP-00B–00E 建立）。
-当前收口序（owner 2026-08-19）：TP-40 → TP-41 → TP-42 → TP-43 → **TP-44**。试用基线见 `docs/P1_TRIAL_BASELINE.md`。
-f0cdc887（TP-43）暂停发布；发布候选以 `git log -1 --grep=^TP-44:` 为准，待 owner 复验。
+当前收口序（owner 2026-08-19）：TP-40 → TP-41 → TP-42 → TP-43 → TP-44 → **TP-45**。试用基线见 `docs/P1_TRIAL_BASELINE.md`。
+f0cdc887（TP-43）暂停发布；发布候选以 `git log -1 --grep=^TP-45:` 为准，待 owner 复验。
 
 ## 2. 永久铁律（违反即返工，无例外）
 

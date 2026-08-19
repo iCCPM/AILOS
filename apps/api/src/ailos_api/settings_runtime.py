@@ -18,7 +18,7 @@ from ailos_domain.ai import (
 )
 from ailos_domain.ai.registry import AICapability
 from ailos_domain.content import CrawlPolicy, IdleWindow
-from ailos_domain.fixtures import ACCOUNT_A_ID, STUDENT_A_ID, student_a_profile
+from ailos_domain.fixtures import ACCOUNT_A_ID, STUDENT_A_ID
 from ailos_domain.planning.planning_policy import (
     PlanningPolicy,
     get_planning_policy,
@@ -129,9 +129,6 @@ class SettingsRuntime:
         self._profiles: dict[UUID, StudentProfile] = {}
         self._budgets: dict[UUID, int] = {}
         self._fetcher_override: str | None = None
-        # P1 default Student A so AppSettingsQuery works before/without DB rows.
-        # Hydrate overlays persisted student_profile when present.
-        self._profiles.setdefault(STUDENT_A_ID, student_a_profile())
 
     def inject_profile(self, student_id: UUID, profile: StudentProfile) -> None:
         """Test/ops injection — production hydrates from student_profile rows."""
@@ -143,7 +140,7 @@ class SettingsRuntime:
         if profile is None:
             raise ValueError(
                 f"student_profile not hydrated for {sid}; "
-                "persist student_profile or inject_profile in tests"
+                "run python -m ailos_api.init_p1_student or inject_profile in tests"
             )
         student = Student(
             student_id=sid,
