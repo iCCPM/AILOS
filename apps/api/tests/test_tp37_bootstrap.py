@@ -44,10 +44,37 @@ def _cleanup_pollution() -> None:
 
 
 def test_cors_allow_origins_default_whitelist() -> None:
-    origins = cors_allow_origins()
-    assert "http://localhost:5173" in origins
-    assert "http://localhost:5174" in origins
-    assert "*" not in origins
+    prev = os.environ.get("AILOS_CORS_ORIGINS")
+    os.environ.pop("AILOS_CORS_ORIGINS", None)
+    try:
+        origins = cors_allow_origins()
+        assert "http://localhost:5173" in origins
+        assert "http://localhost:5174" in origins
+        assert "http://127.0.0.1:5173" in origins
+        assert "http://127.0.0.1:5174" in origins
+        assert "*" not in origins
+    finally:
+        if prev is None:
+            os.environ.pop("AILOS_CORS_ORIGINS", None)
+        else:
+            os.environ["AILOS_CORS_ORIGINS"] = prev
+
+
+def test_cors_127_loopback_origin_allowed_by_default() -> None:
+    prev = os.environ.get("AILOS_CORS_ORIGINS")
+    os.environ.pop("AILOS_CORS_ORIGINS", None)
+    try:
+        client = _client()
+        res = client.get("/health", headers={"Origin": "http://127.0.0.1:5173"})
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-origin") == (
+            "http://127.0.0.1:5173"
+        )
+    finally:
+        if prev is None:
+            os.environ.pop("AILOS_CORS_ORIGINS", None)
+        else:
+            os.environ["AILOS_CORS_ORIGINS"] = prev
 
 
 def test_cors_non_whitelist_origin_rejected() -> None:

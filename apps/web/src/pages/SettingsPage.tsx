@@ -253,8 +253,22 @@ export function SettingsPage() {
     });
   }
 
+  function formatLoadError(message: string): string {
+    if (
+      message === "Failed to fetch" ||
+      message.includes("NetworkError") ||
+      message.includes("Network request failed")
+    ) {
+      return (
+        "无法连接后端（Failed to fetch）。请确认 API 已启动（打开 " +
+        "http://127.0.0.1:8000/health 应返回 ok），然后刷新本页。"
+      );
+    }
+    return message;
+  }
+
   useEffect(() => {
-    void reload().catch((e: Error) => setError(e.message));
+    void reload().catch((e: Error) => setError(formatLoadError(e.message)));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, []);
 
@@ -557,6 +571,19 @@ export function SettingsPage() {
       <section className="page">
         <h1>设置中心</h1>
         <p className="muted">加载失败：{error}</p>
+        <p>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              void reload().catch((e: Error) =>
+                setError(formatLoadError(e.message)),
+              );
+            }}
+          >
+            重试
+          </button>
+        </p>
       </section>
     );
   }

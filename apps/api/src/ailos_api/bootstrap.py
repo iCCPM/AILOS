@@ -28,13 +28,23 @@ log = logging.getLogger(__name__)
 
 
 def cors_allow_origins() -> list[str]:
-    """Parse ``AILOS_CORS_ORIGINS`` (comma-separated). Never returns ``*``."""
+    """Parse ``AILOS_CORS_ORIGINS`` (comma-separated). Never returns ``*``.
+
+    Default includes both localhost and 127.0.0.1: browsers treat them as
+    distinct origins; Vite / USER_GUIDE bind 127.0.0.1:5173.
+    """
     raw = os.environ.get(
         "AILOS_CORS_ORIGINS",
-        "http://localhost:5173,http://localhost:5174",
+        "http://localhost:5173,http://localhost:5174,"
+        "http://127.0.0.1:5173,http://127.0.0.1:5174",
     )
     origins = [o.strip() for o in raw.split(",") if o.strip()]
-    return origins or ["http://localhost:5173", "http://localhost:5174"]
+    return origins or [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+    ]
 
 
 def should_seed_runtime_demos() -> bool:
@@ -79,7 +89,9 @@ def _as_time(value: object) -> time:
 
 def hydrate_settings_from_db() -> dict[str, Any]:
     """Load five config classes (+ model routes already in SettingsRuntime init)."""
+    from ailos_domain.fixtures import ACCOUNT_A_ID, STUDENT_A_ID, student_a_profile
     from ailos_domain.planning.planning_policy import set_planning_policy
+    from ailos_domain.student import Student
 
     from ailos_api.content_runtime import get_content_engine
     from ailos_api.crawl_persist import load_site_sources_into
@@ -89,6 +101,7 @@ def hydrate_settings_from_db() -> dict[str, Any]:
         load_model_routes_into,
         load_planning_policy,
         load_student_profiles,
+        persist_student_profile,
     )
     from ailos_api.settings_runtime import get_settings_runtime
 
@@ -112,6 +125,20 @@ def hydrate_settings_from_db() -> dict[str, Any]:
     load_model_routes_into(runtime.route_store)
     summary["model_profiles"] = len(runtime.route_store.profiles)
     profiles = load_student_profiles()
+    if STUDENT_A_ID not in profiles:
+        # P1 trial is one student; empty table must not 500 the settings page.
+        seed = student_a_profile()
+        try:
+            persist_student_profile(
+                Student(
+                    student_id=STUDENT_A_ID,
+                    account_id=ACCOUNT_A_ID,
+                    profile=seed,
+                ).to_profile_dict()
+            )
+        except Exception as exc:
+            log.error("seed student_profile failed: %s", type(exc).__name__)
+        profiles[STUDENT_A_ID] = seed
     for sid, profile in profiles.items():
         runtime._profiles[sid] = profile
     summary["student_profiles"] = len(profiles)
